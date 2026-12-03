@@ -19,6 +19,7 @@ import serviciosPublicosDeptoPolicial from './serviciosPublicosDeptoPolicial.js'
 import serviciosPublicosSignCalls from './serviciosPublicosSignCalls.js';
 import sorteos from './sorteos.js';
 import alianzas from './alianzas.js';
+import vehiculosRestringidos from './vehiculosRestringidos.js';
 
 /** @type {Array<{ id: string, label: string, description?: string, build: Function }>} */
 export const EMBED_PRESETS = [
@@ -42,7 +43,8 @@ export const EMBED_PRESETS = [
   serviciosPublicosDeptoPolicial,
   serviciosPublicosSignCalls,
   sorteos,
-  alianzas
+  alianzas,
+  vehiculosRestringidos
 ];
 
 export function getPreset(id) {
