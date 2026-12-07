@@ -27,6 +27,32 @@ import { E } from '../../config/emojis.js';
 
 global.examenesLicencia = global.examenesLicencia || new Map();
 
+/** Tiempo máximo total del cuestionario (ms). */
+const EXAMEN_TTL_MS = 15 * 60 * 1000;
+/** Si no hay respuesta en este tiempo, se considera abandonado (ms). */
+const EXAMEN_IDLE_MS = 3 * 60 * 1000;
+
+function examenVigente(data) {
+  if (!data) return false;
+  const now = Date.now();
+  const started = data.startedAt || 0;
+  const last = data.lastActivityAt || data.startedAt || 0;
+  if (started && now - started > EXAMEN_TTL_MS) return false;
+  if (last && now - last > EXAMEN_IDLE_MS) return false;
+  return true;
+}
+
+/** Devuelve true si aún hay examen activo; limpia si expiró/abandonado. */
+function tieneExamenActivo(userId) {
+  const data = global.examenesLicencia.get(userId);
+  if (!data) return false;
+  if (!examenVigente(data)) {
+    global.examenesLicencia.delete(userId);
+    return false;
+  }
+  return true;
+}
+
 function embedPregunta(userId, data, prefix = 'lic_ex') {
   const p = data.preguntas[data.i];
   const letras = ['A', 'B', 'C', 'D'];
@@ -139,16 +165,23 @@ export default {
           flags: MessageFlags.Ephemeral
         });
       }
-      if (global.examenesLicencia.has(userId)) {
-        return interaction.reply({ content: 'Ya tenes un cuestionario en curso.', flags: MessageFlags.Ephemeral });
+      if (tieneExamenActivo(userId)) {
+        return interaction.reply({
+          content:
+            'Ya tenés un cuestionario en curso. Completalo con los botones del mensaje anterior.\n' +
+            'Si se te cerró o no responde, esperá **3 minutos** sin tocar y volvé a intentar (se libera solo).',
+          flags: MessageFlags.Ephemeral
+        });
       }
       const preguntas = mezclarRecuperacion(RECUP_PREGUNTAS);
+      const nowRec = Date.now();
       global.examenesLicencia.set(userId, {
         tipo: 'recuperacion',
         preguntas,
         i: 0,
         correctas: 0,
-        startedAt: Date.now()
+        startedAt: nowRec,
+        lastActivityAt: nowRec
       });
       return interaction.reply({
         content:
@@ -189,16 +222,23 @@ export default {
           flags: MessageFlags.Ephemeral
         });
       }
-      if (global.examenesLicencia.has(userId)) {
-        return interaction.reply({ content: 'Ya tenes un examen en curso.', flags: MessageFlags.Ephemeral });
+      if (tieneExamenActivo(userId)) {
+        return interaction.reply({
+          content:
+            'Ya tenés un examen en curso. Completalo con los botones del mensaje anterior.\n' +
+            'Si se te cerró o no responde, esperá **3 minutos** sin tocar y volvé a intentar (se libera solo).',
+          flags: MessageFlags.Ephemeral
+        });
       }
       const preguntas = mezclarPreguntas(EXAMEN_PREGUNTAS);
+      const nowEx = Date.now();
       global.examenesLicencia.set(userId, {
         tipo: 'examen',
         preguntas,
         i: 0,
         correctas: 0,
-        startedAt: Date.now()
+        startedAt: nowEx,
+        lastActivityAt: nowEx
       });
       return interaction.reply({
         content: `Examen teorico — <#${CANAL_REGLAMENTO}>. Min **${EXAMEN_MIN_CORRECTAS}/${EXAMEN_PREGUNTAS}**.`,
@@ -222,12 +262,13 @@ export async function handleLicenciaExamenButton(interaction) {
     await interaction.reply({ content: 'Este cuestionario no es tuyo.', flags: MessageFlags.Ephemeral });
     return true;
   }
-  const data = global.examenesLicencia.get(userId);
-  if (!data) {
+  let data = global.examenesLicencia.get(userId);
+  if (!data || !examenVigente(data)) {
+    if (data) global.examenesLicencia.delete(userId);
     await interaction.reply({
       content: isRecup
-        ? 'Expiro. Usa `/licencia recuperar`.'
-        : 'Expiro. Usa `/licencia examen`.',
+        ? 'Expiró o se abandonó. Usá `/licencia recuperar`.'
+        : 'Expiró o se abandonó. Usá `/licencia examen`.',
       flags: MessageFlags.Ephemeral
     });
     return true;
@@ -239,6 +280,7 @@ export async function handleLicenciaExamenButton(interaction) {
   const p = data.preguntas[data.i];
   if (choice === p.correcta) data.correctas += 1;
   data.i += 1;
+  data.lastActivityAt = Date.now();
 
   if (data.i >= data.preguntas.length) {
     global.examenesLicencia.delete(userId);
