@@ -30,7 +30,7 @@ global.examenesLicencia = global.examenesLicencia || new Map();
 /** Tiempo máximo total del cuestionario (ms). */
 const EXAMEN_TTL_MS = 15 * 60 * 1000;
 /** Si no hay respuesta en este tiempo, se considera abandonado (ms). */
-const EXAMEN_IDLE_MS = 3 * 60 * 1000;
+const EXAMEN_IDLE_MS = 90 * 1000; // 90s sin respuesta = abandonado
 
 function examenVigente(data) {
   if (!data) return false;
@@ -166,12 +166,8 @@ export default {
         });
       }
       if (tieneExamenActivo(userId)) {
-        return interaction.reply({
-          content:
-            'Ya tenés un cuestionario en curso. Completalo con los botones del mensaje anterior.\n' +
-            'Si se te cerró o no responde, esperá **3 minutos** sin tocar y volvé a intentar (se libera solo).',
-          flags: MessageFlags.Ephemeral
-        });
+        // Reinicia si el mensaje efímero se cerró o quedó colgado
+        global.examenesLicencia.delete(userId);
       }
       const preguntas = mezclarRecuperacion(RECUP_PREGUNTAS);
       const nowRec = Date.now();
@@ -223,12 +219,8 @@ export default {
         });
       }
       if (tieneExamenActivo(userId)) {
-        return interaction.reply({
-          content:
-            'Ya tenés un examen en curso. Completalo con los botones del mensaje anterior.\n' +
-            'Si se te cerró o no responde, esperá **3 minutos** sin tocar y volvé a intentar (se libera solo).',
-          flags: MessageFlags.Ephemeral
-        });
+        // Reinicia si el mensaje efímero se cerró o quedó colgado
+        global.examenesLicencia.delete(userId);
       }
       const preguntas = mezclarPreguntas(EXAMEN_PREGUNTAS);
       const nowEx = Date.now();
