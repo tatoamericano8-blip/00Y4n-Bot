@@ -14,6 +14,8 @@ import { formatearHoras } from './formatearTiempo.js';
 import { refreshClasificacionLive } from './clasificacionStaffLive.js';
 
 export const CANAL_STAFF_ANUNCIOS = '1505015531793678466';
+/** Rol Staff de la semana (mayor puntaje con cuota aprobada al cierre) */
+export const ROL_STAFF_SEMANA = '1528064574727786506';
 
 export async function reiniciarCuotasGuild(client, guildId, {
   anunciosChannelId = CANAL_STAFF_ANUNCIOS,
@@ -90,6 +92,47 @@ export async function reiniciarCuotasGuild(client, guildId, {
 
   const afectados = lista.length;
 
+  // Staff de la semana: mayor score entre quienes CUMPLIERON la meta
+  if (guild && topScore?.userId) {
+    try {
+      const rolSemana =
+        guild.roles.cache.get(ROL_STAFF_SEMANA) ||
+        (await guild.roles.fetch(ROL_STAFF_SEMANA).catch(() => null));
+      if (rolSemana) {
+        await guild.members.fetch().catch(() => null);
+        for (const m of rolSemana.members.values()) {
+          if (m.id !== topScore.userId) {
+            await m.roles
+              .remove(ROL_STAFF_SEMANA, `Fin Staff de la semana · nuevo MVP ${semanaId}`)
+              .catch(() => null);
+          }
+        }
+        const ganador = await guild.members.fetch(topScore.userId).catch(() => null);
+        if (ganador) {
+          if (!ganador.roles.cache.has(ROL_STAFF_SEMANA)) {
+            await ganador.roles
+              .add(
+                ROL_STAFF_SEMANA,
+                `Staff de la semana ${semanaId} · ${topScore.score} pts`
+              )
+              .catch((e) =>
+                logger.warn(`No se pudo dar Staff de la semana a ${topScore.userId}: ${e.message}`)
+              );
+          }
+        } else {
+          logger.warn(`Staff de la semana: ganador ${topScore.userId} no está en el guild`);
+        }
+        logger.info(
+          `Staff de la semana ${semanaId}: ${topScore.userId} (${topScore.score} pts)`
+        );
+      } else {
+        logger.warn(`Rol Staff de la semana no encontrado: ${ROL_STAFF_SEMANA}`);
+      }
+    } catch (e) {
+      logger.warn(`Error asignando Staff de la semana: ${e.message}`);
+    }
+  }
+
   try {
     await StaffLog.create({
       guildId,
@@ -103,7 +146,10 @@ export async function reiniciarCuotasGuild(client, guildId, {
         fallaron: fallaron.length,
         exentosLoa: exentosLoa.length,
         semanaId,
-        automatico
+        automatico,
+        staffDeLaSemana: topScore
+          ? { userId: topScore.userId, score: topScore.score, rango: topScore.rango }
+          : null
       }
     });
   } catch (e) {
@@ -170,7 +216,8 @@ export async function reiniciarCuotasGuild(client, guildId, {
 
         if (topScore) {
           desc +=
-            `\n**MVP de la semana:** <@${topScore.userId}> — score **${textoScore(topScore.score)}** (${topScore.rango})\n`;
+            `\n**Staff de la semana:** <@${topScore.userId}> — **${textoScore(topScore.score)}** pts (${topScore.rango})\n` +
+            `> Rol <@&${ROL_STAFF_SEMANA}> asignado al mejor puntaje con cuota aprobada.\n`;
         }
 
         desc += `\n> Staff procesados: **${afectados}** · OK ${cumplieron.length} · No ${fallaron.length} · LOA ${exentosLoa.length}`;
@@ -265,7 +312,7 @@ export async function recordatorioCuotaMidWeek(client) {
                 `> **Rango:** ${rango}\n` +
                 `> **Puntos:** **${puntos} / ${metaPts}**\n` +
                 `> **Tiempo:** ${formatearHoras(staff.cuotas?.horasServicio || 0)}\n\n` +
-                `Host +25 · Co-host +15 · Supervisión +20 · Ticket +10.\n` +
+                `Host +25 · Co-host +15 · Supervisión +20 · Ticket +7.5.\n` +
                 `Quedan días hasta el domingo 22:00 (reinicio). Todavía podés recuperar.`
             )
             .setFooter({ text: '00Y4n Comunidad SWFL · Recordatorio automático (miércoles)' })
