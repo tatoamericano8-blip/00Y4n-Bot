@@ -66,8 +66,8 @@ function buildObligaciones() {
           [
             'Si tenés el rol **00Y4n Staff**, la meta es **la misma** para todos (incluido Alto Comando):',
             '',
-            `${E.dot} **4 sesiones** por semana (host / co-host / supervisadas) — **obligatorio**.`,
-            `${E.dot} **2 tickets** atendidos — **opcionales**, pero suman al score y se recomienda cumplirlos.`,
+            `${E.dot} **70 puntos** mínimo para aprobar · tope **100** (host / co-host / supervisión / tickets).`,
+            `${E.dot} Los **tickets** suman puntos (no son un mínimo aparte).`,
             '',
             '**También se espera**',
             '-# • Presencia en Discord (chat staff, avisos, cobertura cuando haga falta).',
