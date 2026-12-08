@@ -7,7 +7,7 @@ import { E } from '../config/emojis.js';
 
 /**
  * Score semanal = puntos de cuota (host, co-host, supervisión, tickets).
- * Se muestra tal cual; la meta de cumplimiento es puntosMeta (40).
+ * Se muestra tal cual; la meta de cumplimiento es puntosMeta (70).
  */
 export function calcularScore(cuotas = {}, rangoNombre = '') {
   void rangoNombre;
