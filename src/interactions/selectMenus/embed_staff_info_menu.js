@@ -59,8 +59,8 @@ function buildCuotas() {
         .setTitle(`${E.tilde || E.mitadestrella} Cuotas`)
         .setDescription(
           `-# \`/staff-perfil\` — **tu progreso semanal** (cuota, sesiones, tickets)\n\n` +
-            `**Meta unificada:** 4 sesiones/semana. Los tickets suman (recomendado 2) pero no son obligatorios.\n` +
-            `Cumplí las 4 sesiones. LOA = canal de solicitud de ausencia staff.`
+            `**Meta unificada por puntos:** mínimo **70** para aprobar · tope **100**.\n` +
+            `Host / co-host / supervisión / tickets suman puntos (ver `/staff-perfil`). LOA = canal de solicitud de ausencia staff.`
         )
         .setFooter({ text: 'Manual de Staff 00Y4n' })
     ]
