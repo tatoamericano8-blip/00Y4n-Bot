@@ -1,6 +1,7 @@
 import { ApplicationCommandOptionType, EmbedBuilder, MessageFlags } from 'discord.js';
 
 const ROL_ALTO_COMANDO = '1528870731629465752';
+const ROL_STAFF_SEMANA = '1528064574727786506';
 
 const ROLEPLAYS = {
   realista: {
@@ -58,9 +59,13 @@ export default {
   },
 
   async execute(interaction) {
-    if (!interaction.member.roles.cache.has(ROL_ALTO_COMANDO)) {
+    const puede =
+      interaction.member.roles.cache.has(ROL_ALTO_COMANDO) ||
+      interaction.member.roles.cache.has(ROL_STAFF_SEMANA);
+    if (!puede) {
       return interaction.reply({
-        content: 'Solo **Alto Comando** puede anunciar roleplays especiales.',
+        content:
+          'Solo **Alto Comando** o **Staff de la semana** pueden anunciar roleplays especiales.',
         flags: MessageFlags.Ephemeral
       });
     }
