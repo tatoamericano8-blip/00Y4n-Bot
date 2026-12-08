@@ -5,7 +5,7 @@
  *   Host        → 25 pts por cada 2 h de sesión (proporcional, sin tope de sesión)
  *   Co-host     → 15 pts por cada 2 h (proporcional)
  *   Supervisión → 20 pts por cada 2 h (proporcional)
- *   Ticket      → 10 pts fijos
+ *   Ticket      → 7.5 pts fijos
  *   Ajuste manual (/cargar-cuota puntos) → suma o resta directa
  *
  * Meta para APROBAR: 70 puntos (mínimo).
@@ -15,7 +15,7 @@
 export const PTS_HOST = 25;
 export const PTS_COHOST = 15;
 export const PTS_SUPERVISION = 20;
-export const PTS_TICKET = 10;
+export const PTS_TICKET = 7.5;
 /** Mínimo para aprobar la cuota semanal */
 export const PUNTOS_META = 70;
 /** Máximo de puntos que cuentan en la semana */
