@@ -247,7 +247,7 @@ export async function recordatorioCuotaMidWeek(client) {
         const { obtenerMetasPorRango } = await import('./metasCuota.js');
         const metas = obtenerMetasPorRango(rango);
 
-        const metaPts = Number(metas.puntosMeta) || 40;
+        const metaPts = Number(metas.puntosMeta) || 70;
         if (metaPts <= 0) continue;
 
         const { calcularPuntosSemana } = await import('./metasCuota.js');
