@@ -8,8 +8,8 @@
  *   Ticket      → 10 pts fijos
  *   Ajuste manual (/cargar-cuota puntos) → suma o resta directa
  *
- * Meta para APROBAR: 40 puntos (mínimo).
- * Tope semanal: 50 puntos (máximo que cuenta el score/cuota).
+ * Meta para APROBAR: 70 puntos (mínimo).
+ * Tope semanal: 100 puntos (máximo que cuenta el score/cuota).
  */
 
 export const PTS_HOST = 25;
@@ -17,9 +17,9 @@ export const PTS_COHOST = 15;
 export const PTS_SUPERVISION = 20;
 export const PTS_TICKET = 10;
 /** Mínimo para aprobar la cuota semanal */
-export const PUNTOS_META = 40;
+export const PUNTOS_META = 70;
 /** Máximo de puntos que cuentan en la semana */
-export const PUNTOS_MAX = 50;
+export const PUNTOS_MAX = 100;
 
 
 const DEFAULT_ETIQUETA = 'Staff';
@@ -62,7 +62,7 @@ export function calcularPuntosSemana(cuotas = {}) {
     sup * PTS_SUPERVISION +
     tkt * PTS_TICKET +
     ajuste;
-  // Tope semanal 50; el mínimo de aprobación es PUNTOS_META (40)
+  // Tope semanal 100; el mínimo de aprobación es PUNTOS_META (70)
   return Math.min(bruto, PUNTOS_MAX);
 }
 
