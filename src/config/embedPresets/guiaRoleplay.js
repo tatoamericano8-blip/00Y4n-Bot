@@ -8,7 +8,7 @@ import { PRIMARIO } from '../../utils/colores.js';
 import { E, EMOJI_DEF } from '../emojis.js';
 
 const IMG_GUIA =
-  'https://media.discordapp.net/attachments/1505017301089652898/1568271109147594914/Copia_de_Sesion_Roleplay_1.png?ex=6aef35c9&is=6aede449&hm=8d0d2135a347b3666a89cdd5c98d3f0f377f4429ead34ac97b90c20bc48754a4&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582480492811386902/Sesion_Roleplay_Navidad_1.png?ex=6b22e74e&is=6b2195ce&hm=ca955ac1a73eff355c2b44d0c3532a6de3f97e8dd981fc791655dd05455e2545&format=webp&quality=lossless';
 
 const CANAL_COMANDOS = '1505615426305130657';
 const LINK_ROBLOX =
