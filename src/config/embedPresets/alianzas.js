@@ -8,7 +8,7 @@ import { PRIMARIO } from '../../utils/colores.js';
 import { E, EMOJI_DEF } from '../emojis.js';
 
 const BANNER_ALIANZAS =
-  'https://media.discordapp.net/attachments/1505017301089652898/1574576865316962355/Copia_de_Alianzas_1.png?ex=6b06267a&is=6b04d4fa&hm=b0dc2a9388969d357f3f74abc7a9dda91c8034cbcb3e0d8be912980f5aa44cf1&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582512484521082980/Alianzas_Navidad_1.png?ex=6b230519&is=6b21b399&hm=e1a4757f67df3ef7dce9bc28f43bea7ee7d159d79cc9c090a9073e8ab4f16b52&format=webp&quality=lossless';
 
 function btnEmoji(key) {
   const d = EMOJI_DEF[key];
