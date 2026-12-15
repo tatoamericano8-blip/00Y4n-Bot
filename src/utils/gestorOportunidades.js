@@ -7,7 +7,7 @@ import { E, EMOJI_DEF } from '../config/emojis.js';
 
 /** Banner de oportunidad (solo imagen) — se envía como primer embed */
 export const BANNER_OPORTUNIDAD_URL =
-    'https://media.discordapp.net/attachments/1505017301089652898/1568270372657307708/Copia_de_Oportunidad_Economica_1.png?ex=6aef3519&is=6aede399&hm=ed9fef1f4603763d661a0445184411d79a915ac44c1c1a2fca8a8bb9f20c6066&=&format=webp&quality=lossless';
+    'https://media.discordapp.net/attachments/1505017301089652898/1582480416261152919/Oportunidad_Economica_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=2fb480dcc5df04ab2bee0cbdf250b02dd0e71e554dc5b2a566321b8fc49e17e2&format=webp&quality=lossless';
 
 const historiasOportunidades = [
     "de un lavaplatos del Diner local que te pagó por decirle a los clientes que la sopa era 'especial del chef' y no las sobras de ayer.",
