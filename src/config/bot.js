@@ -8,7 +8,7 @@ export const botConfig = {
     status: "online",
     activities: [
       {
-        name: "revamp SWFL 07-11-26 ",
+        name: "Revamp 00Y4n en progreso. Servidor #1 brindando Roleplays de alta calidad. ",
         type: 0,
       },
     ],
