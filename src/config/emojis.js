@@ -67,7 +67,7 @@ export const EMOJI_DEF = {
   staff_badge: { name: 'cielo_staff', id: '1562186876704784424' },
 
   // --- Revamp / extras ---
-  blackjack: { name: 'orange_blackjack', id: '158239478876412960' },
+  blackjack: { name: 'orange_blackjack', id: '1582394788764712960' },
   herramental: { name: 'cielo_herramental', id: '1562201300450414593' },
   rosa: { name: 'orange_rosa', id: '1582408480436785172' },
   segundopuesto: { name: 'orange_segundopuesto', id: '1582410788071542975' },
