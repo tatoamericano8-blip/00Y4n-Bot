@@ -94,6 +94,10 @@ export default {
       )
       .setFooter({ text: 'Southwest Florida Comunidad 00Y4n ™' });
 
-    return { embeds: [e1, e2, e3, e4, e5] };
+    const banner = new EmbedBuilder().setColor(PRIMARIO).setImage(
+        'https://media.discordapp.net/attachments/1505017301089652898/1582513742904561864/Preguntas_Frecuentes_Navidad_1.png?ex=6b230645&is=6b21b4c5&hm=a6a5bf360a5c439626b7636e8ef934221d0e0fc78479f01a0c28451047c9b7c6&format=webp&quality=lossless'
+      );
+
+    return { embeds: [banner, e1, e2, e3, e4, e5] };
   }
 };
