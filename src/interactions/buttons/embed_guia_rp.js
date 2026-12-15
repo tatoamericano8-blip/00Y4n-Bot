@@ -101,11 +101,11 @@ export default {
   name: 'embed_guia_rp',
   customId: 'embed_guia_rp',
 
-  async execute(interaction, ...args) {
-    // args puede venir del router (colon) o del customId completo
-    let value = args?.[0];
+  async execute(interaction, client, args = []) {
+    // Router: execute(interaction, client, args) — args desde customId embed_guia_rp:<value>
+    let value = Array.isArray(args) ? args[0] : args;
     if (!value && interaction.customId?.includes(':')) {
-      value = interaction.customId.split(':')[1];
+      value = interaction.customId.split(':').slice(1).join(':');
     }
     if (!value) {
       return interaction.reply({
