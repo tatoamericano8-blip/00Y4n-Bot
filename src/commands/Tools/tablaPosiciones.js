@@ -10,7 +10,7 @@ import { db } from '../../utils/database.js';
 import { E } from '../../config/emojis.js';
 
 const BANNER_RANKING =
-    'https://media.discordapp.net/attachments/1505017301089652898/1568270373546496120/Copia_de_Ranking_00Y4n_1.png?ex=6aef351a&is=6aede39a&hm=360642d3239f6da38ba96d4ecc6e98a4deb35128742ac0f7e21f99ef8ac1d1d5&=&format=webp&quality=lossless';
+    'https://media.discordapp.net/attachments/1505017301089652898/1582480417133564095/Ranking_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=6edecf201a3a2fb586f80aeabd2a858e2cb09b2dd3e7b07ed0d9d19f73085593&format=webp&quality=lossless';
 
 function construirBannerRanking() {
     return new EmbedBuilder()
