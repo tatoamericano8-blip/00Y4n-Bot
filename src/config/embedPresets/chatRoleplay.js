@@ -3,7 +3,7 @@ import { PRIMARIO } from '../../utils/colores.js';
 import { E } from '../emojis.js';
 
 const IMG_CHAT_RP =
-  'https://media.discordapp.net/attachments/1505017301089652898/1568272073451897013/Copia_de_Chat_Roleplay_1_1.png?ex=6aef36af&is=6aede52f&hm=fe768553cae79e24e3db286e2c0ba1c3b796c71e6b5de8f87b636c157a6e9cf1&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582480336988668046/Chat_Roleplay_Navidad_1.png?ex=6b22e729&is=6b2195a9&hm=6cdafbcd46614cecd33810af48c09ba053c6374efe67d651f951d50970736f7e&format=webp&quality=lossless';
 
 export default {
   id: 'chat_roleplay',
