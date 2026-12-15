@@ -182,7 +182,7 @@ export default {
                 `\n⤷ *Para registrar una nueva unidad en tu garaje utiliza el comando \`/matricula registrar\` de forma pública.*`
             )
             .setThumbnail(fotoAvatar)
-            .setImage('https://media.discordapp.net/attachments/1505017301089652898/1568271108678090822/Copia_de_Perfil_Ciudadano_1.png?ex=6aef35c9&is=6aede449&hm=bd59abad7e33365a594ff5343238b9b45d72c4a08ea2ae9d599a97485cab653a&=&format=webp&quality=lossless')
+            .setImage('https://media.discordapp.net/attachments/1505017301089652898/1582480416680448090/Perfil_Ciudadano_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=ae666e7077acdf123021b08c407635731ebe24bb7a96ecd3de867e29354a0400&format=webp&quality=lossless')
             .setColor('#74d4fc')
             .setFooter({ text: `${interaction.guild.name} • Registro Civil`, iconURL: interaction.guild.iconURL() })
             .setTimestamp();
