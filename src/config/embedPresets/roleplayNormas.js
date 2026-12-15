@@ -70,6 +70,10 @@ export default {
       )
       .setFooter({ text: 'Southwest Florida Comunidad 00Y4n ™' });
 
-    return { embeds: [e1, e2, e3] };
+    const banner = new EmbedBuilder().setColor(PRIMARIO).setImage(
+        'https://media.discordapp.net/attachments/1505017301089652898/1582513744037154877/Roleplay_Regulaciones_Navidad_1.png?ex=6b230646&is=6b21b4c6&hm=a03176716b7542cf3153850317e14f23d9f71feaa52e7de19f77635cc304aa8d&format=webp&quality=lossless'
+      );
+
+    return { embeds: [banner, e1, e2, e3] };
   }
 };
