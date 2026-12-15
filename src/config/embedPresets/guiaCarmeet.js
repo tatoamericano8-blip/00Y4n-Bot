@@ -7,7 +7,7 @@ import { PRIMARIO } from '../../utils/colores.js';
 import { E, EMOJI_DEF } from '../emojis.js';
 
 const IMG_CARMEET =
-  'https://media.discordapp.net/attachments/1505017301089652898/1568270375228416090/Copia_de_Sesion_Carmeet_1.png?ex=6aef351a&is=6aede39a&hm=ed625bdab49aa7095a682ac83bf2c9f5f17fa94d5d999fae0adadee0918329b7&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582480418396053587/Sesion_Carmeet_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=54091214b8e8a36f2346776050a081d1d70cf28aaa86e1bfaa5f36df413baa08&format=webp&quality=lossless';
 
 const LINK_ROBLOX =
   'https://www.roblox.com/es/communities/292739785/Clan-00Y4n#!/about';
