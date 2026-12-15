@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } 
 import Sesion from '../../../models/Session.js';
 import { finalizarYPublicarLogSesion } from '../../utils/logSesionArchivo.js';
 import { E } from '../../config/emojis.js';
+import { desmarcarCanalSesionActiva } from '../../utils/canalSesionEmoji.js';
 
 const ROL_ALTO_MANDO_ID = '1528870731629465752';
 const CANAL_LOG_ID = '1505015805891579934';
@@ -183,6 +184,7 @@ export default {
 
         // 2) Mensaje público en el canal de la sesión (igual estilo que /cerrar)
         try {
+            await desmarcarCanalSesionActiva(interaction.channel);
             await interaction.channel.send({
                 embeds: [embedCierreForzado],
                 allowedMentions: { parse: [] }
