@@ -138,7 +138,7 @@ export async function construirRankingSemanal(guild) {
   const total = enriquecidos.length;
   const banner = new EmbedBuilder()
     .setColor('#8ae6fa')
-    .setImage('https://media.discordapp.net/attachments/1505017301089652898/1568270284891488336/Copia_de_Clasificacion_Staff_1.png?ex=6aef3504&is=6aede384&hm=8937659d8ffb5cbe947ebdcfbc0ad507b7fa7e4bc1ac3ee00ab1809302acfbfb&=&format=webp&quality=lossless');
+    .setImage('https://media.discordapp.net/attachments/1505017301089652898/1582480338037383259/Clasificacion_Staff_Navidad_1.png?ex=6b22e729&is=6b2195a9&hm=680b094499a72e34d2f7ebaf3a2c2e55938bd603304fb474f11d27884d66c306&format=webp&quality=lossless');
 
   const embed = new EmbedBuilder()
     .setColor('#8ae6fa')
