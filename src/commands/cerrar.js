@@ -5,6 +5,7 @@ import { sumarCuotaStaff } from '../utils/gestorCuotas.js';
 import { pagarStaffSesion } from '../utils/gestorPagoHost.js';
 import { finalizarYPublicarLogSesion } from '../utils/logSesionArchivo.js';
 import { E, EMOJI_DEF } from '../config/emojis.js';
+import { desmarcarCanalSesionActiva } from '../utils/canalSesionEmoji.js';
 
 function formatearDuracionMs(ms) {
     if (!ms || ms < 0) return 'No disponible';
@@ -304,6 +305,7 @@ export default {
             console.error('[cerrar] log sesion:', e?.message || e);
         }
 
+        await desmarcarCanalSesionActiva(interaction.channel);
         await interaction.channel.send({ embeds: [embedCierre], components: [filaComponentes] });
     }
 };
