@@ -4,6 +4,7 @@ import Historial from '../../../models/Historial.js';
 import { puedeUsarSesiones } from '../../utils/gestorSesionesRestricciones.js';
 import { bloquearSiCooldown, setCooldownSesion } from '../../utils/cooldownSesiones.js';
 import { iniciarLogSesion } from '../../utils/logSesionArchivo.js';
+import { marcarCanalSesionActiva } from '../../utils/canalSesionEmoji.js';
 import { E, EMOJI_DEF } from '../../config/emojis.js';
 
 const IMAGEN_INICIO_RP =
@@ -121,6 +122,8 @@ export default {
                 tipo,
                 fechaInicio: new Date()
             });
+
+            await marcarCanalSesionActiva(interaction.channel);
 
             await Historial.create({
                 evento: 'STARTUP_INICIADO',
