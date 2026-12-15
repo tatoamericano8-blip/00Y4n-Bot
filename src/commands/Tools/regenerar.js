@@ -13,7 +13,7 @@ import { E, EMOJI_DEF } from '../../config/emojis.js';
 const ROL_STAFF = '1512120103771050005';
 
 const IMAGEN_DEFAULT =
-  'https://media.discordapp.net/attachments/1505017301089652898/1568378900571234424/Copia_de_Link_Regenerado_1.png?ex=6aef9a2c&is=6aee48ac&hm=027a905ad168ebcf0f836414a7ca950a2a0b672edc333ca5cf609f3076cb85c9&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582480415799906455/Link_Regenerado_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=4904c6cc9a08048c9a50a25b5592ccf90b173037a49e29f408f1738e0062a932&format=webp&quality=lossless';
 
 function normalizarLink(raw) {
   let link = String(raw || '').trim();
