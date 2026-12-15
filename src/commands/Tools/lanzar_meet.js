@@ -7,7 +7,7 @@ import { E, EMOJI_DEF } from '../../config/emojis.js';
 
 global.coleccionSesiones = global.coleccionSesiones || new Map();
 
-const IMAGEN_MEET_DEFECTO = 'https://media.discordapp.net/attachments/1505017301089652898/1568377890788081808/Copia_de_Comienzo_Carmeet_1.png?ex=6aef993c&is=6aee47bc&hm=e3c87d3ac55482834492ddc5ee8e1185261999be1c7508de69fbd41cf02f315a&=&format=webp&quality=lossless';
+const IMAGEN_MEET_DEFECTO = 'https://media.discordapp.net/attachments/1505017301089652898/1582480338817646815/Comienzo_Carmeet_Navidad_1.png?ex=6b22e729&is=6b2195a9&hm=613412fd90ab061f87b43c35f528e4374e1db580c427fec22ca370ef1a95aa4b&format=webp&quality=lossless';
 
 export default {
     data: {
