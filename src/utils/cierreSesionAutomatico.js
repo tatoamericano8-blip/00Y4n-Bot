@@ -4,6 +4,7 @@ import Historial from '../../models/Historial.js';
 import { logger } from './logger.js';
 import { finalizarYPublicarLogSesion } from './logSesionArchivo.js';
 import { E } from '../config/emojis.js';
+import { desmarcarCanalSesionActiva } from './canalSesionEmoji.js';
 
 const URL_IMAGEN_DEFAULT =
   'https://media.discordapp.net/attachments/1505017301089652898/1568270285894058155/Copia_de_Concluida_1.png?ex=6aef3505&is=6aede385&hm=330d8ec37b6a912212d51416a6a18897840cef73dc6381e16c3237cd1f74a1de&=&format=webp&quality=lossless';
@@ -143,6 +144,7 @@ export async function cerrarSesionSinCuota(sesion, {
     .setTimestamp();
 
   if (channel?.isTextBased?.()) {
+    await desmarcarCanalSesionActiva(channel);
     await channel.send({ embeds: [embed] }).catch(e =>
       logger.warn(`[cierreAuto] no se pudo enviar embed: ${e.message}`)
     );
