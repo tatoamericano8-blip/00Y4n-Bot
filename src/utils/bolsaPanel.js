@@ -6,6 +6,8 @@ import {
   AttachmentBuilder
 } from 'discord.js';
 import { PRIMARIO } from './colores.js';
+
+const COLOR_BOLSA_UI = '#EDFEFF';
 import { E } from '../config/emojis.js';
 import {
   PAGE_SIZE,
@@ -27,7 +29,7 @@ export async function buildMarketPayload(page) {
   const file = new AttachmentBuilder(png, { name: `bolsa_p${p + 1}.png` });
 
   const embed = new EmbedBuilder()
-    .setColor(PRIMARIO)
+    .setColor(COLOR_BOLSA_UI)
     .setTitle(`${E.dinero || '📈'} 00Y4n Bolsa de Valores`)
     .setDescription(
       `*Precios en vivo · se actualizan cada **5 minutos***\nPágina **${p + 1}/${totalPages}**`
