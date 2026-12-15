@@ -17,7 +17,7 @@ global.coleccionSesiones = global.coleccionSesiones || new Map();
 const EMOJI_REACCION = EMOJI_DEF.tilde.id;
 const EMOJI_BOTON = EMOJI_DEF.hyperlink.id;
 const IMAGEN_REINVITACIONES_DEFECTO =
-    'https://media.discordapp.net/attachments/1505017301089652898/1568270374087426249/Copia_de_Reingreso_1.png?ex=6aef351a&is=6aede39a&hm=b49386f232d437293ee0b404e8e68ffe3cc617a65b09be668a3c6f94a432b2bc&=&format=webp&quality=lossless';
+    'https://media.discordapp.net/attachments/1505017301089652898/1582480417506983996/Reingreso_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=9e6ea1585d3fd6dab756a36a5e56f45208e5ea1dab1bb60c6696b2242eb52987&format=webp&quality=lossless';
 
 function esURLValida(cadena) {
     try {
