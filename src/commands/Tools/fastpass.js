@@ -59,7 +59,7 @@ export default {
             .setColor('#74d4fc');
 
         const urlPredeterminada =
-            'https://media.discordapp.net/attachments/1505017301089652898/1568270287370195066/Copia_de_FastPass_1.png?ex=6aef3505&is=6aede385&hm=74449a2f007da37c1c98daaa234c62113ef48677f3dc8b60ad61471b02e19b36&=&format=webp&quality=lossless';
+            'https://media.discordapp.net/attachments/1505017301089652898/1582480341619179660/FastPass_Navidad_1.png?ex=6b22e72a&is=6b2195aa&hm=cb33ce6a5cb72cbf69f3dfcfe2d68fa7b07f3da4a981c9bb57a1d80838ca263b&format=webp&quality=lossless';
         embedFastPass.setImage(fotoAdjunta ? fotoAdjunta.url : urlPredeterminada);
 
         const filaComponentes = new ActionRowBuilder().addComponents(
