@@ -4,7 +4,7 @@ import { E } from '../emojis.js';
 
 /** Banner — reemplazá si caduca */
 const IMG_TIENDA =
-  'https://media.discordapp.net/attachments/1505017301089652898/1568270374653788250/Copia_de_Server_Tienda_1.png?ex=6aef351a&is=6aede39a&hm=c315dda07376d0413decf4292b1ab36f6f0a5a25f0528aea4a260007cabd37fb&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582480417938866357/Server_Tienda_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=baa0130304e6db578eed785b124d0aa0c610da6f454921a89503b267bc84119b&format=webp&quality=lossless';
 
 const LINK_IMAGEN =
   'https://www.roblox.com/es/catalog/76447815319095/Permisos-de-imagen';
