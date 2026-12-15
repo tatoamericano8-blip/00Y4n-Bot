@@ -86,7 +86,7 @@ export async function procesarCiudadanoDelDia(client) {
 
         // Banner superior (solo imagen)
         const BANNER_CIUDADANO =
-            'https://media.discordapp.net/attachments/1505017301089652898/1568270284451217568/Copia_de_Ciudadano_del_Dia_1.png?ex=6aef3504&is=6aede384&hm=75a4b985ae2f4fe579decd428be2a0bfa25c31cee61c247a72da95d933f7cb1c&=&format=webp&quality=lossless';
+            'https://media.discordapp.net/attachments/1505017301089652898/1582480337475477675/Ciudadano_Del_Dia_Navidad_1.png?ex=6b22e729&is=6b2195a9&hm=2fc5796642a87eee575008878285e716a3c52fabacb435cc1b81df49c64aa845&format=webp&quality=lossless';
         const embedBanner = new EmbedBuilder()
             .setColor('#74d4fc')
             .setImage(BANNER_CIUDADANO);
