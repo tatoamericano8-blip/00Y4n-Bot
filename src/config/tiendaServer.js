@@ -6,7 +6,7 @@ import { EMOJI_DEF } from './emojis.js';
  */
 
 export const TIENDA_BANNER =
-  'https://media.discordapp.net/attachments/1505017301089652898/1568270374653788250/Copia_de_Server_Tienda_1.png?ex=6aef351a&is=6aede39a&hm=c315dda07376d0413decf4292b1ab36f6f0a5a25f0528aea4a260007cabd37fb&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582480493377622158/Sorteos_Navidad_1.png?ex=6b22e74e&is=6b2195ce&hm=164746ae8d3ee53117c9369c20d0723913b57ebecddcb14587d38797b264a0fe&format=webp&quality=lossless';
 
 export const TIENDA_COLOR = 0x8ae6fa;
 
