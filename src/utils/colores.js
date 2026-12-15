@@ -25,7 +25,7 @@
  */
 
 /** ★ Color principal de marca 00Y4n (RP) — CAMBIÁ SOLO ESTA LÍNEA ★ */
-export const PRIMARIO = '#FEC18C';
+export const PRIMARIO = '#EDFEFF';
 
 /** Rojo crítico unificado (suave, no agresivo) */
 export const ROJO_CRITICO = '#ed4245';
