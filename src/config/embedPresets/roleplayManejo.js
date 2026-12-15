@@ -6,13 +6,13 @@ import { E } from '../emojis.js';
 const IMG_MANEJO_HEADER = null;
 
 const IMG_CARRILES =
-  'https://media.discordapp.net/attachments/1505017301089652898/1561884674710704129/xFe3F.jpg?ex=6ad7f9f4&is=6ad6a874&hm=ce4296738b421fdb965c19c45f2eb51eb5ff0921d6cb299f4f3efe13a1900e73&=&format=webp';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582537711246516385/Servicios_Publicos_4.jpeg?ex=6b231c98&is=6b21cb18&hm=43399aeb5d2bfa886b6e1c06f2f1ea8d5d11cd615f1562df40a238c04093c00b&format=webp';
 const IMG_SERVICIOS =
-  'https://media.discordapp.net/attachments/1505017301089652898/1561884673532108902/SGnjt.jpg?ex=6ad7f9f4&is=6ad6a874&hm=cd3957446132f48fc791cc45d627a14b9d07174fd8705dae67655438bfdb236c&=&format=webp';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582537709602349066/Servicios_Publicos_1.jpeg?ex=6b231c98&is=6b21cb18&hm=954aa37068967a76aef2512efb6c2f2ee88dd92dab44a2a2b1daa5d9c55eeae2&format=webp';
 const IMG_CAMBIO =
-  'https://media.discordapp.net/attachments/1505017301089652898/1561884674425356430/Tjpe1.jpg?ex=6ad7f9f4&is=6ad6a874&hm=654855b14dfde81fa20735de9bcdd4b1c21e7dc51833d38aaf0ccca9cce632e9&=&format=webp';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582537710894321826/Servicios_Publicos_3.jpeg?ex=6b231c98&is=6b21cb18&hm=169f88dd16fd8a09484ca08c91161ec68cbbaea144a78292fae091eb347ff061&format=webp';
 const IMG_SEGURO =
-  'https://media.discordapp.net/attachments/1505017301089652898/1561884670981832744/3Ss61.jpg?ex=6ad7f9f3&is=6ad6a873&hm=897a464e47609b9a3e328fdb4c6115bc8b7e1c24fff61518d1d04dcbbb5c6df9&=&format=webp';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582537710533480660/Servicios_Publicos_2.jpeg?ex=6b231c98&is=6b21cb18&hm=5fe72bf3897247c67b8d6241710ea2ce0e6cfaacf6b1ad6fbf307355501d7f55&format=webp';
 
 export default {
   id: 'roleplay_manejo',
