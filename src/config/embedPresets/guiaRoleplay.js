@@ -1,7 +1,8 @@
 import {
   EmbedBuilder,
   ActionRowBuilder,
-  StringSelectMenuBuilder
+  ButtonBuilder,
+  ButtonStyle
 } from 'discord.js';
 import { PRIMARIO } from '../../utils/colores.js';
 import { E, EMOJI_DEF } from '../emojis.js';
@@ -22,7 +23,7 @@ function optEmoji(key) {
 export default {
   id: 'guia_roleplay',
   label: 'Guía Roleplay',
-  description: 'Guía RP + menú (Roblox, vehículos, unirse, tienda)',
+  description: 'Guía RP + botones (Roblox, vehículos, unirse, tienda)',
 
   build() {
     const banner = new EmbedBuilder().setColor(PRIMARIO).setImage(IMG_GUIA);
@@ -42,42 +43,27 @@ export default {
       .setDescription(
         `${E.dot} Familiarizate con las normas y reglas de nuestro servidor para disfrutar de una experiencia de juego de rol más fluida en nuestras sesiones.\n` +
           `${E.dot} Asegurate de registrar tu(s) vehículo(s) mediante el comando \`/matricular registrar\` en el canal <#${CANAL_COMANDOS}>.\n` +
-          `${E.dot} Por favor, asegurate de tener los roles correspondientes para tus vehículos. Consultá el menú desplegable a continuación para ver la lista de vehículos restringidos.\n` +
+          `${E.dot} Por favor, asegurate de tener los roles correspondientes para tus vehículos. Consultá los botones de abajo para ver la lista de vehículos restringidos.\n` +
           `${E.dot} Tu configuración de privacidad debe estar en **«Todos»/«Everyone»** para que puedas recibir invitaciones manuales del anfitrión si es necesario.`
       )
       .setFooter({ text: 'Southwest Florida Comunidad 00Y4n ™' });
 
-    const menu = new StringSelectMenuBuilder()
-      .setCustomId('embed_guia_rp_menu')
-      .setPlaceholder('Southwest Florida 00Y4n - Roleplay')
-      .addOptions(
-        {
-          label: 'ROBLOX Comunidad',
-          description: '¡Unite a la comunidad antes de unirte a una sesión!',
-          value: 'roblox_comunidad',
-          emoji: optEmoji('roblox')
-        },
-        {
-          label: 'Vehículos Baneados',
-          description: 'Lista de vehículos restringidos en las sesiones',
-          value: 'vehiculos_baneados',
-          emoji: optEmoji('auto')
-        },
-        {
-          label: 'Cómo unirse a las sesiones',
-          description: 'Tutorial paso a paso para unirse',
-          value: 'como_unirse',
-          emoji: optEmoji('manual')
-        },
-        {
-          label: 'Server Tienda',
-          description: 'Ventajas que podés adquirir',
-          value: 'server_tienda',
-          emoji: optEmoji('mitadestrella')
-        }
-      );
+    const btns = [
+      { id: 'roblox_comunidad', label: 'ROBLOX Comunidad', emojiKey: 'roblox' },
+      { id: 'vehiculos_baneados', label: 'Vehículos Baneados', emojiKey: 'auto' },
+      { id: 'como_unirse', label: 'Cómo unirse', emojiKey: 'manual' },
+      { id: 'server_tienda', label: 'Server Tienda', emojiKey: 'dinero' }
+    ].map(({ id, label, emojiKey }) => {
+      const b = new ButtonBuilder()
+        .setCustomId(`embed_guia_rp:${id}`)
+        .setLabel(label)
+        .setStyle(ButtonStyle.Secondary);
+      const em = optEmoji(emojiKey);
+      if (em) b.setEmoji(em);
+      return b;
+    });
 
-    const row = new ActionRowBuilder().addComponents(menu);
+    const row = new ActionRowBuilder().addComponents(btns);
 
     return {
       embeds: [banner, intro, info],
