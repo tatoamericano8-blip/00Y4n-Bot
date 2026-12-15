@@ -9,7 +9,7 @@ import {
 import { E, EMOJI_DEF } from '../../config/emojis.js';
 
 const BANNER =
-    'https://media.discordapp.net/attachments/1505017301089652898/1568270281682853959/Copia_de_Asistencia_Ciudadana_1.png?ex=6aef3504&is=6aede384&hm=569124751416176a80be42a0f97cb42660f614f781554c65904ff1b11f70e9c2&=&format=webp&quality=lossless';
+    'https://media.discordapp.net/attachments/1505017301089652898/1582480336040886452/Asistencia_al_ciudadano_Navidad_1.png?ex=6b22e729&is=6b2195a9&hm=3e8550ae234b46b6a8692fd6901fee6337126dd7069e9e9b172b85ae9f52c895&format=webp&quality=lossless';
 const COLOR = 0x8ae6fa;
 
 export default {
