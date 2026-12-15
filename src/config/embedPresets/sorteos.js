@@ -3,7 +3,7 @@ import { PRIMARIO } from '../../utils/colores.js';
 import { E } from '../emojis.js';
 
 const IMG_SORTEOS =
-  'https://media.discordapp.net/attachments/1505017301089652898/1568271109718155334/Copia_de_Sorteos_1.png?ex=6aef35c9&is=6aede449&hm=86f9983ab79aa071f3c147f4de9b0675c15b0d3b3d80b16e3d08e90e00eac6d4&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582480493377622158/Sorteos_Navidad_1.png?ex=6b22e74e&is=6b2195ce&hm=164746ae8d3ee53117c9369c20d0723913b57ebecddcb14587d38797b264a0fe&format=webp&quality=lossless';
 
 export default {
   id: 'sorteos',
