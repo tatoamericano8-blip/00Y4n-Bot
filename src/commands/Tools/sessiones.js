@@ -8,9 +8,9 @@ import { marcarCanalSesionActiva } from '../../utils/canalSesionEmoji.js';
 import { E, EMOJI_DEF } from '../../config/emojis.js';
 
 const IMAGEN_INICIO_RP =
-    'https://media.discordapp.net/attachments/1505017301089652898/1568270371440820414/Copia_de_Inicio_Roleplay_1_-_copia.png?ex=6aef3519&is=6aede399&hm=cf722078cf34bef1e5830c9b38f7f266aa1157dda14dcc680dc0ba08f52ba095&=&format=webp&quality=lossless';
+    'https://media.discordapp.net/attachments/1505017301089652898/1582480415321489518/Inicio_Roleplay_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=4997a3c6fcd0a8ed442c5250a69a8760e6bc99e3beea465a7af97e5a1a8d6290&format=webp&quality=lossless';
 const IMAGEN_INICIO_MEET =
-    'https://media.discordapp.net/attachments/1505017301089652898/1568270370954420225/Copia_de_Inicio_Carmeet_1.png?ex=6aef3519&is=6aede399&hm=ce4917f270a7d576fcd488fd8ae42d7a78107c5f88f7f75263290d28749544c4&=&format=webp&quality=lossless';
+    'https://media.discordapp.net/attachments/1505017301089652898/1582480414663114823/Inicio_Carmeet_Navidad_1.png?ex=6b22e73b&is=6b2195bb&hm=18ab13dea149b76bd184c9c5c2318fe074396559c4f6c500bd8366e0c21eb21e&format=webp&quality=lossless';
 
 global.coleccionStartups = global.coleccionStartups || new Map();
 
