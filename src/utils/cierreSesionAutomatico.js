@@ -7,7 +7,7 @@ import { E } from '../config/emojis.js';
 import { desmarcarCanalSesionActiva } from './canalSesionEmoji.js';
 
 const URL_IMAGEN_DEFAULT =
-  'https://media.discordapp.net/attachments/1505017301089652898/1568270285894058155/Copia_de_Concluida_1.png?ex=6aef3505&is=6aede385&hm=330d8ec37b6a912212d51416a6a18897840cef73dc6381e16c3237cd1f74a1de&=&format=webp&quality=lossless';
+  'https://media.discordapp.net/attachments/1505017301089652898/1582480340096778420/Concluida_Navidad_1.png?ex=6b22e72a&is=6b2195aa&hm=f17d0352de9e29cf6e26fe0b97d56dc91c9e283d2e2c806ac03b7fa7002a7968&format=webp&quality=lossless';
 
 /**
  * Cierra una sesión SIN sumar cuota ni horas (mensaje de inicio borrado, timeout, etc.).
