@@ -5,6 +5,9 @@ import {
   AttachmentBuilder
 } from 'discord.js';
 import { PRIMARIO } from '../../utils/colores.js';
+
+/** Color UI mercado / noticias */
+const COLOR_BOLSA_UI = '#EDFEFF';
 import { E } from '../../config/emojis.js';
 import {
   buyShares,
@@ -233,7 +236,7 @@ export default {
       const png = await renderBolsaNoticias({ gainers, losers });
       const file = new AttachmentBuilder(png, { name: '00y4n_times.png' });
       const embed = new EmbedBuilder()
-        .setColor(PRIMARIO)
+        .setColor(COLOR_BOLSA_UI)
         .setTitle(`${E.dinero || '📰'} 00Y4n Times`)
         .setDescription('*Edición en vivo según la última rueda de precios (cada 5 min).*')
         .setImage('attachment://00y4n_times.png')
