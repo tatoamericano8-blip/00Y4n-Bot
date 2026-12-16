@@ -1,4 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
+import Sesion from '../../../models/Session.js';
+import { estaBarredEnSesion } from '../../utils/gestorSessionBarGate.js';
 import { E } from '../../config/emojis.js';
 import { crearEmbedEnlaceSesion } from '../../utils/embedEnlaceSesion.js';
 
@@ -8,6 +10,23 @@ export default {
     async execute(interaction) {
         // Frenamos los 3 segundos de Discord de una
         await interaction.deferReply({ ephemeral: true });
+        // Comprobar la blacklist de la sesión asociada a este mensaje.
+        let sesionDoc = await Sesion.findOne({ 'reinvitaciones.idMensaje': interaction.message.id }).lean().catch(() => null);
+        if (!sesionDoc) {
+            sesionDoc = await Sesion.findOne({
+                guildId: interaction.guildId,
+                estado: { $in: ['esperando_reacciones', 'activa'] }
+            }).sort({ fechaInicio: -1 }).lean().catch(() => null);
+        }
+        if (estaBarredEnSesion(sesionDoc, interaction.user.id)) {
+            const embedBloqueo = new EmbedBuilder()
+                .setColor('#ed4245')
+                .setTitle(`${E.cruz || '❌'} Acceso denegado`)
+                .setDescription('No podés obtener el enlace ni volver a ingresar a esta sesión porque estás en la **blacklist de la sesión**. Si creés que es un error, contactá al Staff.')
+                .setTimestamp();
+            return interaction.editReply({ embeds: [embedBloqueo] });
+        }
+
 
         global.coleccionReinvitesMeet = global.coleccionReinvitesMeet || new Map();
         
