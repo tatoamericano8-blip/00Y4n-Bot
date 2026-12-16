@@ -172,45 +172,50 @@ async function removeRolesSafe(member, roleIds) {
   }
 }
 
-/** Roles por departamento en el servidor principal (RP). */
+/** Roles por departamento y rango en ambos servidores. */
 const DEPARTAMENTOS = {
   policia: {
     nombre: 'Departamento Policial del Condado de Sarasota',
-    rolGeneral: '1529146302783422706',
+    rolGeneralRP: '1529146302783422706',
+    rolGeneralSP: '1524129890721333499',
     rangos: {
-      jefe: { nombre: 'DP - Jefe Policial', id: '1560318680850628728' },
-      capitan: { nombre: 'DP - Capitán', id: '1560318522330972180' },
-      jefe_adjunto: { nombre: 'DP - Jefe Adjunto Policial', id: '1560318457101422703' },
-      sargento: { nombre: 'DP - Sargento', id: '1560318237076488202' },
-      oficial_senior: { nombre: 'DP - Oficial Senior', id: '1560318190410801192' },
-      oficial_ii: { nombre: 'DP - Oficial II', id: '1560318144029917335' },
-      oficial_i: { nombre: 'DP - Oficial I', id: '1560318081874796645' },
-      cadete: { nombre: 'DP - Cadete', id: '1560318027050909736' }
+      jefe: { nombre: 'DP - Jefe Policial', rp: '1560318680850628728', sp: '1524131200728432681' },
+      capitan: { nombre: 'DP - Capitán', rp: '1560318522330972180', sp: '1524131055479554088' },
+      jefe_adjunto: { nombre: 'DP - Jefe Adjunto Policial', rp: '1560318457101422703', sp: '1524131080985116792' },
+      teniente: { nombre: 'DP - Teniente', rp: '1582829113931075644', sp: '1524130968032776383' },
+      sargento: { nombre: 'DP - Sargento', rp: '1560318237076488202', sp: '1524130860574445579' },
+      oficial_senior: { nombre: 'DP - Oficial Senior', rp: '1560318190410801192', sp: '1524130827212947636' },
+      oficial_ii: { nombre: 'DP - Oficial II', rp: '1560318144029917335', sp: '1524130786394116358' },
+      oficial_i: { nombre: 'DP - Oficial I', rp: '1560318081874796645', sp: '1524130722720387132' },
+      cadete: { nombre: 'DP - Cadete', rp: '1560318027050909736', sp: '1524130691762094381' }
     }
   },
   bomberos: {
     nombre: 'Sarasota Bay Regional Fire & Rescue Services',
-    rolGeneral: '1582819988857950388',
+    rolGeneralRP: '1582819988857950388',
+    rolGeneralSP: '1524130487361343488',
     rangos: {
-      jefe: { nombre: 'SBRBS - Jefe de Bomberos', id: '1582823789811470447' },
-      teniente: { nombre: 'SBRBS - Teniente Bombero', id: '1582823916206821446' },
-      sargento: { nombre: 'SBRBS - Sargento Bombero', id: '1582823961597575300' },
-      cabo: { nombre: 'SBRBS - Cabo Bombero', id: '1582823987447205990' },
-      senior: { nombre: 'SBRBS - Bombero Senior', id: '1582824025254793256' },
-      oficial: { nombre: 'SBRBS - Bombero Oficial', id: '1582824059681378355' },
-      cadete: { nombre: 'SBRBS - Cadete Bombero', id: '1582824120389992721' }
+      jefe: { nombre: 'SBRBS - Jefe de Bomberos', rp: '1582823789811470447', sp: '1524132941402214642' },
+      capitan: { nombre: 'SBRBS - Capitán Bombero', rp: '1582829010944270506', sp: '1524132872640790719' },
+      teniente: { nombre: 'SBRBS - Teniente Bombero', rp: '1582823916206821446', sp: '1524132851782779103' },
+      sargento: { nombre: 'SBRBS - Sargento Bombero', rp: '1582823961597575300', sp: '1524132835731050708' },
+      cabo: { nombre: 'SBRBS - Cabo Bombero', rp: '1582823987447205990', sp: '1524132811659935865' },
+      senior: { nombre: 'SBRBS - Bombero Senior', rp: '1582824025254793256', sp: '1524132779972104293' },
+      oficial: { nombre: 'SBRBS - Bombero Oficial', rp: '1582824059681378355', sp: '1524132751710748732' },
+      cadete: { nombre: 'SBRBS - Cadete Bombero', rp: '1582824120389992721', sp: '1524132080487760072' }
     }
   },
   ems: {
     nombre: 'Servicios de Emergencias Médicas',
-    rolGeneral: '1529146197338620015',
+    rolGeneralRP: '1529146197338620015',
+    rolGeneralSP: '1524129937580232864',
     rangos: {
-      director: { nombre: 'EMS - Director Médico', id: '1582824322186223786' },
-      coordinador: { nombre: 'EMS - Coordinador Médico', id: '1582824387286011914' },
-      supervisor: { nombre: 'EMS - Supervisor Médico', id: '1582824427412787280' },
-      paramedico: { nombre: 'EMS - Paramédico', id: '1582824450510950470' },
-      tem: { nombre: 'EMS - Técnico en Emergencias Médicas (TEM)', id: '1582824479317561434' },
-      cadete: { nombre: 'EMS - Cadete Médico', id: '1582824532115333161' }
+      director: { nombre: 'EMS - Director Médico', rp: '1582824322186223786', sp: '1524133579679076493' },
+      coordinador: { nombre: 'EMS - Coordinador Médico', rp: '1582824387286011914', sp: '1524133526616805376' },
+      supervisor: { nombre: 'EMS - Supervisor Médico', rp: '1582824427412787280', sp: '1524133462532034610' },
+      paramedico: { nombre: 'EMS - Paramédico', rp: '1582824450510950470', sp: '1524133432731500624' },
+      tem: { nombre: 'EMS - Técnico en Emergencias Médicas (TEM)', rp: '1582824479317561434', sp: '1524133407565545532' },
+      cadete: { nombre: 'EMS - Cadete Médico', rp: '1582824532115333161', sp: '1524133350770606350' }
     }
   }
 };
@@ -236,12 +241,14 @@ export default {
           { name: 'DP - Jefe Policial', value: 'policia:jefe' },
           { name: 'DP - Capitán', value: 'policia:capitan' },
           { name: 'DP - Jefe Adjunto Policial', value: 'policia:jefe_adjunto' },
+          { name: 'DP - Teniente', value: 'policia:teniente' },
           { name: 'DP - Sargento', value: 'policia:sargento' },
           { name: 'DP - Oficial Senior', value: 'policia:oficial_senior' },
           { name: 'DP - Oficial II', value: 'policia:oficial_ii' },
           { name: 'DP - Oficial I', value: 'policia:oficial_i' },
           { name: 'DP - Cadete', value: 'policia:cadete' },
           { name: 'SBRBS - Jefe de Bomberos', value: 'bomberos:jefe' },
+          { name: 'SBRBS - Capitán Bombero', value: 'bomberos:capitan' },
           { name: 'SBRBS - Teniente Bombero', value: 'bomberos:teniente' },
           { name: 'SBRBS - Sargento Bombero', value: 'bomberos:sargento' },
           { name: 'SBRBS - Cabo Bombero', value: 'bomberos:cabo' },
@@ -270,7 +277,7 @@ export default {
         )
     )
     .addIntegerOption((o) =>
-      o.setName('numero').setDescription('Solo Policía: número de sign call (1–99)').setRequired(false)
+      o.setName('numero').setDescription('Número de sign call (1–99). Policía, Bomberos y EMS.').setRequired(false)
         .setMinValue(1).setMaxValue(99)
     ),
 
@@ -315,37 +322,62 @@ export default {
     const client = interaction.client;
     const guildRp = await client.guilds.fetch(GUILD_RP).catch(() => null);
     const guildSp = await client.guilds.fetch(GUILD_SP).catch(() => null);
-    if (!guildRp) {
-      return interaction.editReply({ content: (E.cruz || '❌') + ' El bot no está en el servidor principal (RP).' });
+    if (!guildRp || !guildSp) {
+      return interaction.editReply({ content: (E.cruz || '❌') + ' El bot debe estar presente en los servidores RP y Servicios Públicos.' });
     }
 
-    const memberRp = await guildRp.members.fetch(targetUser.id).catch(() => null);
-    if (!memberRp) {
-      return interaction.editReply({ content: (E.cruz || '❌') + ' El usuario no está en el servidor principal (RP).' });
+    const [memberRp, memberSp] = await Promise.all([
+      guildRp.members.fetch(targetUser.id).catch(() => null),
+      guildSp.members.fetch(targetUser.id).catch(() => null)
+    ]);
+    if (!memberRp || !memberSp) {
+      const falta = !memberRp && !memberSp ? 'RP y Servicios Públicos' : (!memberRp ? 'RP' : 'Servicios Públicos');
+      return interaction.editReply({ content: (E.cruz || '❌') + ` El usuario debe pertenecer a ambos servidores. No se realizó ningún cambio; falta en: ${falta}.` });
     }
-    const memberSp = departamentoKey === 'policia' && guildSp
-      ? await guildSp.members.fetch(targetUser.id).catch(() => null)
-      : null;
 
     const base = nombreBase(memberRp);
-    if (serie) nick = nickConSign(serie.letter, numero, base);
-    const notas = [];
+    if (departamentoKey === 'policia') {
+      if (!serieKey || !numero) {
+        return interaction.editReply({ content: (E.warn || '⚠️') + ' Para Policía tenés que indicar serie y número de sign call.' });
+      }
+      serie = SERIES[serieKey];
+      if (!serie) return interaction.editReply({ content: (E.cruz || '❌') + ' Serie de sign inválida.' });
+      signRadio = `${serie.radio}-${numero}`;
+      nick = nickConSign(serie.letter, numero, base);
+    } else {
+      if (!numero) {
+        return interaction.editReply({ content: (E.warn || '⚠️') + ` Para ${departamentoKey === 'bomberos' ? 'Bomberos' : 'EMS'} tenés que indicar el número de sign call.` });
+      }
+      const prefix = departamentoKey === 'bomberos' ? 'F' : 'M';
+      signRadio = `${prefix}${numero}`;
+      nick = nickConSign(prefix, numero, base);
+    }
 
-    const rolesRp = [ROL_SERVICIOS_PUBLICOS_RP, departamento.rolGeneral, rango.id];
-    const { fail: failRp } = await addRolesSafe(memberRp, rolesRp);
-    if (failRp.length) notas.push(`RP: no se pudieron asignar estos roles: ${failRp.join(', ')}.`);
+    const rolesRp = [ROL_SERVICIOS_PUBLICOS_RP, departamento.rolGeneralRP, rango.rp];
+    const rolesSp = [departamento.rolGeneralSP, rango.sp];
+    const [resultRp, resultSp] = await Promise.all([
+      addRolesSafe(memberRp, rolesRp),
+      addRolesSafe(memberSp, rolesSp)
+    ]);
+    const notas = [];
+    if (resultRp.fail.length) notas.push(`RP: no se pudieron asignar estos roles: ${resultRp.fail.join(', ')}.`);
+    if (resultSp.fail.length) notas.push(`Servicios Públicos: no se pudieron asignar estos roles: ${resultSp.fail.join(', ')}.`);
 
     if (departamentoKey === 'policia') {
-      if (memberSp) {
-        const { fail } = await addRolesSafe(memberSp, [ROL_POLICIA_SP, ...(serie.esCadete ? [ROL_CADETE_SP] : [])]);
-        if (fail.length) notas.push(`Servicios Públicos: no se pudieron asignar algunos roles (${fail.join(', ')}).`);
-        if (!serie.esCadete) await removeRolesSafe(memberSp, [ROL_CADETE_SP]);
-        if (!(await setNickSafe(memberSp, nick))) notas.push('Servicios Públicos: no se pudo cambiar el apodo.');
+      if (serie.esCadete) {
+        const { fail } = await addRolesSafe(memberSp, [ROL_CADETE_SP]);
+        if (fail.length) notas.push(`Servicios Públicos: no se pudo asignar el rol adicional de Cadete (${fail.join(', ')}).`);
       } else {
-        notas.push('El usuario no está en el servidor de Servicios Públicos; se asignaron los roles disponibles en RP.');
+        await removeRolesSafe(memberSp, [ROL_CADETE_SP]);
       }
-      if (!(await setNickSafe(memberRp, nick))) notas.push('RP: no se pudo cambiar el apodo (jerarquía / permisos).');
     }
+
+    const [nickRpOk, nickSpOk] = await Promise.all([
+      setNickSafe(memberRp, nick),
+      setNickSafe(memberSp, nick)
+    ]);
+    if (!nickRpOk) notas.push('RP: no se pudo cambiar el apodo (jerarquía / permisos).');
+    if (!nickSpOk) notas.push('Servicios Públicos: no se pudo cambiar el apodo (jerarquía / permisos).');
 
     let dmOk = false;
     try {
@@ -355,7 +387,7 @@ export default {
         '',
         `- Departamento: **${departamento.nombre}**`,
         `- Rango asignado: **${rango.nombre}**`,
-        signRadio ? `- Sign call: **${signRadio}**` : '- Sign call: Se asignará según el procedimiento interno del departamento.',
+        `- Sign call: **${signRadio}**`,
         '',
         '### Próximos pasos',
         '• Revisá los canales informativos y reglamentos correspondientes a tu departamento.',
@@ -382,7 +414,7 @@ export default {
             `${E.dot || '•'} **Usuario:** <@${targetUser.id}> (ID: ${targetUser.id})`,
             `${E.dot || '•'} **Departamento:** ${departamento.nombre}`,
             `${E.dot || '•'} **Rango:** ${rango.nombre}`,
-            signRadio ? `${E.dot || '•'} **Sign:** ${signRadio} → ${nick}` : null,
+            `${E.dot || '•'} **Sign call:** ${signRadio} → ${nick}`,
             `${E.dot || '•'} **Aprobado por:** <@${interaction.user.id}>`,
             dmOk ? 'MD: enviado' : 'MD: no enviado'
           ].filter(Boolean).join('\n'))
@@ -399,8 +431,9 @@ export default {
         `${E.dot || '•'} **Usuario:** <@${targetUser.id}>`,
         `${E.dot || '•'} **Departamento:** ${departamento.nombre}`,
         `${E.dot || '•'} **Rango:** ${rango.nombre}`,
-        `${E.dot || '•'} **Rol general:** <@&${departamento.rolGeneral}>`,
-        `${E.dot || '•'} **Servicios Públicos:** <@&${ROL_SERVICIOS_PUBLICOS_RP}>`,
+        `${E.dot || '•'} **Rol general RP:** <@&${departamento.rolGeneralRP}>`,
+        `${E.dot || '•'} **Rol general Servicios Públicos:** <@&${departamento.rolGeneralSP}>`,
+        `${E.dot || '•'} **Servicios Públicos (RP):** <@&${ROL_SERVICIOS_PUBLICOS_RP}>`,
         signRadio ? `${E.dot || '•'} **Sign call:** ${signRadio}` : null,
         signRadio ? `${E.dot || '•'} **Apodo:** \`${nick}\`` : null,
         dmOk ? `${E.dot || '•'} MD de ingreso enviado` : `${E.warn || '⚠️'} MD no enviado`
