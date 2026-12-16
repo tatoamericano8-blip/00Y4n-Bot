@@ -37,7 +37,7 @@ export default {
           'Si estás listo para formar parte de un departamento que valora el realismo, el profesionalismo y la comunidad, el **Departamento de Policía de Sarasota** es el lugar para vos.',
           '',
           'Completá el formulario oficial con el comando **`/solicitud-departamento`**.'
-        ].join('\\n')
+        ].join('\n')
       )
       .setImage(BANNER_POLICIA)
       .setFooter({ text: 'Servicios Públicos 00Y4n · Departamento de Policía de Sarasota' });
@@ -63,7 +63,7 @@ export default {
           'Si querés contribuir al equipo y representar al SBRBS con profesionalismo, esta es tu oportunidad.',
           '',
           'Completá el formulario oficial con el comando **`/solicitud-departamento`**.'
-        ].join('\\n')
+        ].join('\n')
       )
       .setFooter({ text: 'Servicios Públicos 00Y4n · SBRBS' });
 
@@ -88,7 +88,7 @@ export default {
           'Si te interesa colaborar, aprender y formar parte de un equipo comprometido con la comunidad, EMS es tu lugar.',
           '',
           'Completá el formulario oficial con el comando **`/solicitud-departamento`**.'
-        ].join('\\n')
+        ].join('\n')
       )
       .setFooter({ text: 'Servicios Públicos 00Y4n · Emergency Medical Services' });
 
