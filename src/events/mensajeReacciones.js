@@ -86,11 +86,11 @@ export default {
                     const host = client ? await client.users.fetch(startup.hostId) : null;
                     if (host) {
                         const embedReminder = new EmbedBuilder()
-                            .setColor('#ed4245')
-                            .setTitle('⚠️ Setup Reminder')
+                            .setColor('#edfeff')
+                            .setTitle(`${E.warn} Recordatorio de configuración ${E.warn}`)
                             .setDescription(
-                                `Tu sesión de **Southwest Florida Comunidad 00Y4n** ya alcanzó las reacciones requeridas y está lista para configurar.\n\n` +
-                                'Cuando estés preparado, continuá con el procedimiento de lanzamiento de la sesión.'
+                                `${E.dot} Tu sesión de **Southwest Florida Comunidad 00Y4n** ya alcanzó las reacciones requeridas y está lista para configurar.\n\n` +
+                                `${E.flecha} Cuando estés preparado, continuá con el procedimiento de lanzamiento de la sesión.`
                             )
                             .setFooter({ text: 'Southwest Florida Comunidad 00Y4n' })
                             .setTimestamp();
