@@ -7,6 +7,9 @@ const LINK_SERVICIOS_PUBLICOS = 'https://discord.gg/xSvp5y6Fy';
 
 async function buildBoostVentajas() {
   const star = E.mitadestrella || E.corona;
+  const vehiculos = getPreset('vehiculos-restringidos');
+  const vehiculosPayload = vehiculos ? await vehiculos.build() : { embeds: [] };
+
   return {
     embeds: [
       new EmbedBuilder()
@@ -14,15 +17,28 @@ async function buildBoostVentajas() {
         .setTitle(`${E.mitadestrella || E.corona} __**Beneficios de Boostear**__`)
         .setDescription(
           `> __**Southwest Florida 00Y4n, Beneficios de boostear el servidor**__ ${E.aflotacoras || E.dot}\n\n` +
-            `${E.dot} *Southwest Florida 00Y4n* ofrece a nuestros miembros VIP del servidor una variedad de **increíbles ventajas**, que son las siguientes **(pero no se limitan a):**\n\n` +
-            `${star}: *Exención de vehículos baneados*\n` +
-            `${star}: *Acceso anticipado (FastPass)*\n` +
-            `${star}: *Extra pagos económicos*\n` +
-            `${star}: *Permiso de Imagen*\n` +
-            `${star}: *Permiso de emojis y stickers externos*\n\n` +
-            `-# *¡Chequeá <#1496991456102055956> para más info!*`
+            `**Tier 1 — Supporter (1 Boost)**\n` +
+            `${star}: Permiso de imágenes\n` +
+            `${star}: Prioridad en soporte por tickets\n` +
+            `${star}: Rol de colaborador del servidor\n` +
+            `${star}: +2 espacios de registro de vehículos\n\n` +
+            `**Tier 2 — Elite Booster (2+ Boosts)**\n` +
+            `Incluye todos los beneficios del Tier 1, además de:\n` +
+            `${star}: Acceso anticipado a sesiones de Roleplay\n` +
+            `${star}: Espacios ilimitados de registro de vehículos\n` +
+            `${star}: Exención total de tarifas de registro vehicular\n` +
+            `${star}: Una liberación de depósito vehicular gratuita por mes\n` +
+            `${star}: Excepción de vehículos baneados (requiere aprobación del Host)\n` +
+            `${star}: Excepción de vehículos en blacklist (requiere aprobación del Host)\n` +
+            `${star}: Solicitar el uso de un vehículo baneado poco común por sesión (requiere aprobación del Host)\n` +
+            `${star}: Sugerencias e ideas de sesiones directamente a Management\n` +
+            `${star}: Un aviso de cortesía por FRP (una sola vez; luego se aplica la moderación normal)\n` +
+            `${star}: Acceso a sorteos y eventos exclusivos para Boosters\n` +
+            `${star}: Adelantos exclusivos y previews de próximas actualizaciones\n\n` +
+            `-# ¡Gracias por apoyar a 00Y4n! ${E.aflotacoras || E.dot}`
         )
-        .setFooter({ text: 'Southwest Florida Comunidad 00Y4n ™' })
+        .setFooter({ text: 'Southwest Florida Comunidad 00Y4n ™' }),
+      ...vehiculosPayload.embeds
     ]
   };
 }
