@@ -15,7 +15,7 @@ import { buildBienvenidaSPEmbeds } from '../config/embedPresets/serviciosPublico
 const GUILD_00Y4N = '1451939725308067842';
 const CHANNEL_BIENVENIDA = '1451942119827570830';
 const IMAGEN_BIENVENIDA =
-    'https://media.discordapp.net/attachments/1505017301089652898/1568270282215522375/Copia_de_Bienvenido_1.png?ex=6aef3504&is=6aede384&hm=0b1770f013607813dc005d1c98e3e8bac1bba92ffdae7f564f695478f6eb4e08&=&format=webp&quality=lossless';
+    'https://media.discordapp.net/attachments/1505017301089652898/1582480336456130740/Bienvenido_Navidad_1.png?ex=6b238fe9&is=6b223e69&hm=4826ac00701a9639bed6e3f8a16b8e1b0c4266c4989afcbdd8e8a595aad0facf&format=webp&quality=lossless';
 
 /** Bienvenida Servicios Públicos (solo ese guild — no afecta 00Y4n principal) */
 const GUILD_SP = '1497012276329451581';
