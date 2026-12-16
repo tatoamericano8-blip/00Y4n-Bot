@@ -213,6 +213,21 @@ export default {
         }
       }
 
+      // Ayuda automática: permiso para traileres y barcos
+      const disparadoresNauticos = ['permiso de trailer', 'permiso para trailer', 'permiso de trailers', 'permiso de barcos', 'permiso nautico', 'licencia nautica', 'como saco el permiso de trailer', 'como consigo el permiso de barco', 'como obtengo el permiso nautico', 'como tener permiso de trailer', 'como se consigue el permiso de barcos', 'evaluacion nautica'];
+      if (disparadoresNauticos.some(frase => textoNormalizado.includes(frase))) {
+        const embedNautico = new EmbedBuilder().setColor('#8ae6fa').setDescription(
+          `${E.acoraflotante}┋ __**Permiso para Traileres y Barcos**__\n\n` +
+          `Para obtenerlo tenés que completar estos pasos:\n\n` +
+          `${E.dot} **1. Compra:** \`/tienda abrir\` → **Permisos y Seguros** → *Permiso para Traileres y Barcos* (**$9.350**).\n` +
+          `${E.dot} **2. Evaluación:** después de comprarlo, usá \`/permiso-nautico examen\` y respondé las preguntas.\n` +
+          `${E.dot} **3. Aprobación:** al aprobar, el bot te asigna automáticamente el rol correspondiente.\n\n` +
+          `${E.flecha} Si no encontrás el artículo o tenés algún problema, abrí un ticket de asistencia.`
+        ).setFooter({ text: message.guild.name, iconURL: message.guild.iconURL({ dynamic: true }) });
+        try { return await message.reply({ embeds: [embedNautico] }); }
+        catch (error) { logger.error('Error enviando auto-responder de permiso náutico:', error); }
+      }
+
       const disparadoresPolicia = [
         'como me hago policia',
         'como ser policia',
