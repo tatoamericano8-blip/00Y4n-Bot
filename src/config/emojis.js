@@ -52,8 +52,8 @@ export const EMOJI_DEF = {
   saludo: { name: 'orange_saludo', id: '1582408500351467622' },
   ski: { name: 'orange_ski', id: '1582411840338792548' },
   skirojo: { name: 'skirojo', id: '1534988636460683385' },
-  tiempo: { name: 'orange_tiempo', id: '1582394234947951774' },
-  tilde: { name: 'orange_tilde', id: '1582411859129143347' },
+  tiempo: { name: 'orange_tiempo', id: '1582411859129143347' },
+  tilde: { name: 'orange_tilde', id: '1582394234947951774' },
   triostar: { name: 'orange_triostar', id: '1582411879182110891' },
   warn: { name: 'orange_warn', id: '1582412513616721280' },
 
@@ -61,7 +61,7 @@ export const EMOJI_DEF = {
   gift: { name: 'orange_premio', id: '1582408854140112079' },
   multa: { name: 'orange_multa', id: '1562187563450634370' },
   anuncio: { name: 'orange_saludo', id: '1582408500351467622' },
-  checkpoint: { name: 'orange_tilde', id: '1582411859129143347' },
+  checkpoint: { name: 'orange_tilde', id: '1582394234947951774' },
   // Sin orange_* equivalente en el pack del server → se mantienen
   staff_icon: { name: 'cielo_staff', id: '1562186876704784424' },
   staff_badge: { name: 'cielo_staff', id: '1562186876704784424' },
@@ -108,7 +108,7 @@ export const EMOJI_DEF = {
   atriocorazones: { name: 'orange_triocorazones', id: '1582454201554887369', animated: true },
 
   alerta: { name: 'orange_aflecha', id: '158245234772221103', animated: true },
-  acajatilde: { name: 'orange_tilde', id: '1582411859129143347' },
+  acajatilde: { name: 'orange_tilde', id: '1582394234947951774' },
   acargando: { name: 'orange_confeti', id: '1582453525189754892', animated: true },
   acoradibujo: { name: 'orange_coraflotando', id: '1582453582568095864', animated: true },
   acorarotacion: { name: 'orange_coraexplota', id: '158245355963001760', animated: true },
