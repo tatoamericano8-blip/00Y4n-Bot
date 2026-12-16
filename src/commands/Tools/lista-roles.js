@@ -1,6 +1,6 @@
 import { AttachmentBuilder, MessageFlags } from 'discord.js';
 
-const ROL_ALTO_COMANDO = '1528870731629465752';
+const ROL_ALTO_COMANDO = '1524139038251159602';
 
 export default {
   data: {
