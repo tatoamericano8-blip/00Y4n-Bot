@@ -21,7 +21,8 @@ export const ROLES_TIENDA = {
   licencia_conducir: '1529872838557962431',
   permiso_limusina: '1521300094710714568',
   permiso_deportes_motorizados: '1521298802198450298',
-  permiso_vehiculos_hyper: '1521300052809617539'
+  permiso_vehiculos_hyper: '1521300052809617539',
+  permiso_traileres_barcos: '1582587593931886753'
 };
 
 /**
@@ -106,6 +107,16 @@ export const TIENDA_ITEMS = {
     type: 'role',
     roleId: ROLES_TIENDA.permiso_vehiculos_hyper,
     description: 'Permite conducir vehículos de la sección Hyper durante las sesiones de RP.'
+  },
+
+  permiso_traileres_barcos: {
+    id: 'permiso_traileres_barcos',
+    name: 'Permiso para Traileres y Barcos',
+    price: 9350,
+    category: 'permisos',
+    type: 'exam_role',
+    roleId: ROLES_TIENDA.permiso_traileres_barcos,
+    description: 'Requiere aprobar una evaluación teórica para recibir el permiso de trailer y navegación.'
   },
 
   rosa: {
