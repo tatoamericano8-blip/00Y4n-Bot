@@ -179,7 +179,7 @@ export async function comprarItem(member, itemId) {
     return { ok: false, mensaje: `No tenés saldo suficiente. Necesitás **${formatMoney(item.price)}** y tenés **${formatMoney(saldo)}**.` };
   }
   if (item.type === 'exam_role' && (member.roles.cache.has(String(item.roleId)) || await getFromDb(`tienda:permiso-nautico:${userId}`, false))) {
-    return { ok: false, mensaje: `Ya compraste la evaluación de **${item.name}**. Usá \\`/permiso-nautico examen\\`.` };
+    return { ok: false, mensaje: `Ya compraste la evaluación de **${item.name}**. Usá \`/permiso-nautico examen\`.` };
   }
   if (item.type === 'role' && item.roleId && member.roles.cache.has(String(item.roleId))) {
     return { ok: false, mensaje: `Ya tenés el rol de **${item.name}**.` };
