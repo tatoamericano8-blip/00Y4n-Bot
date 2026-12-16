@@ -21,6 +21,7 @@ import sorteos from './sorteos.js';
 import alianzas from './alianzas.js';
 import vehiculosRestringidos from './vehiculosRestringidos.js';
 import panelTickets from './panelTickets.js';
+import mapaRoleplayEspecial from './mapaRoleplayEspecial.js';
 
 /** @type {Array<{ id: string, label: string, description?: string, build: Function }>} */
 export const EMBED_PRESETS = [
@@ -46,7 +47,8 @@ export const EMBED_PRESETS = [
   sorteos,
   alianzas,
   vehiculosRestringidos,
-  panelTickets
+  panelTickets,
+  mapaRoleplayEspecial
 ];
 
 export function getPreset(id) {
