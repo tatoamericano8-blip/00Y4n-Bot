@@ -3,6 +3,7 @@ import { logEvent, EVENT_TYPES } from '../services/loggingService.js';
 import { logger } from '../utils/logger.js';
 import { getFromDb, setInDb } from '../utils/database.js';
 import { E } from '../config/emojis.js';
+import { aplicarTierBooster, retirarTierBooster } from '../utils/gestorTiersBooster.js';
 
 /**
  * Canal de anuncios de boost. También se usa desde messageCreate (mensaje del sistema).
@@ -25,6 +26,13 @@ export async function anunciarBoostAutomatico(memberOrUser, guild, vecesEstaAcci
   const prev = Number(await getFromDb(key, 0)) || 0;
   const totalBoosts = prev + veces;
   await setInDb(key, totalBoosts);
+
+  try {
+    const member = await guild.members.fetch(user.id);
+    await aplicarTierBooster(member, totalBoosts >= 2 ? 2 : 1);
+  } catch (error) {
+    logger.error(`[boost] No se pudieron aplicar los beneficios a ${user.tag}:`, error);
+  }
 
   const embedBoost = new EmbedBuilder()
     .setTitle(
@@ -79,6 +87,16 @@ export default {
       // Fallback si no llega el mensaje del sistema en ~2.5s
       const antesBoost = Boolean(oldMember.premiumSince);
       const ahoraBoost = Boolean(newMember.premiumSince);
+
+      if (antesBoost && !ahoraBoost) {
+        try {
+          await retirarTierBooster(newMember);
+          await setInDb(`boosts:${newMember.guild.id}:${newMember.id}`, 0);
+          logger.info(`[boost] Beneficios retirados a ${newMember.user.tag}: dejó de boostear.`);
+        } catch (error) {
+          logger.error(`[boost] Error retirando beneficios de ${newMember.user.tag}:`, error);
+        }
+      }
 
       if (!antesBoost && ahoraBoost) {
         const dedupeKey = `boost_dedupe:${newMember.guild.id}:${newMember.id}`;
