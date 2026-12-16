@@ -198,7 +198,7 @@ const AUTOS = [
   { nombre: 'Koenigsegg Jesko', anioMin: 2021, anioMax: 2025, pistas: ['Hiperdeportivo sueco', 'Caja Light Speed Transmission', 'Enfoque en velocidad y pista'], opciones: ['Ford F-150', 'Koenigsegg Jesko', 'Ram 1500', 'Chevrolet Silverado'], correcta: 1 }
 ];
 
-const SLOT_SIMBOLOSconst SLOT_SIMBOLOS = ['🔔', '⭐', '🍋', '💎', '7️⃣', '🍒'];
+const SLOT_SIMBOLOS = ['🔔', '⭐', '🍋', '💎', '7️⃣', '🍒'];
 
 function parseApuesta(raw, saldo) {
   const t = String(raw || '').trim().toLowerCase();
