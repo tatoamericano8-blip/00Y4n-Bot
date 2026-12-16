@@ -14,11 +14,16 @@ export const NUMEROS_POR_BOLETO = 5;
 export const NUM_MIN = 1;
 export const NUM_MAX = 39;
 export const CANAL_RESULTADOS = '1505615426305130657';
-export const PCT_POZO = 0.8;
+/** % del boleto que alimenta el jackpot (5 aciertos). */
+export const PCT_POZO = 0.92;
 export const INTERVALO_HORAS = 4;
-export const PREMIO_4 = 2500;
-export const PREMIO_3 = 500;
-export const INSTANT_MONTOS = [250, 100, 50, 25, 5];
+/** Premios fijos de 3/4 aciertos (no descuentan el pozo). */
+export const PREMIO_4 = 25000;
+export const PREMIO_3 = 3500;
+/** Premios instantáneos al comprar (números especiales). */
+export const INSTANT_MONTOS = [2000, 1000, 500, 250, 100];
+/** Pozo base al crear estado nuevo. */
+export const POZO_INICIAL = 20000;
 
 const STATE_KEY = 'loteria:state';
 
@@ -59,7 +64,7 @@ export async function getState() {
   }
   const init = {
     drawId: 1,
-    pool: 0,
+    pool: POZO_INICIAL,
     nextDrawAt: nextDrawDate().toISOString(),
     tickets: [],
     lastResult: null
@@ -206,23 +211,16 @@ export async function ejecutarSorteo(client) {
   }
 
   const pagos = [];
-  let poolRestante = pool;
-
+  // 3 y 4 aciertos: premio fijo (no tocan el pozo → el jackpot crece de verdad)
   for (const t of byMatch[3]) {
-    const premio = Math.min(PREMIO_3, poolRestante);
-    if (premio > 0) {
-      poolRestante -= premio;
-      pagos.push({ userId: t.userId, amount: premio, match: 3, ticketId: t.ticketId });
-    }
+    pagos.push({ userId: t.userId, amount: PREMIO_3, match: 3, ticketId: t.ticketId });
   }
   for (const t of byMatch[4]) {
-    const premio = Math.min(PREMIO_4, poolRestante);
-    if (premio > 0) {
-      poolRestante -= premio;
-      pagos.push({ userId: t.userId, amount: premio, match: 4, ticketId: t.ticketId });
-    }
+    pagos.push({ userId: t.userId, amount: PREMIO_4, match: 4, ticketId: t.ticketId });
   }
 
+  // 5 aciertos: se reparten TODO el pozo
+  let poolRestante = pool;
   const jackpotWinners = byMatch[5];
   if (jackpotWinners.length > 0 && poolRestante > 0) {
     const each = Math.floor(poolRestante / jackpotWinners.length);
