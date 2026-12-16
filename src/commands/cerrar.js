@@ -7,6 +7,9 @@ import { finalizarYPublicarLogSesion } from '../utils/logSesionArchivo.js';
 import { E, EMOJI_DEF } from '../config/emojis.js';
 import { desmarcarCanalSesionActiva } from '../utils/canalSesionEmoji.js';
 
+export const URL_IMAGEN_DEFAULT =
+    'https://media.discordapp.net/attachments/1505017301089652898/1582480340096778420/Concluida_Navidad_1.png?ex=6b22e72a&is=6b2195aa&hm=f17d0352de9e29cf6e26fe0b97d56dc91c9e283d2e2c806ac03b7fa7002a7968&format=webp&quality=lossless';
+
 function formatearDuracionMs(ms) {
     if (!ms || ms < 0) return 'No disponible';
     const totalMin = Math.round(ms / 60000);
@@ -57,9 +60,6 @@ export default {
                 ephemeral: true
             });
         }
-
-        const URL_IMAGEN_DEFAULT =
-            'https://media.discordapp.net/attachments/1505017301089652898/1582480340096778420/Concluida_Navidad_1.png?ex=6b22e72a&is=6b2195aa&hm=f17d0352de9e29cf6e26fe0b97d56dc91c9e283d2e2c806ac03b7fa7002a7968&format=webp&quality=lossless';
 
         const tipo = interaction.options.getString('tipo');
         const notasHost = interaction.options.getString('notas') || 'Sin notas adicionales.';
