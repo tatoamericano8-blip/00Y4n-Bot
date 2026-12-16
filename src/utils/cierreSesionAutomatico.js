@@ -5,9 +5,7 @@ import { logger } from './logger.js';
 import { finalizarYPublicarLogSesion } from './logSesionArchivo.js';
 import { E } from '../config/emojis.js';
 import { desmarcarCanalSesionActiva } from './canalSesionEmoji.js';
-
-const URL_IMAGEN_DEFAULT =
-  'https://media.discordapp.net/attachments/1505017301089652898/1582480340096778420/Concluida_Navidad_1.png?ex=6b22e72a&is=6b2195aa&hm=f17d0352de9e29cf6e26fe0b97d56dc91c9e283d2e2c806ac03b7fa7002a7968&format=webp&quality=lossless';
+import { URL_IMAGEN_DEFAULT } from '../commands/cerrar.js';
 
 /**
  * Cierra una sesión SIN sumar cuota ni horas (mensaje de inicio borrado, timeout, etc.).
