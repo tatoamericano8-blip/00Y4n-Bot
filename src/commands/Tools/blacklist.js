@@ -1,5 +1,7 @@
 import { ApplicationCommandOptionType, EmbedBuilder, PermissionFlagsBits } from 'discord.js';
 import { E } from '../../config/emojis.js';
+import Sesion from '../../../models/Session.js';
+import { barUsuarioSesion } from '../../utils/gestorSessionBarGate.js';
 
 export default {
     data: {
@@ -59,6 +61,26 @@ export default {
         // Filtramos para quedarnos solo con los campos que rellenaste
         const listaUsuarios = [u1, u2, u3, u4].filter(u => u !== null);
 
+        // Vinculamos la blacklist a la sesión activa para bloquear el acceso a sus enlaces.
+        const sesionActiva = await Sesion.findOne({
+            guildId: interaction.guildId,
+            estado: { $in: ['esperando_reacciones', 'activa'] }
+        }).sort({ fechaInicio: -1 });
+
+        if (!sesionActiva?.idInicio) {
+            return interaction.reply({
+                content: `${E.cruz || '❌'} No hay una sesión activa para aplicar esta blacklist. Usá este comando durante la sesión.`,
+                ephemeral: true
+            });
+        }
+
+        for (const usuario of listaUsuarios) {
+            await barUsuarioSesion(sesionActiva.idInicio, usuario.id, {
+                por: interaction.user.id,
+                motivo: motivo || 'Blacklist de la sesión'
+            });
+        }
+
         // 🔔 Menciones ANTES del mensaje para que les notifique (como en la foto)
         const pingsAntesDelEmbed = listaUsuarios.map(u => `<@${u.id}>`).join(' ');
 
@@ -81,7 +103,7 @@ export default {
             .setTimestamp();
 
         // Confirmación privada para vos
-        await interaction.reply({ content: 'Publicando reporte de blacklist en el canal...', ephemeral: true });
+        await interaction.reply({ content: `Blacklist aplicada a ${listaUsuarios.length} usuario(s) en la sesión activa. Publicando el reporte...`, ephemeral: true });
 
         // Mandamos los tags arriba del todo y el recuadro naranja pegado abajo
         await interaction.channel.send({ 
