@@ -2,9 +2,9 @@
  * Cuota semanal por PUNTOS (unificada para todo staff con rol 00Y4n Staff).
  *
  * Cómo se ganan puntos:
- *   Host        → 16.25 pts por cada 2 h de sesión (proporcional, sin tope de sesión)
- *   Co-host     → 9.75 pts por cada 2 h (proporcional)
- *   Supervisión → 13 pts por cada 2 h (proporcional)
+ *   Host        → 18.6875 pts por cada 2 h de sesión (+15%, proporcional)
+ *   Co-host     → 11.2125 pts por cada 2 h (+15%, proporcional)
+ *   Supervisión → 14.95 pts por cada 2 h (+15%, proporcional)
  *   Ticket      → 7.5 pts fijos
  *   Ajuste manual (/cargar-cuota puntos) → suma o resta directa
  *
@@ -12,9 +12,9 @@
  * Tope semanal: 100 puntos (máximo que cuenta el score/cuota).
  */
 
-export const PTS_HOST = 16.25;
-export const PTS_COHOST = 9.75;
-export const PTS_SUPERVISION = 13;
+export const PTS_HOST = 18.6875; // +15%
+export const PTS_COHOST = 11.2125; // +15%
+export const PTS_SUPERVISION = 14.95; // +15%
 export const PTS_TICKET = 7.5;
 /** Mínimo para aprobar la cuota semanal */
 export const PUNTOS_META = 70;
