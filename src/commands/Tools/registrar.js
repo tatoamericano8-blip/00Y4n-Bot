@@ -23,8 +23,10 @@ const LIMITE_BASE = 4;
 
 async function obtenerLimiteUsuario(guildId, userId) {
     const doc = await PermisoMatriculaExtra.findOne({ guildId, userId });
+    if (Number(doc?.boosterTier) >= 2) return Infinity;
     const extra = Math.max(0, Number(doc?.extraSlots) || 0);
-    return LIMITE_BASE + extra;
+    const bonusTier1 = Number(doc?.boosterTier) === 1 ? 2 : 0;
+    return LIMITE_BASE + extra + bonusTier1;
 }
 
 function esPropietario(member) {
