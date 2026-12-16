@@ -79,6 +79,26 @@ export default {
                 await reaction.message.reply({
                     embeds: [embedSetup]
                 });
+
+                // Aviso privado al host: el inicio alcanzó las reacciones y ya puede configurar.
+                try {
+                    const client = global.discordClient || global.client;
+                    const host = client ? await client.users.fetch(startup.hostId) : null;
+                    if (host) {
+                        const embedReminder = new EmbedBuilder()
+                            .setColor('#ed4245')
+                            .setTitle('⚠️ Setup Reminder')
+                            .setDescription(
+                                `Tu sesión de **Southwest Florida Comunidad 00Y4n** ya alcanzó las reacciones requeridas y está lista para configurar.\n\n` +
+                                'Cuando estés preparado, continuá con el procedimiento de lanzamiento de la sesión.'
+                            )
+                            .setFooter({ text: 'Southwest Florida Comunidad 00Y4n' })
+                            .setTimestamp();
+                        await host.send({ embeds: [embedReminder] });
+                    }
+                } catch (dmError) {
+                    console.error('[Setup Reminder] No se pudo enviar DM al host:', dmError?.message || dmError);
+                }
             }
         }
     }
