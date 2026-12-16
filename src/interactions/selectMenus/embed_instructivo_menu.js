@@ -17,21 +17,21 @@ async function buildBoostVentajas() {
         .setTitle(`${E.mitadestrella || E.corona} __**Beneficios de Boostear**__`)
         .setDescription(
           `> __**Southwest Florida 00Y4n, Beneficios de boostear el servidor**__ ${E.aflotacoras || E.dot}\n\n` +
-            `**Tier 1 — Supporter (1 Boost)**\n` +
+            `**Tier 1 — Seguidor (1 Boost)**\n` +
             `${star}: Permiso de imágenes\n` +
             `${star}: Prioridad en soporte por tickets\n` +
             `${star}: Rol de colaborador del servidor\n` +
             `${star}: +2 espacios de registro de vehículos\n\n` +
-            `**Tier 2 — Elite Booster (2+ Boosts)**\n` +
+            `**Tier 2 — Booster de Élite (2+ Boosts)**\n` +
             `Incluye todos los beneficios del Tier 1, además de:\n` +
-            `${star}: Acceso anticipado a sesiones de Roleplay\n` +
+            `${star}: Acceso anticipado a sesiones de Roleplay (FastPass)\n` +
             `${star}: Espacios ilimitados de registro de vehículos\n` +
-            `${star}: Exención total de tarifas de registro vehicular\n` +
-            `${star}: Una liberación de depósito vehicular gratuita por mes\n` +
-            `${star}: Excepción de vehículos baneados (requiere aprobación del Host)\n` +
+            `${star}: Exención total de tarifas de registro vehicular (No hace falta tenerlo registrado)\n` +
+            `${star}: Derecho a retirar tu auto confiscado una vez al mes gratis\n` +
+            `${star}: Excepción de vehículos baneados\n` +
             `${star}: Excepción de vehículos en blacklist (requiere aprobación del Host)\n` +
             `${star}: Solicitar el uso de un vehículo baneado poco común por sesión (requiere aprobación del Host)\n` +
-            `${star}: Sugerencias e ideas de sesiones directamente a Management\n` +
+            `${star}: Sugerencias e ideas de sesiones directamente al Alto Comando\n` +
             `${star}: Un aviso de cortesía por FRP (una sola vez; luego se aplica la moderación normal)\n` +
             `${star}: Acceso a sorteos y eventos exclusivos para Boosters\n` +
             `${star}: Adelantos exclusivos y previews de próximas actualizaciones\n\n` +
