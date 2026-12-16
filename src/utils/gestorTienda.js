@@ -178,6 +178,9 @@ export async function comprarItem(member, itemId) {
   if (saldo < item.price) {
     return { ok: false, mensaje: `No tenés saldo suficiente. Necesitás **${formatMoney(item.price)}** y tenés **${formatMoney(saldo)}**.` };
   }
+  if (item.type === 'exam_role' && await getFromDb(`tienda:permiso-nautico:${userId}`, false)) {
+    return { ok: false, mensaje: `Ya compraste la evaluación de **${item.name}**. Usá \\`/permiso-nautico examen\\`.` };
+  }
   if (item.type === 'role' && item.roleId && member.roles.cache.has(String(item.roleId))) {
     return { ok: false, mensaje: `Ya tenés el rol de **${item.name}**.` };
   }
@@ -211,7 +214,7 @@ export async function comprarItem(member, itemId) {
   let roleObj = null;
   const roleIdStr = item.roleId ? String(item.roleId) : null;
 
-  if (item.type === 'role' || item.type === 'role_weekly') {
+  if (item.type === 'role' || item.type === 'role_weekly' || item.type === 'exam_role') {
     if (!roleIdStr) return { ok: false, mensaje: `El ítem **${item.name}** no tiene rol configurado.` };
     const guild = member.guild;
     if (!guild) return { ok: false, mensaje: 'No pude obtener el servidor.' };
@@ -241,6 +244,20 @@ export async function comprarItem(member, itemId) {
   };
 
   try {
+    if (item.type === 'exam_role') {
+      await setInDb(`tienda:permiso-nautico:${userId}`, true);
+      try {
+        const inv = await obtenerInventario(userId);
+        inv[item.id] = 1;
+        await guardarInventario(userId, inv);
+      } catch (_) {}
+      await enviarDmCompraPermiso(guildMember, item, montoCobrado);
+      return {
+        ok: true,
+        saldoNuevo: nuevoSaldo,
+        mensaje: `Compraste **${item.name}** por **${formatMoney(item.price)}**. Ahora rendí la evaluación con \`/permiso-nautico examen\`. El rol se entrega al aprobar. Saldo: **${formatMoney(nuevoSaldo)}**.`
+      };
+    }
     if (item.type === 'role' || item.type === 'role_weekly') {
       if (item.type === 'role_weekly') {
         const prev = await obtenerSeguro(userId);
