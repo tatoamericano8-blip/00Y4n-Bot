@@ -1,3 +1,4 @@
+import { EmbedBuilder } from 'discord.js';
 import Sesion from '../../../models/Session.js';
 import { puedeUsarSesiones, mensajeBloqueoSesiones } from '../../utils/gestorSesionesRestricciones.js';
 import {
@@ -105,10 +106,12 @@ export default {
       (await obtenerSesionEnCurso(interaction.guildId));
 
     if (estaBarredEnSesion(sesionDoc, interaction.user.id)) {
-      return interaction.editReply({
-        content:
-          `${E.cruz || '❌'} **No podés obtener el link de esta sesión.**\nEstás bloqueado del acceso al link (session bar) hasta que termine la sesión.`
-      });
+      const embedBlacklist = new EmbedBuilder()
+        .setColor('#ed4245')
+        .setTitle('⛔ Acceso denegado')
+        .setDescription('No podés obtener el enlace ni volver a ingresar a esta sesión porque estás en la **blacklist de la sesión**. Si creés que es un error, contactá al Staff.')
+        .setTimestamp();
+      return interaction.editReply({ embeds: [embedBlacklist] });
     }
 
     if (requiereReaccionEnSesion(sesionDoc)) {
