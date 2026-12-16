@@ -75,7 +75,7 @@ export default {
         { label: 'Reportar staff o host', description: 'Reportar staff / host', value: 'reportar_staff', emoji: EMOJI_DEF.warn.id },
         { label: 'Aplicación fotógrafo', description: 'Postulación a fotografía', value: 'app_fotografo', emoji: EMOJI_DEF.perfil.id },
         { label: 'Aplicación videógrafo', description: 'Postulación a videografía', value: 'app_videografo', emoji: EMOJI_DEF.auto.id },
-        { label: 'Staff FastPass', description: 'Postulación prioritaria (server 1k+)', value: 'staff_fastpass', emoji: EMOJI_DEF.staff_icon.id }
+        { label: 'Staff FastPass', description: 'Postulación prioritaria (server 1k+)', value: 'staff_fastpass', emoji: EMOJI_DEF.perfil.id }
       );
 
     const row = new ActionRowBuilder().addComponents(menu);
