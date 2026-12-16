@@ -65,7 +65,7 @@ export default {
 
                 // Embed estructurado al estilo premium 00Y4n con tus nuevos emojis
                 const IMAGEN_CONFIG_DEFAULT =
-                    'https://media.discordapp.net/attachments/1505017301089652898/1568270286531600514/Copia_de_Configurando_1.png?ex=6aef3505&is=6aede385&hm=6088b1f25b129917b9a5a8a0bd4eb014fdfab5a9f53b0553f8e4fb9c18aec975&=&format=webp&quality=lossless';
+                    'https://media.discordapp.net/attachments/1505017301089652898/1582480340780326912/Configurando_Navidad_1.png?ex=6b238fea&is=6b223e6a&hm=a352fda65520c7464732d6ee7a4e8a6563a2bce6f83b8e0f30f7933b821cf849&format=webp&quality=lossless';
                 const embedSetup = new EmbedBuilder()
                     .setTitle(`${E.a2alas} Southwest Florida Comunidad 00Y4n — __*Configuración del Servidor*__ ${E.a2alas}`)
                     .setDescription(
