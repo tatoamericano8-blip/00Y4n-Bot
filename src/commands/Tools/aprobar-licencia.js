@@ -135,6 +135,65 @@ function dmOficial(displayName, rango, signRadio) {
   ].join('\n');
 }
 
+function dmAprobacionAdam(displayName, signRadio, supervisor) {
+  const numero = signRadio.split('-').at(-1);
+  return [
+    '## 00Y4n | Comando de Servicios Públicos',
+    '**Aprobación de entrenamiento — Policía del Condado de Sarasota**',
+    `Saludos, **${displayName}**. Confirmamos que aprobaste el entrenamiento policial. A partir de este momento tu rango queda actualizado a **Oficial** y tu sign call a **${signRadio}**.`,
+    '',
+    '## - 1. Cambio de estado',
+    `**Antes:** Cadete (Boy-${numero}) — patrulla acompañado, sin multas ni arrestos autónomos.`,
+    `**Ahora:** Oficial (${signRadio}) — podés operar con mayor autonomía, siempre bajo las normas del departamento.`,
+    '',
+    '## - 2. Multas (citaciones)',
+    'Ya podés emitir multas con el sistema del servidor (/multar).',
+    'Usá solo los códigos del Código Penal de Sarasota.',
+    'Una falta = una multa. No apiles varios códigos por el mismo hecho.',
+    'Necesitás evidencia razonable (observación, clip o captura).',
+    '**Código de infracciones:** lectura obligatoria. Consultá el archivo adjunto correspondiente.',
+    '',
+    '## - 3. Arrestos y órdenes de arresto',
+    'No emitas arrestos ni órdenes de arresto por tu cuenta sin coordinación.',
+    'Antes de detener o pedir orden:',
+    '• Contactá Despacho o un superior (Sargento / Supervisor / Command).',
+    '• Explicá la situación y la causa.',
+    '• Procedé solo cuando te autoricen o te indiquen el procedimiento.',
+    '',
+    '## - 4. Acompañamiento a cadetes (obligatorio)',
+    'Los Cadetes (Boy) no pueden:',
+    '• Conducir su propia patrulla.',
+    '• Emitir multas.',
+    '• Emitir arrestos ni antecedentes solos.',
+    '',
+    `Como Oficial (${signRadio}), si hay un cadete en turno:`,
+    '• Debe ir acompañado (vos u otro oficial aprobado).',
+    '• Vos sos el responsable de la unidad y de las decisiones de sanción.',
+    '• El cadete observa, asiste y reporta; no lidera el procedimiento.',
+    '',
+    '## - 5. Radio y procedimiento',
+    `• Identificate siempre con tu sign: **${signRadio}**.`,
+    '• Cedé el canal a unidades de mayor jerarquía.',
+    '• No uses la sign de otro oficial.',
+    '• Ante duda operativa: consultá a Supervisor / Command / Despacho.',
+    '',
+    '## - 6. Canales a mantener al día',
+    '#dp-información',
+    '#dp-signs-calls',
+    '#dp-anuncios',
+    '#dp-turnos-registro',
+    '**Código Penal de Sarasota / Código de infracciones**',
+    '',
+    'Confirmá en este MD (o en el ticket de entrenamiento) que leíste este mensaje y el código de infracciones.',
+    '',
+    'Atentamente,',
+    '**Comando de Servicios Públicos | 00Y4n**',
+    '',
+    `— Supervisor / Entrenador: **${supervisor}**`,
+    '-# DPS Sarasota · SP 00Y4n'
+  ].join('\\n');
+}
+
 async function setNickSafe(member, nick) {
   try {
     await member.setNickname(nick, 'Aprobar licencia / sign call SP');
@@ -380,23 +439,34 @@ export default {
     if (!nickSpOk) notas.push('Servicios Públicos: no se pudo cambiar el apodo (jerarquía / permisos).');
 
     let dmOk = false;
+    const esAprobacionAdam =
+      departamentoKey === 'policia' &&
+      rangoKey === 'oficial_i' &&
+      serieKey === 'adam';
+
     try {
-      const lines = [
-        '## 00Y4n | Confirmación de ingreso departamental',
-        `Saludos, **${base}**. Se confirmó tu incorporación / actualización de rango.`,
-        '',
-        `- Departamento: **${departamento.nombre}**`,
-        `- Rango asignado: **${rango.nombre}**`,
-        `- Sign call: **${signRadio}**`,
-        '',
-        '### Próximos pasos',
-        '• Revisá los canales informativos y reglamentos correspondientes a tu departamento.',
-        '• Respetá la cadena de mando y los procedimientos operativos.',
-        '• Solicitá capacitación a un superior antes de realizar funciones para las que todavía no estés habilitado.',
-        '',
-        '**Southwest Florida 00Y4n | Servicios Públicos**'
-      ];
-      await targetUser.send({ content: lines.join('\n') });
+      let mensajeDm;
+      if (esAprobacionAdam) {
+        const supervisor = interaction.member?.displayName || interaction.user.globalName || interaction.user.username;
+        mensajeDm = dmAprobacionAdam(base, signRadio, supervisor);
+      } else {
+        mensajeDm = [
+          '## 00Y4n | Confirmación de ingreso departamental',
+          `Saludos, **${base}**. Se confirmó tu incorporación / actualización de rango.`,
+          '',
+          `- Departamento: **${departamento.nombre}**`,
+          `- Rango asignado: **${rango.nombre}**`,
+          `- Sign call: **${signRadio}**`,
+          '',
+          '### Próximos pasos',
+          '• Revisá los canales informativos y reglamentos correspondientes a tu departamento.',
+          '• Respetá la cadena de mando y los procedimientos operativos.',
+          '• Solicitá capacitación a un superior antes de realizar funciones para las que todavía no estés habilitado.',
+          '',
+          '**Southwest Florida 00Y4n | Servicios Públicos**'
+        ].join('\\n');
+      }
+      await targetUser.send({ content: mensajeDm });
       dmOk = true;
     } catch {
       notas.push('No se pudo enviar el MD (mensajes privados cerrados).');
