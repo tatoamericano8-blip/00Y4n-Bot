@@ -20,6 +20,7 @@ import serviciosPublicosSignCalls from './serviciosPublicosSignCalls.js';
 import sorteos from './sorteos.js';
 import alianzas from './alianzas.js';
 import vehiculosRestringidos from './vehiculosRestringidos.js';
+import panelTickets from './panelTickets.js';
 
 /** @type {Array<{ id: string, label: string, description?: string, build: Function }>} */
 export const EMBED_PRESETS = [
@@ -44,7 +45,8 @@ export const EMBED_PRESETS = [
   serviciosPublicosSignCalls,
   sorteos,
   alianzas,
-  vehiculosRestringidos
+  vehiculosRestringidos,
+  panelTickets
 ];
 
 export function getPreset(id) {
