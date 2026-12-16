@@ -379,7 +379,7 @@ export default {
           .setColor(PRIMARIO)
           .setTitle(`${E.tilde || '✅'} Incorporación departamental aprobada`)
           .setDescription([
-            `${E.dot || '•'} **Usuario:** <@${targetUser.id}> (` ${targetUser.id} `)`,
+            `${E.dot || '•'} **Usuario:** <@${targetUser.id}> (ID: ${targetUser.id})`,
             `${E.dot || '•'} **Departamento:** ${departamento.nombre}`,
             `${E.dot || '•'} **Rango:** ${rango.nombre}`,
             signRadio ? `${E.dot || '•'} **Sign:** ${signRadio} → ${nick}` : null,
