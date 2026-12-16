@@ -3,12 +3,11 @@ import Sesion from '../../../models/Session.js';
 import { finalizarYPublicarLogSesion } from '../../utils/logSesionArchivo.js';
 import { E } from '../../config/emojis.js';
 import { desmarcarCanalSesionActiva } from '../../utils/canalSesionEmoji.js';
+import { URL_IMAGEN_DEFAULT } from '../cerrar.js';
 
 const ROL_ALTO_MANDO_ID = '1528870731629465752';
 const CANAL_LOG_ID = '1505015805891579934';
 const HORAS_A_BORRAR = 3;
-const URL_IMAGEN_DEFAULT =
-    'https://media.discordapp.net/attachments/1505017301089652898/1582480340096778420/Concluida_Navidad_1.png?ex=6b22e72a&is=6b2195aa&hm=f17d0352de9e29cf6e26fe0b97d56dc91c9e283d2e2c806ac03b7fa7002a7968&format=webp&quality=lossless';
 
 async function borrarMensajesUltimasHoras(channel, horas = HORAS_A_BORRAR) {
     const limiteMs = Date.now() - horas * 60 * 60 * 1000;
