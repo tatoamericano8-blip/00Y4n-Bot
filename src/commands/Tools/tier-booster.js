@@ -1,7 +1,7 @@
-import { ApplicationCommandOptionType, PermissionFlagsBits, MessageFlags } from 'discord.js';
+import { ApplicationCommandOptionType, MessageFlags } from 'discord.js';
 import { aplicarTierBooster, retirarTierBooster } from '../../utils/gestorTiersBooster.js';
 
-const ROL_PROPIETARIOS = '1528877296977711256';
+const ROL_ALTO_COMANDO = '1528870731629465752';
 
 export default {
   data: {
@@ -31,12 +31,8 @@ export default {
   async execute(interaction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    const autorizado =
-      interaction.member.roles.cache.has(ROL_PROPIETARIOS) ||
-      interaction.member.permissions.has(PermissionFlagsBits.Administrator);
-
-    if (!autorizado) {
-      return interaction.editReply('⛔ Solo Propietarios o Administradores pueden usar este comando.');
+    if (!interaction.member.roles.cache.has(ROL_ALTO_COMANDO)) {
+      return interaction.editReply('⛔ Solo los miembros de **Alto Comando** pueden usar este comando.');
     }
 
     const user = interaction.options.getUser('usuario');
