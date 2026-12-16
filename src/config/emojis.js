@@ -59,7 +59,7 @@ export const EMOJI_DEF = {
 
   lista: { name: 'orange_pin', id: '1582408522119905371' },
   gift: { name: 'orange_premio', id: '1582408854140112079' },
-  multa: { name: 'orange_multa', id: '1562187563450634370' },
+  multa: { name: 'orangeticket', id: '1582571650443120822' },
   anuncio: { name: 'orange_saludo', id: '1582408500351467622' },
   checkpoint: { name: 'orange_tilde', id: '1582394234947951774' },
   // Sin orange_* equivalente en el pack del server → se mantienen
