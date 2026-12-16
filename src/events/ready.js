@@ -14,6 +14,7 @@ import { limpiarLoaVencidas } from '../utils/gestorLoa.js';
 import { procesarCobrosSeguros } from '../utils/gestorTienda.js';
 import { ejecutarSorteo } from '../utils/gestorLoteria.js';
 import { procesarMultasVencidas } from '../utils/gestorMultas.js';
+import { enviarRecordatorioNoSession } from '../utils/recordatoriosSesiones.js';
 
 const ROLE_SUSPEND_SESIONES = '1533180544630788166';
 
@@ -66,6 +67,20 @@ export default {
           { timezone: 'America/Argentina/Buenos_Aires' }
         );
         startupLog('✅ Recordatorio de cuota mid-week iniciado (Miércoles 18:00 hs Argentina).');
+      }
+
+      if (!client._noSessionReminderCron) {
+        client._noSessionReminderCron = true;
+        cron.schedule(
+          '0 */4 * * *',
+          () => {
+            enviarRecordatorioNoSession(client).catch(err =>
+              logger.error('Error en recordatorio No Session:', err)
+            );
+          },
+          { timezone: 'America/Argentina/Buenos_Aires' }
+        );
+        startupLog('✅ Recordatorio No Session iniciado (cada 4 horas, solo si no hay sesión activa).');
       }
 
       if (!client._sesionesFantasmaCron) {
