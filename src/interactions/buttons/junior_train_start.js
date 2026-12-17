@@ -39,14 +39,22 @@ export default {
       return interaction.editReply({ content: 'Necesitás tener un registro activo en la base de datos del Staff.' });
     }
 
-    const elegible = await Sesion.find({
+    const sesionesCerradas = await Sesion.find({
       guildId: interaction.guildId,
       hostId: interaction.user.id,
       estado: 'cerrada',
       duracionMinutos: { $gt: 90 },
-      reaccionesPico: { $gt: 12 },
       cuentaParaCuota: { $ne: false }
-    }).sort({ duracionMinutos: -1, reaccionesPico: -1 }).limit(1).lean();
+    }).sort({ duracionMinutos: -1 }).lean();
+    const elegible = sesionesCerradas
+      .map((sesion) => ({
+        ...sesion,
+        picoCalculado: Number(sesion.reaccionesPico) ||
+          (Array.isArray(sesion.reacciones) ? sesion.reacciones.length : 0)
+      }))
+      .filter((sesion) => sesion.picoCalculado > 12)
+      .sort((a, b) => b.duracionMinutos - a.duracionMinutos || b.picoCalculado - a.picoCalculado)
+      .slice(0, 1);
 
     if (!elegible.length) {
       return interaction.editReply({
@@ -80,7 +88,7 @@ export default {
         stats: {
           sessionId: elegible[0].idInicio,
           durationMin: elegible[0].duracionMinutos,
-          reactionsPeak: elegible[0].reaccionesPico
+          reactionsPeak: elegible[0].picoCalculado
         },
         reviewChannelId: CANAL_EVALUACION_JUNIOR
       });
