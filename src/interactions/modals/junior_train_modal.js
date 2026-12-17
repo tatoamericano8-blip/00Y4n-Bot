@@ -49,20 +49,30 @@ export default {
       return interaction.reply({ content: 'No se pudo enviar la postulación al canal de evaluación. Tu respuesta no se perdió; avisá a Alto Comando.', flags: MessageFlags.Ephemeral });
     }
 
-    const fields = PREGUNTAS_ENTRENAMIENTO_JUNIOR.map((question, i) => ({
-      name: `Pregunta ${i + 1}`,
-      value: `**${question}**\n${String(app.answers[i] || 'Sin respuesta').slice(0, 650)}`,
-      inline: false
-    }));
-    const embed = new EmbedBuilder()
-      .setColor(0xf1c40f)
-      .setTitle('📋 Postulación a Junior Staff — Pendiente de evaluación')
-      .setDescription(
-        `**Postulante:** <@!${app.userId}>\n**ID:** \`${app.userId}\`\n**Rango actual:** Staff Aprendiz\n**Sesión válida:** \`${app.stats.sessionId || '—'}\`\n**Duración:** ${app.stats.durationMin} minutos · **Pico de reacciones:** ${app.stats.reactionsPeak}\n**Respuestas:** 15/15`
-      )
-      .addFields(fields)
-      .setFooter({ text: '00Y4n · Evaluación interna de Staff' })
-      .setTimestamp();
+    const embeds = [];
+    for (let group = 0; group < 3; group += 1) {
+      const first = group * 5;
+      const fields = PREGUNTAS_ENTRENAMIENTO_JUNIOR.slice(first, first + 5).map((question, offset) => {
+        const i = first + offset;
+        return {
+          name: `Pregunta ${i + 1}`,
+          value: `**${question}**\n${String(app.answers[i] || 'Sin respuesta').slice(0, 1000)}`,
+          inline: false
+        };
+      });
+      const embed = new EmbedBuilder()
+        .setColor(0xf1c40f)
+        .setTitle(group === 0 ? '📋 Postulación a Junior Staff — Pendiente de evaluación' : `Postulación a Junior Staff — Respuestas ${group + 1}/3`)
+        .addFields(fields)
+        .setFooter({ text: `00Y4n · Evaluación interna de Staff · Bloque ${group + 1}/3` })
+        .setTimestamp();
+      if (group === 0) {
+        embed.setDescription(
+          `**Postulante:** <@!${app.userId}>\n**ID:** \`${app.userId}\`\n**Rango actual:** Staff Aprendiz\n**Sesión válida:** \`${app.stats.sessionId || '—'}\`\n**Duración:** ${app.stats.durationMin} minutos · **Pico de reacciones:** ${app.stats.reactionsPeak}\n**Respuestas:** 15/15`
+        );
+      }
+      embeds.push(embed);
+    }
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
@@ -77,7 +87,7 @@ export default {
         .setEmoji('✖️')
     );
 
-    const msg = await reviewChannel.send({ embeds: [embed], components: [row] });
+    const msg = await reviewChannel.send({ embeds, components: [row] });
     app.status = 'submitted';
     app.submittedAt = new Date();
     app.reviewMessageId = msg.id;
