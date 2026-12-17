@@ -7,7 +7,6 @@ import {
   MessageFlags
 } from 'discord.js';
 import Staff from '../../../models/Staff.js';
-import Sesion from '../../../models/Session.js';
 import {
   ROL_STAFF_APRENDIZ,
   CANAL_EVALUACION_JUNIOR
