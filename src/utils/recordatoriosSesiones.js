@@ -49,8 +49,8 @@ export async function enviarRecordatorioNoSession(client) {
             .setColor('#ed4245')
             .setTitle('⚠️ No Session')
             .setDescription(
-              `Actualmente no hay ninguna sesión en curso en **${guild.name}**.\\n\\n` +
-              'Si estás disponible, considerá hostear una sesión o incentivar a tus compañeros a hacerlo. La actividad y continuidad de la comunidad también dependen del compromiso del Staff.\\n\\n' +
+              `Actualmente no hay ninguna sesión en curso en **${guild.name}**.\n\n` +
+              'Si estás disponible, considerá hostear una sesión o incentivar a tus compañeros a hacerlo. La actividad y continuidad de la comunidad también dependen del compromiso del Staff.\n\n' +
               'Recordá mantenerte activo y cumplir con tus responsabilidades.'
             )
             .setFooter({ text: 'Southwest Florida Comunidad 00Y4n · Recordatorio automático' })
