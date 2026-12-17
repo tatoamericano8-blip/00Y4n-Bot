@@ -151,7 +151,7 @@ function dmAprobacionAdam(displayName, signRadio, supervisor) {
     'Usá solo los códigos del Código Penal de Sarasota.',
     'Una falta = una multa. No apiles varios códigos por el mismo hecho.',
     'Necesitás evidencia razonable (observación, clip o captura).',
-    '**Código de infracciones:** lectura obligatoria. Consultá el archivo adjunto correspondiente.',
+    '**Código de infracciones:** lectura obligatoria. [Abrir Código de Infracciones del Departamento Policial de Sarasota](https://onedrive.live.com/personal/6037cf805bc4303f/_layouts/15/doc2.aspx?resid=0e94a8b5-3bd2-4fd3-ba13-04098c4a44f4&cid=6037cf805bc4303f).',
     '',
     '## - 3. Arrestos y órdenes de arresto',
     'No emitas arrestos ni órdenes de arresto por tu cuenta sin coordinación.',
@@ -191,7 +191,7 @@ function dmAprobacionAdam(displayName, signRadio, supervisor) {
     '',
     `— Supervisor / Entrenador: **${supervisor}**`,
     '-# DPS Sarasota · SP 00Y4n'
-  ].join('\\n');
+  ].join('\n');
 }
 
 async function setNickSafe(member, nick) {
