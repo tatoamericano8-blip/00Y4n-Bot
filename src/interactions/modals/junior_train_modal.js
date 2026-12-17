@@ -50,21 +50,22 @@ export default {
     }
 
     const embeds = [];
-    for (let group = 0; group < 3; group += 1) {
-      const first = group * 5;
-      const fields = PREGUNTAS_ENTRENAMIENTO_JUNIOR.slice(first, first + 5).map((question, offset) => {
+    for (let group = 0; group < 4; group += 1) {
+      const first = group * 4;
+      const questions = PREGUNTAS_ENTRENAMIENTO_JUNIOR.slice(first, first + 4);
+      const fields = questions.map((question, offset) => {
         const i = first + offset;
         return {
-          name: `Pregunta ${i + 1}`,
-          value: `**${question}**\n${String(app.answers[i] || 'Sin respuesta').slice(0, 1000)}`,
+          name: `Pregunta ${i + 1}: ${question}`,
+          value: String(app.answers[i] || 'Sin respuesta').slice(0, 1000),
           inline: false
         };
       });
       const embed = new EmbedBuilder()
         .setColor(0xf1c40f)
-        .setTitle(group === 0 ? '📋 Postulación a Junior Staff — Pendiente de evaluación' : `Postulación a Junior Staff — Respuestas ${group + 1}/3`)
+        .setTitle(group === 0 ? '📋 Postulación a Junior Staff — Pendiente de evaluación' : `Postulación a Junior Staff — Respuestas ${group + 1}/4`)
         .addFields(fields)
-        .setFooter({ text: `00Y4n · Evaluación interna de Staff · Bloque ${group + 1}/3` })
+        .setFooter({ text: `00Y4n · Evaluación interna de Staff · Bloque ${group + 1}/4` })
         .setTimestamp();
       if (group === 0) {
         embed.setDescription(
