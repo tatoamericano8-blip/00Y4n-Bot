@@ -1,6 +1,11 @@
-import { EmbedBuilder } from 'discord.js';
+import {
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle
+} from 'discord.js';
 import { PRIMARIO } from '../../utils/colores.js';
-import { E } from '../emojis.js';
+import { E, EMOJI_DEF } from '../emojis.js';
 
 /** PLACEHOLDER — agregá banner general de conducción si tenés URL */
 const IMG_MANEJO_HEADER = null;
@@ -14,6 +19,12 @@ const IMG_CAMBIO =
 const IMG_SEGURO =
   'https://media.discordapp.net/attachments/1505017301089652898/1582537710533480660/Servicios_Publicos_2.jpeg?ex=6b231c98&is=6b21cb18&hm=5fe72bf3897247c67b8d6241710ea2ce0e6cfaacf6b1ad6fbf307355501d7f55&format=webp';
 
+function optEmoji(key) {
+  const d = EMOJI_DEF[key];
+  if (!d?.id) return undefined;
+  return { id: d.id, name: d.name, animated: !!d.animated };
+}
+
 export default {
   id: 'roleplay_manejo',
   label: 'Roleplay Manejo (conducción)',
@@ -25,7 +36,8 @@ export default {
       .setTitle(`${E.auto || E.llaves} __Normas de conducción__`)
       .setDescription(
         `Nos esforzamos por promover una **conducción realista** durante nuestras sesiones para crear una experiencia de juego de rol más __agradable para todos__. Es importante que revises rápidamente estas normas básicas de conducción para disfrutar más de la experiencia, tanto tú como quienes te rodean.\n\n` +
-          `Las imágenes a continuación contienen las __normas de circulación__ **más importantes** con *ejemplos visuales*. Serás __expulsado__ de nuestras sesiones si no sigues estas normas básicas.`
+          `Las imágenes a continuación contienen las __normas de circulación__ **más importantes** con *ejemplos visuales*. Serás __expulsado__ de nuestras sesiones si no sigues estas normas básicas.\n\n` +
+          `${E.dot || '•'} Tocá el botón **Esenciales de conducción** para ver licencia, matrícula, seguro y el permiso de **tráileres y barcos**.`
       );
     if (IMG_MANEJO_HEADER) intro.setImage(IMG_MANEJO_HEADER);
 
@@ -62,6 +74,18 @@ export default {
       )
       .setImage(IMG_SEGURO);
 
-    return { embeds: [intro, carriles, servicios, cambio, seguro] };
+    const btn = new ButtonBuilder()
+      .setCustomId('embed_roleplay_manejo:esenciales')
+      .setLabel('Esenciales de conducción')
+      .setStyle(ButtonStyle.Secondary);
+    const em = optEmoji('manual') || optEmoji('llaves') || optEmoji('auto');
+    if (em) btn.setEmoji(em);
+
+    const row = new ActionRowBuilder().addComponents(btn);
+
+    return {
+      embeds: [intro, carriles, servicios, cambio, seguro],
+      components: [row]
+    };
   }
 };
