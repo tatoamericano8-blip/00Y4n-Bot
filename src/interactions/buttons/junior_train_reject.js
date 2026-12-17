@@ -8,9 +8,10 @@ export default {
     if (!interaction.member?.roles?.cache?.has('1528870731629465752')) {
       return interaction.reply({ content: 'Solo Alto Comando puede rechazar esta postulación.', flags: MessageFlags.Ephemeral });
     }
+    await interaction.deferUpdate();
     const app = await StaffTrainingApplication.findById(args[0]);
     if (!app || app.status !== 'submitted') {
-      return interaction.reply({ content: 'Esta postulación ya fue procesada o no existe.', flags: MessageFlags.Ephemeral });
+      return interaction.followUp({ content: 'Esta postulación ya fue procesada o no existe.', flags: MessageFlags.Ephemeral });
     }
     app.status = 'rejected';
     app.reviewerId = interaction.user.id;
@@ -39,6 +40,6 @@ export default {
     const original = interaction.message.embeds[0];
     const edited = EmbedBuilder.from(original).setColor(0xe74c3c).setTitle('❌ Postulación a Junior Staff — RECHAZADA')
       .setFooter({ text: `Rechazada por ${interaction.user.tag}` });
-    return interaction.update({ embeds: [edited], components: [] });
+    return interaction.editReply({ embeds: [edited], components: [] });
   }
 };
