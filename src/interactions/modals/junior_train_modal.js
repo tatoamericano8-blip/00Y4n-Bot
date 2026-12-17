@@ -19,8 +19,19 @@ export default {
     }
 
     const answer = interaction.fields.getTextInputValue('answer').trim();
-    if (answer.length < 10) {
-      return interaction.reply({ content: 'La respuesta es demasiado breve. Explicá un poco más tu criterio.', flags: MessageFlags.Ephemeral });
+    if (answer.length < 20) {
+      const aviso = new EmbedBuilder()
+        .setColor(0xc94b55)
+        .setTitle('00Y4n | Respuesta demasiado corta')
+        .setDescription([
+          'Tu respuesta debe tener un mínimo de **20 caracteres** para poder continuar con el entrenamiento.',
+          '',
+          'Desarrollá un poco más tu idea y volvé a enviar la respuesta a esta misma pregunta.',
+          '',
+          'Tu respuesta anterior no fue registrada.'
+        ].join('\\n'))
+        .setFooter({ text: 'Formación interna · 00Y4n' });
+      return interaction.reply({ embeds: [aviso], flags: MessageFlags.Ephemeral });
     }
 
     app.answers.push(answer);
