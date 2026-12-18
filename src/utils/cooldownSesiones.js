@@ -6,7 +6,7 @@
 import { MessageFlags } from 'discord.js';
 
 export const ROLE_EQUIPO_PROPIETARIOS = '1528877296977711256';
-export const COOLDOWN_SESIONES_MS = 60 * 60 * 1000; // 1 hora
+export const COOLDOWN_SESIONES_MS = 30 * 60 * 1000; // 30 minutos
 
 /** @type {Map<string, number>} key guildId:commandName -> timestamp ms hasta cuándo está bloqueado */
 const cooldowns = new Map();
