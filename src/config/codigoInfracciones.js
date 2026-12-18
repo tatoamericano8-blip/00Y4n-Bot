@@ -33,6 +33,7 @@ export const CATALOGO_INFRACCIONES = [
   { codigo: '§123', clase: 'A', nombre: 'Conducir sin seguro', monto: 700 },
   { codigo: '§124', clase: 'A', nombre: 'Vehículo sin matricular o registro', monto: 600 },
   { codigo: '§125', clase: 'A', nombre: 'Conducción bajo efectos (DUI RP)', monto: 3000 },
+  { codigo: '§126', clase: 'A', nombre: 'Operar tráiler o embarcación sin permiso', monto: 1200 },
   { codigo: '§201', clase: 'B', nombre: 'Conducción temeraria (reckless)', monto: 1200 },
   { codigo: '§202', clase: 'B', nombre: 'Carreras ilegales / drag', monto: 1600 },
   { codigo: '§203', clase: 'B', nombre: 'Chocar y huir (daños materiales)', monto: 1600 },
