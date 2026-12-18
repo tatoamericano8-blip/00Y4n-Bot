@@ -35,8 +35,14 @@ export default {
     }
 
     const staff = await Staff.findOne({ guildId: interaction.guildId, userId: interaction.user.id });
-    if (!staff || !['ACTIVO', undefined, null].includes(staff.estado)) {
-      return interaction.editReply({ content: 'Necesitás tener un registro activo en la base de datos del Staff.' });
+    if (!staff) {
+      return interaction.editReply({ content: 'No encontramos tu registro en la base de datos del Staff. Contactá a Alto Comando para que revisen tu expediente.' });
+    }
+
+    // Una LOA no elimina la pertenencia al Staff: permite iniciar el entrenamiento
+    // si conserva el rol y cumple los requisitos de hosting. Solo se bloquean bajas.
+    if (['DESPEDIDO', 'RENUNCIADO'].includes(staff.estado)) {
+      return interaction.editReply({ content: 'No podés iniciar el entrenamiento porque tu registro figura como despedido o renunciado.' });
     }
 
     const sesionesCerradas = await Sesion.find({
