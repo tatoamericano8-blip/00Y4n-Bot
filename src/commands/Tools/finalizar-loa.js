@@ -100,10 +100,10 @@ export default {
         .setColor(rolQuitado ? '#2ecc71' : '#f1c40f')
         .setTitle('Finalización de LOA')
         .setDescription(
-          '**Integrante:** <@' + targetUser.id + '> (' + targetUser.id + ')\\n' +
-          '**Nuevo estado:** ACTIVO\\n' +
-          '**Rol de LOA:** ' + (rolQuitado ? 'Retirado / no estaba asignado' : 'No se pudo retirar') + '\\n' +
-          '**Ejecutado por:** <@' + interaction.user.id + '>\\n' +
+          '**Integrante:** <@' + targetUser.id + '> (' + targetUser.id + ')\n' +
+          '**Nuevo estado:** ACTIVO\n' +
+          '**Rol de LOA:** ' + (rolQuitado ? 'Retirado / no estaba asignado' : 'No se pudo retirar') + '\n' +
+          '**Ejecutado por:** <@' + interaction.user.id + '>\n' +
           '**Fecha:** <t:' + Math.floor(ahora.getTime() / 1000) + ':F>'
         )
         .setFooter({ text: '00Y4n Comunidad SWFL · Gestión de Staff' })
@@ -124,8 +124,8 @@ export default {
               .setColor('#2ecc71')
               .setTitle('Tu LOA fue finalizada')
               .setDescription(
-                'Tu estado en el Staff de **' + interaction.guild.name + '** volvió a **ACTIVO**.\\n\\n' +
-                '**Finalizada por:** ' + interaction.user.tag + '\\n' +
+                'Tu estado en el Staff de **' + interaction.guild.name + '** volvió a **ACTIVO**.\n\n' +
+                '**Finalizada por:** ' + interaction.user.tag + '\n' +
                 '**Fecha:** <t:' + Math.floor(ahora.getTime() / 1000) + ':F>'
               )
               .setFooter({ text: '00Y4n Comunidad SWFL' })
