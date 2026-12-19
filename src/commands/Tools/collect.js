@@ -17,6 +17,7 @@ const ROLES_RECOMPENSAS = [
     { id: '1529146302783422706', nombre: 'Policía del condado de Sarasota', recompensa: 1500 },
     { id: '1530287573547880581', nombre: 'Ciudadano del Día', recompensa: 2000 },
     { id: '1528870731629465752', nombre: 'Alto Comando', recompensa: 3000 },
+    { id: '1583915465837908169', nombre: 'Empresario', recompensa: 50422 },
     { id: '1565748527756484628', nombre: 'Server Contribuidor', recompensa: 500 },
     // Podés agregar todos los roles que quieras siguiendo la misma estructura
 ];
