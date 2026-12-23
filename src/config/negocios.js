@@ -2,7 +2,7 @@
  * Negocios comprables 00Y4n (mapa Sarasota / revamp)
  * - 1 dueño por local (rol propietario único en el server)
  * - Un jugador puede tener varios negocios
- * - 1 empleado por negocio (si hay rol de empleado)
+ * - Hasta 2 empleados por negocio (si hay rol de empleado)
  * - Expensas semanales automáticas
  */
 export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -15,6 +15,7 @@ export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
  *  collectBonus: number,
  *  ownerRoleId: string,
  *  employeeRoleId: string|null,
+ *  maxEmployees?: number,
  *  description: string
  * }>} */
 export const NEGOCIOS = {
@@ -25,8 +26,9 @@ export const NEGOCIOS = {
     weekly: 75_000,
     collectBonus: 60_000,
     ownerRoleId: '1585129486163378176',
+    maxEmployees: 2,
     employeeRoleId: '1585129784462024766',
-    description: "Pizzería local. 1 empleado. Expensas $75.000/sem. Bonus /recolectar $60.000."
+    description: "Pizzería local. Hasta 2 empleados. Expensas $75.000/sem. Bonus /recolectar $60.000."
   },
   edys_guns: {
     id: 'edys_guns',
@@ -35,8 +37,9 @@ export const NEGOCIOS = {
     weekly: 100_000,
     collectBonus: 80_000,
     ownerRoleId: '1585129197582553149',
+    maxEmployees: 2,
     employeeRoleId: '1585129843413094524',
-    description: 'Armería. 1 empleado. Expensas $100.000/sem. Bonus /recolectar $80.000.'
+    description: 'Armería. Hasta 2 empleados. Expensas $100.000/sem. Bonus /recolectar $80.000.'
   },
   club_mirage: {
     id: 'club_mirage',
@@ -45,8 +48,9 @@ export const NEGOCIOS = {
     weekly: 120_000,
     collectBonus: 95_000,
     ownerRoleId: '1585128919080894627',
+    maxEmployees: 2,
     employeeRoleId: '1585129945741529168',
-    description: 'Club nocturno. 1 empleado. Expensas $120.000/sem. Bonus /recolectar $95.000.'
+    description: 'Club nocturno. Hasta 2 empleados. Expensas $120.000/sem. Bonus /recolectar $95.000.'
   },
   stillhaus_coffee: {
     id: 'stillhaus_coffee',
@@ -55,8 +59,9 @@ export const NEGOCIOS = {
     weekly: 60_000,
     collectBonus: 50_000,
     ownerRoleId: '1585128840722915550',
+    maxEmployees: 2,
     employeeRoleId: '1585130026972741755',
-    description: 'Cafetería. 1 empleado. Expensas $60.000/sem. Bonus /recolectar $50.000.'
+    description: 'Cafetería. Hasta 2 empleados. Expensas $60.000/sem. Bonus /recolectar $50.000.'
   },
   sussys: {
     id: 'sussys',
@@ -65,8 +70,9 @@ export const NEGOCIOS = {
     weekly: 65_000,
     collectBonus: 55_000,
     ownerRoleId: '1585128287976558654',
+    maxEmployees: 2,
     employeeRoleId: '1585130065723662446',
-    description: "Local Sussy's. 1 empleado. Expensas $65.000/sem. Bonus /recolectar $55.000."
+    description: "Local Sussy's. Hasta 2 empleados. Expensas $65.000/sem. Bonus /recolectar $55.000."
   },
   sunset: {
     id: 'sunset',
