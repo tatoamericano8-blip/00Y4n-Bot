@@ -10,7 +10,7 @@ import { logger } from './logger.js';
 import { registrarLicenciaPorCompra } from './gestorLicencias.js';
 import { E } from '../config/emojis.js';
 import { getNegocio } from '../config/negocios.js';
-import { negocioTieneDuenio, registrarCompraNegocio } from './gestorNegocios.js';
+import { negocioTieneDuenio, registrarCompraNegocio, enviarDmCompraNegocio } from './gestorNegocios.js';
 
 const INV_KEY = (userId) => `tienda:inv:${userId}`;
 const SEGURO_KEY = (userId) => `tienda:seguro:${userId}`;
@@ -187,16 +187,20 @@ export async function comprarItem(member, itemId) {
     return { ok: false, mensaje: `Ya tenés el rol de **${item.name}**.` };
   }
 
-  // Negocio único: solo 1 dueño en el servidor
+  // Negocio único: solo 1 dueño en el servidor (bloquea si ya está tomado)
   if (item.type === 'role' && item.unique && item.roleId) {
-    const estado = await negocioTieneDuenio(member.guild, {
-      id: item.negocioId || item.id,
+    const negMeta = {
+      id: item.negocioId || null,
       ownerRoleId: item.roleId
-    });
-    if (estado.taken && String(estado.ownerId) !== String(member.id)) {
+    };
+    const estado = await negocioTieneDuenio(member.guild, negMeta);
+    if (estado.taken) {
+      if (String(estado.ownerId) === String(member.id)) {
+        return { ok: false, mensaje: `Ya sos el propietario de **${item.name}**.` };
+      }
       return {
         ok: false,
-        mensaje: `**${item.name}** ya tiene dueño (<@${estado.ownerId}>). Solo puede transferirse con \`/negocio transferir\`.`
+        mensaje: `**${item.name}** ya tiene dueño (<@${estado.ownerId}>). No se puede comprar de nuevo: solo se transfiere con \`/negocio transferir\`.`
       };
     }
   }
@@ -287,6 +291,22 @@ export async function comprarItem(member, itemId) {
           }
         }
       }
+      // Re-chequeo anti-carrera: negocio no debe haberse vendido entre el check y el pago
+      if (item.unique && item.roleId) {
+        const estado2 = await negocioTieneDuenio(guildMember.guild, {
+          id: item.negocioId || null,
+          ownerRoleId: item.roleId
+        });
+        if (estado2.taken && String(estado2.ownerId) !== String(userId)) {
+          await reembolsar(`negocio ya vendido ${item.name}`);
+          const s = await obtenerSaldo(userId);
+          return {
+            ok: false,
+            saldoNuevo: s,
+            mensaje: `**${item.name}** se vendió mientras procesábamos tu compra. Se te **reembolsó**. Saldo: **${formatMoney(s)}**.`
+          };
+        }
+      }
       try {
         await guildMember.roles.add(roleObj || roleIdStr, `Compra tienda: ${item.name}`);
       } catch (e) {
@@ -305,15 +325,21 @@ export async function comprarItem(member, itemId) {
         await guardarInventario(userId, inv);
       } catch (_) {}
 
-      await enviarDmCompraPermiso(guildMember, item, montoCobrado);
-
       if (item.unique && item.negocioId) {
         try {
           const neg = getNegocio(item.negocioId);
-          if (neg) await registrarCompraNegocio(guildMember, neg);
+          if (neg) {
+            const dataNeg = await registrarCompraNegocio(guildMember, neg);
+            await enviarDmCompraNegocio(guildMember, neg, montoCobrado, dataNeg);
+          } else {
+            await enviarDmCompraPermiso(guildMember, item, montoCobrado);
+          }
         } catch (e) {
           logger.warn(`[tienda] registrarCompraNegocio: ${e.message}`);
+          await enviarDmCompraPermiso(guildMember, item, montoCobrado);
         }
+      } else {
+        await enviarDmCompraPermiso(guildMember, item, montoCobrado);
       }
 
       if (item.id === 'licencia_conducir') {
