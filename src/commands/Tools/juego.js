@@ -29,7 +29,7 @@ const partidasActivas = new Map();
 const PARTIDA_LOCK_MS = PARTIDA_IDLE_MS + 30 * 1000;
 
 function liberarPartida(userId) {
-  liberarPartida(userId);
+  partidasActivas.delete(userId);
 }
 
 function partidaPendiente(userId) {
