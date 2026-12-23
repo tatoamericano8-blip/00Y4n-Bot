@@ -9,6 +9,8 @@ import {
 import { logger } from './logger.js';
 import { registrarLicenciaPorCompra } from './gestorLicencias.js';
 import { E } from '../config/emojis.js';
+import { getNegocio } from '../config/negocios.js';
+import { negocioTieneDuenio, registrarCompraNegocio } from './gestorNegocios.js';
 
 const INV_KEY = (userId) => `tienda:inv:${userId}`;
 const SEGURO_KEY = (userId) => `tienda:seguro:${userId}`;
@@ -185,6 +187,20 @@ export async function comprarItem(member, itemId) {
     return { ok: false, mensaje: `Ya tenés el rol de **${item.name}**.` };
   }
 
+  // Negocio único: solo 1 dueño en el servidor
+  if (item.type === 'role' && item.unique && item.roleId) {
+    const estado = await negocioTieneDuenio(member.guild, {
+      id: item.negocioId || item.id,
+      ownerRoleId: item.roleId
+    });
+    if (estado.taken && String(estado.ownerId) !== String(member.id)) {
+      return {
+        ok: false,
+        mensaje: `**${item.name}** ya tiene dueño (<@${estado.ownerId}>). Solo puede transferirse con \`/negocio transferir\`.`
+      };
+    }
+  }
+
   // Solo un seguro a la vez. Cambiar de plan cobra el plan actual + el nuevo.
   let feeCambioSeguro = 0;
   let prevSeguroNombre = null;
@@ -290,6 +306,15 @@ export async function comprarItem(member, itemId) {
       } catch (_) {}
 
       await enviarDmCompraPermiso(guildMember, item, montoCobrado);
+
+      if (item.unique && item.negocioId) {
+        try {
+          const neg = getNegocio(item.negocioId);
+          if (neg) await registrarCompraNegocio(guildMember, neg);
+        } catch (e) {
+          logger.warn(`[tienda] registrarCompraNegocio: ${e.message}`);
+        }
+      }
 
       if (item.id === 'licencia_conducir') {
         try {
