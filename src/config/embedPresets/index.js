@@ -2,13 +2,10 @@ import instructivo from './instructivo.js';
 import reglasDiscord from './reglasDiscord.js';
 import serverTienda from './serverTienda.js';
 import faq from './faq.js';
-import roleplayNormas from './roleplayNormas.js';
 import roleplayManejo from './roleplayManejo.js';
 import guiaRoleplay from './guiaRoleplay.js';
 import guiaCarmeet from './guiaCarmeet.js';
 import chatRoleplay from './chatRoleplay.js';
-import normasConduccion from './normasConduccion.js';
-import normasConduccionP2 from './normasConduccionP2.js';
 import staffInfo from './staffInfo.js';
 import altoComandoInfo from './altoComandoInfo.js';
 import serviciosPublicosInfo from './serviciosPublicosInfo.js';
@@ -23,6 +20,7 @@ import vehiculosRestringidos from './vehiculosRestringidos.js';
 import panelTickets from './panelTickets.js';
 import mapaRoleplayEspecial from './mapaRoleplayEspecial.js';
 import entrenamientoJunior from './entrenamientoJunior.js';
+import normasSesiones from './normasSesiones.js';
 
 /** @type {Array<{ id: string, label: string, description?: string, build: Function }>} */
 export const EMBED_PRESETS = [
@@ -30,13 +28,12 @@ export const EMBED_PRESETS = [
   reglasDiscord,
   serverTienda,
   faq,
-  roleplayNormas,
+  
   roleplayManejo,
   guiaRoleplay,
   guiaCarmeet,
   chatRoleplay,
-  normasConduccion,
-  normasConduccionP2,
+
   staffInfo,
   altoComandoInfo,
   serviciosPublicosInfo,
@@ -50,7 +47,8 @@ export const EMBED_PRESETS = [
   vehiculosRestringidos,
   panelTickets,
   mapaRoleplayEspecial,
-  entrenamientoJunior
+  entrenamientoJunior,
+  normasSesiones
 ];
 
 export function getPreset(id) {
