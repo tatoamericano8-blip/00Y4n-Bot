@@ -238,7 +238,7 @@ export async function contratarEmpleado(guild, ownerMember, negocioId, targetMem
   };
 }
 
-export async function despedirEmpleadoexport async function despedirEmpleado(guild, ownerMember, negocioId, targetUserId = null) {
+export async function despedirEmpleado(guild, ownerMember, negocioId, targetUserId = null) {
   const negocio = getNegocio(negocioId);
   if (!negocio) return { ok: false, mensaje: 'Negocio no encontrado.' };
   if (!ownerMember.roles.cache.has(String(negocio.ownerRoleId))) {
@@ -282,7 +282,7 @@ export async function despedirEmpleadoexport async function despedirEmpleado(gui
   };
 }
 
-export async function transferirNegocioexport async function transferirNegocio(guild, ownerMember, negocioId, nuevoOwner) {
+export async function transferirNegocio(guild, ownerMember, negocioId, nuevoOwner) {
   const negocio = getNegocio(negocioId);
   if (!negocio) return { ok: false, mensaje: 'Negocio no encontrado.' };
   if (!ownerMember.roles.cache.has(String(negocio.ownerRoleId))) {
