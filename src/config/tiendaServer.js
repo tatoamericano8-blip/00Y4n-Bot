@@ -222,68 +222,68 @@ export const TIENDA_ITEMS = {
   negocio_jeffs_pizza: {
     id: 'negocio_jeffs_pizza',
     name: "Negocio: Jeff's Pizza",
-    price: 2500000,
+    price: 900000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585129486163378176',
     negocioId: 'jeffs_pizza',
-    description: "Propiedad de Jeff's Pizza. Expensas $75.000/sem. 1 empleado. Bonus en /recolectar."
+    description: "Propiedad de Jeff's Pizza. $900.000 · Expensas $75.000/sem · Bonus /recolectar $60.000 · 1 empleado."
   },
   negocio_edys_guns: {
     id: 'negocio_edys_guns',
     name: "Negocio: Edy's Guns & Ammo",
-    price: 3500000,
+    price: 1300000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585129197582553149',
     negocioId: 'edys_guns',
-    description: "Propiedad de Edy's Guns & Ammo. Expensas $100.000/sem. 1 empleado. Bonus en /recolectar."
+    description: "Propiedad de Edy's Guns & Ammo. $1.300.000 · Expensas $100.000/sem · Bonus /recolectar $80.000 · 1 empleado."
   },
   negocio_club_mirage: {
     id: 'negocio_club_mirage',
     name: 'Negocio: Club Mirage',
-    price: 4000000,
+    price: 1500000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585128919080894627',
     negocioId: 'club_mirage',
-    description: 'Propiedad del Club Mirage. Expensas $120.000/sem. 1 empleado. Bonus en /recolectar.'
+    description: 'Propiedad del Club Mirage. $1.500.000 · Expensas $120.000/sem · Bonus /recolectar $95.000 · 1 empleado.'
   },
   negocio_stillhaus: {
     id: 'negocio_stillhaus',
     name: 'Negocio: Stillhaus Coffee',
-    price: 2000000,
+    price: 700000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585128840722915550',
     negocioId: 'stillhaus_coffee',
-    description: 'Propiedad de Stillhaus Coffee. Expensas $60.000/sem. 1 empleado. Bonus en /recolectar.'
+    description: 'Propiedad de Stillhaus Coffee. $700.000 · Expensas $60.000/sem · Bonus /recolectar $50.000 · 1 empleado.'
   },
   negocio_sussys: {
     id: 'negocio_sussys',
     name: "Negocio: Sussy's",
-    price: 2200000,
+    price: 800000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585128287976558654',
     negocioId: 'sussys',
-    description: "Propiedad de Sussy's. Expensas $65.000/sem. 1 empleado. Bonus en /recolectar."
+    description: "Propiedad de Sussy's. $800.000 · Expensas $65.000/sem · Bonus /recolectar $55.000 · 1 empleado."
   },
   negocio_sunset: {
     id: 'negocio_sunset',
     name: 'Negocio: Sunset',
-    price: 3000000,
+    price: 1100000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585128220355862649',
     negocioId: 'sunset',
-    description: 'Propiedad Sunset. Expensas $90.000/sem. Sin cupo de empleado. Bonus en /recolectar.'
+    description: 'Propiedad Sunset. $1.100.000 · Expensas $90.000/sem · Bonus /recolectar $70.000 · Solo propietario.'
   },
 
 };
