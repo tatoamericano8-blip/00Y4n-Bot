@@ -7,6 +7,24 @@ import { E } from '../config/emojis.js';
 
 const KEY = (id) => `negocio:data:${id}`;
 const INDEX_KEY = 'negocio:index';
+export const ROL_EQUIPO_PROPIETARIOS = '1528877296977711256';
+export const MAX_EMPLEADOS_DEFAULT = 2;
+
+export function getEmployeeIds(data) {
+  if (!data) return [];
+  if (Array.isArray(data.employeeIds) && data.employeeIds.length) {
+    return [...new Set(data.employeeIds.map(String))];
+  }
+  if (data.employeeId) return [String(data.employeeId)];
+  return [];
+}
+
+function setEmployeeIds(data, ids) {
+  const clean = [...new Set((ids || []).map(String).filter(Boolean))];
+  data.employeeIds = clean;
+  data.employeeId = clean[0] || null; // compat
+  return data;
+}
 
 export async function obtenerDataNegocio(negocioId) {
   return (await getFromDb(KEY(negocioId), null)) || null;
@@ -55,6 +73,7 @@ export async function registrarCompraNegocio(member, negocio) {
     negocioId: negocio.id,
     ownerId: String(member.id),
     employeeId: null,
+    employeeIds: [],
     purchasedAt: Date.now(),
     nextExpense: Date.now() + WEEK_MS
   };
@@ -75,7 +94,7 @@ export async function enviarDmCompraNegocio(member, negocio, precioPagado, data)
     const next = data?.nextExpense || Date.now() + WEEK_MS;
     const nextTs = Math.floor(next / 1000);
     const cupoEmpleado = negocio.employeeRoleId
-      ? '1 empleado máximo (rol de empleado del local)'
+      ? 'hasta 2 empleados (mismo rol de empleado del local)'
       : 'Este local no tiene cupo de empleado configurado';
 
     const description = [
@@ -94,7 +113,7 @@ export async function enviarDmCompraNegocio(member, negocio, precioPagado, data)
       '',
       `**Publicidad y empleados**`,
       `${E.flecha || '›'} Publicá el local en **#faceblox** (venta de puestos, horarios, contacto) para conseguir personal.`,
-      `${E.flecha || '›'} Contratá con \`/negocio contratar\` eligiendo el local y al usuario (solo **1** empleado por negocio).`,
+      `${E.flecha || '›'} Contratá con \`/negocio contratar\` eligiendo el local y al usuario (hasta **2** empleados por negocio).`,
       `${E.flecha || '›'} Despedí con \`/negocio despedir\` si necesitás cambiar de personal.`,
       '',
       `**Pago a empleados**`,
@@ -179,8 +198,13 @@ export async function contratarEmpleado(guild, ownerMember, negocioId, targetMem
   if (String(data.ownerId) !== String(ownerMember.id)) {
     return { ok: false, mensaje: `No sos el propietario registrado de **${negocio.name}**.` };
   }
-  if (data.employeeId) {
-    return { ok: false, mensaje: `**${negocio.name}** ya tiene un empleado (<@${data.employeeId}>). Despedilo antes de contratar otro.` };
+  const maxEmp = Number(negocio.maxEmployees || MAX_EMPLEADOS_DEFAULT);
+  const actuales = getEmployeeIds(data);
+  if (actuales.length >= maxEmp) {
+    return {
+      ok: false,
+      mensaje: `**${negocio.name}** ya tiene el máximo de empleados (${maxEmp}): ${actuales.map((id) => `<@${id}>`).join(', ')}. Despedí a uno antes de contratar.`
+    };
   }
   if (targetMember.id === ownerMember.id) {
     return { ok: false, mensaje: 'No podés contratarte a vos mismo.' };
@@ -188,10 +212,13 @@ export async function contratarEmpleado(guild, ownerMember, negocioId, targetMem
   if (targetMember.user.bot) {
     return { ok: false, mensaje: 'No podés contratar un bot.' };
   }
+  if (actuales.includes(String(targetMember.id))) {
+    return { ok: false, mensaje: `Esa persona ya es empleado de **${negocio.name}**.` };
+  }
   // ¿Ya es empleado de otro negocio?
   for (const n of listNegocios()) {
     const d = await obtenerDataNegocio(n.id);
-    if (d && String(d.employeeId) === String(targetMember.id)) {
+    if (getEmployeeIds(d).includes(String(targetMember.id))) {
       return { ok: false, mensaje: `Esa persona ya es empleado de **${n.name}**.` };
     }
   }
@@ -200,40 +227,62 @@ export async function contratarEmpleado(guild, ownerMember, negocioId, targetMem
   } catch (e) {
     return { ok: false, mensaje: `No pude asignar el rol de empleado: ${e.message}` };
   }
-  data.employeeId = String(targetMember.id);
+  setEmployeeIds(data, [...actuales, String(targetMember.id)]);
   await guardarDataNegocio(negocioId, data);
   try {
     await enviarDmEmpleadoContratado(targetMember, negocio, ownerMember);
   } catch (_) {}
   return {
     ok: true,
-    mensaje: `Contrataste a <@${targetMember.id}> en **${negocio.name}** y se le asignó el rol de empleado. Recordá publicitar en **#faceblox** si buscás más candidatos a futuro.`
+    mensaje: `Contrataste a <@${targetMember.id}> en **${negocio.name}** (${getEmployeeIds(data).length}/${maxEmp}). Se le asignó el rol de empleado.`
   };
 }
 
-export async function despedirEmpleado(guild, ownerMember, negocioId) {
+export async function despedirEmpleadoexport async function despedirEmpleado(guild, ownerMember, negocioId, targetUserId = null) {
   const negocio = getNegocio(negocioId);
   if (!negocio) return { ok: false, mensaje: 'Negocio no encontrado.' };
   if (!ownerMember.roles.cache.has(String(negocio.ownerRoleId))) {
     return { ok: false, mensaje: `No sos el propietario de **${negocio.name}**.` };
   }
   const data = await obtenerDataNegocio(negocioId);
-  if (!data?.employeeId) {
-    return { ok: false, mensaje: `**${negocio.name}** no tiene empleado activo.` };
+  const actuales = getEmployeeIds(data);
+  if (!actuales.length) {
+    return { ok: false, mensaje: `**${negocio.name}** no tiene empleados activos.` };
   }
-  const empId = String(data.employeeId);
-  if (negocio.employeeRoleId) {
-    try {
-      const emp = await guild.members.fetch(empId).catch(() => null);
-      if (emp) await emp.roles.remove(String(negocio.employeeRoleId), `Despedido de ${negocio.name}`);
-    } catch (_) {}
+
+  let aDespedir = [];
+  if (targetUserId) {
+    const tid = String(targetUserId);
+    if (!actuales.includes(tid)) {
+      return { ok: false, mensaje: `<@${tid}> no es empleado de **${negocio.name}**. Empleados: ${actuales.map((id) => `<@${id}>`).join(', ')}` };
+    }
+    aDespedir = [tid];
+  } else if (actuales.length === 1) {
+    aDespedir = [actuales[0]];
+  } else {
+    return {
+      ok: false,
+      mensaje: `Hay **${actuales.length} empleados**. Indicá quién: ${actuales.map((id) => `<@${id}>`).join(', ')} (opción **usuario** en el comando).`
+    };
   }
-  data.employeeId = null;
+
+  for (const empId of aDespedir) {
+    if (negocio.employeeRoleId) {
+      try {
+        const emp = await guild.members.fetch(empId).catch(() => null);
+        if (emp) await emp.roles.remove(String(negocio.employeeRoleId), `Despedido de ${negocio.name}`);
+      } catch (_) {}
+    }
+  }
+  setEmployeeIds(data, actuales.filter((id) => !aDespedir.includes(id)));
   await guardarDataNegocio(negocioId, data);
-  return { ok: true, mensaje: `Despediste al empleado de **${negocio.name}** (<@${empId}>).` };
+  return {
+    ok: true,
+    mensaje: `Despediste a ${aDespedir.map((id) => `<@${id}>`).join(', ')} de **${negocio.name}**.`
+  };
 }
 
-export async function transferirNegocio(guild, ownerMember, negocioId, nuevoOwner) {
+export async function transferirNegocioexport async function transferirNegocio(guild, ownerMember, negocioId, nuevoOwner) {
   const negocio = getNegocio(negocioId);
   if (!negocio) return { ok: false, mensaje: 'Negocio no encontrado.' };
   if (!ownerMember.roles.cache.has(String(negocio.ownerRoleId))) {
@@ -296,6 +345,105 @@ async function dm(client, userId, embedLike) {
 }
 
 /** Cobro semanal de expensas. Sin saldo → se pierde el negocio (roles). */
+
+/** Solo Equipo de Propietarios: quita dueño y/o empleados sin borrar el local del catálogo. */
+export async function adminLimpiarNegocio(guild, actorMember, negocioId, accion, targetUserId = null) {
+  if (!actorMember?.roles?.cache?.has(ROL_EQUIPO_PROPIETARIOS)) {
+    return { ok: false, mensaje: 'Solo **Equipo de Propietarios** puede usar esta acción.' };
+  }
+  const negocio = getNegocio(negocioId);
+  if (!negocio) return { ok: false, mensaje: 'Negocio no encontrado.' };
+
+  let data = await obtenerDataNegocio(negocioId);
+  if (!data) data = { negocioId, ownerId: null, employeeIds: [], employeeId: null };
+
+  const hechos = [];
+
+  if (accion === 'quitar_propietario' || accion === 'limpiar_todo') {
+    const ownerId = data.ownerId ? String(data.ownerId) : null;
+    if (ownerId || negocio.ownerRoleId) {
+      // Quitar rol a quien lo tenga en el guild
+      try {
+        await guild.members.fetch().catch(() => null);
+        const roleId = String(negocio.ownerRoleId);
+        for (const m of guild.members.cache.values()) {
+          if (m.roles.cache.has(roleId) && !m.user.bot) {
+            try {
+              await m.roles.remove(roleId, `Admin limpieza negocio ${negocio.name}`);
+              hechos.push(`propietario <@${m.id}> (rol quitado)`);
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      if (ownerId && !hechos.some((h) => h.includes(ownerId))) {
+        hechos.push(`registro dueño <@${ownerId}> limpiado`);
+      }
+      data.ownerId = null;
+      data.nextExpense = null;
+    } else {
+      hechos.push('sin propietario registrado');
+    }
+  }
+
+  if (accion === 'quitar_empleado' || accion === 'limpiar_todo') {
+    let actuales = getEmployeeIds(data);
+    if (accion === 'quitar_empleado' && targetUserId) {
+      const tid = String(targetUserId);
+      if (!actuales.includes(tid)) {
+        // aún así intentar quitar rol si lo tiene
+        actuales = [tid];
+      } else {
+        actuales = [tid];
+      }
+    }
+    if (!actuales.length && accion === 'quitar_empleado') {
+      return { ok: false, mensaje: `**${negocio.name}** no tiene empleados en el registro.` };
+    }
+    for (const empId of getEmployeeIds(data)) {
+      const should = accion === 'limpiar_todo' || !targetUserId || String(empId) === String(targetUserId);
+      if (!should) continue;
+      if (negocio.employeeRoleId) {
+        try {
+          const emp = await guild.members.fetch(empId).catch(() => null);
+          if (emp) await emp.roles.remove(String(negocio.employeeRoleId), `Admin limpieza ${negocio.name}`);
+        } catch (_) {}
+      }
+      hechos.push(`empleado <@${empId}>`);
+    }
+    // también miembros con rol empleado del local si limpiar_todo
+    if (accion === 'limpiar_todo' && negocio.employeeRoleId) {
+      try {
+        const roleId = String(negocio.employeeRoleId);
+        for (const m of guild.members.cache.values()) {
+          if (m.roles.cache.has(roleId) && !m.user.bot) {
+            try { await m.roles.remove(roleId, `Admin limpieza ${negocio.name}`); } catch (_) {}
+          }
+        }
+      } catch (_) {}
+    }
+    if (accion === 'limpiar_todo') {
+      setEmployeeIds(data, []);
+    } else if (targetUserId) {
+      setEmployeeIds(data, getEmployeeIds(data).filter((id) => id !== String(targetUserId)));
+    } else {
+      setEmployeeIds(data, []);
+    }
+  }
+
+  // Si no hay dueño ni empleados, limpiar registro (el local sigue en catálogo/tienda)
+  const emps = getEmployeeIds(data);
+  if (!data.ownerId && !emps.length) {
+    await guardarDataNegocio(negocioId, null);
+  } else {
+    await guardarDataNegocio(negocioId, data);
+  }
+
+  return {
+    ok: true,
+    mensaje: `Admin · **${negocio.name}** · acción \`${accion}\`.\n${hechos.length ? hechos.map((h) => `• ${h}`).join('\n') : '• Sin cambios detectados.'}\nEl local **sigue disponible** en la tienda si quedó sin dueño.`
+  };
+}
+
 export async function procesarExpensasNegocios(client) {
   let cobrados = 0;
   let perdidos = 0;
@@ -343,11 +491,13 @@ export async function procesarExpensasNegocios(client) {
         if (member && negocio.ownerRoleId) {
           try { await member.roles.remove(String(negocio.ownerRoleId), 'Expensas impagas'); } catch (_) {}
         }
-        if (data.employeeId && negocio.employeeRoleId && guild) {
-          try {
-            const emp = await guild.members.fetch(data.employeeId).catch(() => null);
-            if (emp) await emp.roles.remove(String(negocio.employeeRoleId), 'Negocio cerrado por expensas');
-          } catch (_) {}
+        if (negocio.employeeRoleId && guild) {
+          for (const empId of getEmployeeIds(data)) {
+            try {
+              const emp = await guild.members.fetch(empId).catch(() => null);
+              if (emp) await emp.roles.remove(String(negocio.employeeRoleId), 'Negocio cerrado por expensas');
+            } catch (_) {}
+          }
         }
         await guardarDataNegocio(negocio.id, null);
         perdidos++;
