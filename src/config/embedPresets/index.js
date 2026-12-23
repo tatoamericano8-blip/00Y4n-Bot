@@ -22,6 +22,7 @@ import alianzas from './alianzas.js';
 import vehiculosRestringidos from './vehiculosRestringidos.js';
 import panelTickets from './panelTickets.js';
 import mapaRoleplayEspecial from './mapaRoleplayEspecial.js';
+import entrenamientoJunior from './entrenamientoJunior.js';
 
 /** @type {Array<{ id: string, label: string, description?: string, build: Function }>} */
 export const EMBED_PRESETS = [
@@ -48,7 +49,8 @@ export const EMBED_PRESETS = [
   alianzas,
   vehiculosRestringidos,
   panelTickets,
-  mapaRoleplayEspecial
+  mapaRoleplayEspecial,
+  entrenamientoJunior
 ];
 
 export function getPreset(id) {
