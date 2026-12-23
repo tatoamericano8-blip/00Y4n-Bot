@@ -7,7 +7,7 @@ import {
 import { PRIMARIO } from '../../utils/colores.js';
 
 /** Color UI mercado / noticias */
-const COLOR_BOLSA_UI = '#EDFEFF';
+const COLOR_BOLSA_UI = '#F25C5C';
 import { E } from '../../config/emojis.js';
 import {
   buyShares,
