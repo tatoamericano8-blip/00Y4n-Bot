@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { agregarSaldo } from '../../utils/gestorEconomia.js';
 import { getFromDb, setInDb } from '../../utils/database.js';
 import { E } from '../../config/emojis.js';
+import { bonusRecolectarNegocios } from '../../utils/gestorNegocios.js';
 
 // -------------------------------------------------------------
 // ⚙️ CONFIGURACIÓN DE ROLES Y RECOMPENSAS
@@ -63,6 +64,17 @@ export default {
             totalIngreso = RECOMPENSA_BASE_DEFECTO;
             desgloseRoles.push(`Ingreso Básico **+$${RECOMPENSA_BASE_DEFECTO.toLocaleString('es-AR')}**`);
         }
+
+        // Bonus por negocios propios (propietario)
+        try {
+            const negBonus = await bonusRecolectarNegocios(interaction.member);
+            if (negBonus.total > 0) {
+                totalIngreso += negBonus.total;
+                for (const d of negBonus.detalle) {
+                    desgloseRoles.push(`Negocio **${d.nombre}** **+$${Number(d.monto).toLocaleString('es-AR')}**`);
+                }
+            }
+        } catch (_) {}
 
         // 3. Guardar el nuevo saldo en la Base de Datos
         const nuevoSaldo = await agregarSaldo(usuarioId, totalIngreso);
