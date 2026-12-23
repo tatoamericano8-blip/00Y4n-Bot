@@ -75,9 +75,9 @@ export const EMOJI_DEF = {
   checkpoint: { name: 'orange_tilde', id: '1585371394076844122' },
 
   // Remaps: emojis que ya no existen en el lote nuevo → sustitutos
-  cigarro: { name: 'orange_shot', id: '1585401458759565422' }, // era orange_cigarro → shot
-  mochila: { name: 'orange_carpeta', id: '1585372158241017917' }, // era orange_mochila → carpeta
-  skirojo: { name: 'orange_ski', id: '1585401478686838794' }, // era skirojo → ski
+  cigarro: { name: 'orange_cigarro', id: '1585407799138058421' },
+  mochila: { name: 'orange_mochila', id: '1585407817563770892' },
+  skirojo: { name: 'skirojo', id: '1534988636460683385' },
   herramental: { name: 'orange_llaves', id: '1585372224158703708' }, // era cielo_herramental → llaves
   staff: { name: 'orange_corona', id: '1585371910848516288' }, // era cielo_staff → corona
   staff_icon: { name: 'orange_corona', id: '1585371910848516288' },
@@ -85,7 +85,7 @@ export const EMOJI_DEF = {
   stafftarjeta: { name: 'orange_corona', id: '1585371910848516288' },
   sombreroegresado: { name: 'orange_corona', id: '1585371910848516288' },
   egresado: { name: 'orange_corona', id: '1585371910848516288' },
-  nivel: { name: 'orange_estrellas', id: '1585371081332756531', animated: true }, // era nivel → estrellas animadas
+  nivel: { name: 'nivel', id: '1532515659269935256', animated: true },
 
   // --- Animados ---
   a2alas: { name: 'orange_2alas', id: '1585401704994840727', animated: true },
