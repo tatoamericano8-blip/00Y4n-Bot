@@ -25,17 +25,28 @@ export async function guardarDataNegocio(negocioId, data) {
   }
 }
 
-/** ¿Alguien del guild ya tiene el rol de propietario? */
+/** ¿El negocio ya tiene dueño? (rol en Discord O registro en DB) */
 export async function negocioTieneDuenio(guild, negocio) {
-  if (!guild || !negocio?.ownerRoleId) return { taken: false };
-  try {
-    await guild.members.fetch().catch(() => null);
-  } catch (_) {}
-  const roleId = String(negocio.ownerRoleId);
-  const owner = guild.members.cache.find((m) => m.roles.cache.has(roleId) && !m.user.bot);
-  if (owner) return { taken: true, ownerId: owner.id, owner };
-  const data = await obtenerDataNegocio(negocio.id);
-  if (data?.ownerId) return { taken: true, ownerId: String(data.ownerId) };
+  if (!negocio?.ownerRoleId && !negocio?.id) return { taken: false };
+
+  // 1) Registro en base de datos (fuente principal tras una compra legítima)
+  if (negocio.id) {
+    const data = await obtenerDataNegocio(negocio.id);
+    if (data?.ownerId) {
+      return { taken: true, ownerId: String(data.ownerId), source: 'db' };
+    }
+  }
+
+  // 2) Rol de propietario en el servidor
+  if (guild && negocio.ownerRoleId) {
+    try {
+      await guild.members.fetch().catch(() => null);
+    } catch (_) {}
+    const roleId = String(negocio.ownerRoleId);
+    const owner = guild.members.cache.find((m) => m.roles.cache.has(roleId) && !m.user.bot);
+    if (owner) return { taken: true, ownerId: owner.id, owner, source: 'role' };
+  }
+
   return { taken: false };
 }
 
@@ -50,6 +61,97 @@ export async function registrarCompraNegocio(member, negocio) {
   await guardarDataNegocio(negocio.id, data);
   return data;
 }
+
+/** Guía detallada al comprar un negocio (MD al propietario). */
+export async function enviarDmCompraNegocio(member, negocio, precioPagado, data) {
+  try {
+    let user = member.user || null;
+    if (!user) {
+      try { user = await member.client.users.fetch(member.id); } catch (_) { return; }
+    }
+    if (!user) return;
+
+    const { EmbedBuilder } = await import('discord.js');
+    const next = data?.nextExpense || Date.now() + WEEK_MS;
+    const nextTs = Math.floor(next / 1000);
+    const cupoEmpleado = negocio.employeeRoleId
+      ? '1 empleado máximo (rol de empleado del local)'
+      : 'Este local no tiene cupo de empleado configurado';
+
+    const description = [
+      `${E.tilde || '✅'} Compraste **${negocio.name}** y se te asignó el rol de **propietario**.`,
+      '',
+      `**Monto pagado:** ${formatMoney(precioPagado)}`,
+      `**Expensas semanales:** ${formatMoney(negocio.weekly)} (débito automático)`,
+      `**Próximo cobro:** <t:${nextTs}:F> · <t:${nextTs}:R>`,
+      `**Bonus /recolectar:** ${formatMoney(negocio.collectBonus)} por día mientras seas dueño`,
+      `**Empleados:** ${cupoEmpleado}`,
+      '',
+      `**Cómo sostener el negocio**`,
+      `${E.flecha || '›'} Usá \`/recolectar\` todos los días: el bonus del local ayuda a cubrir expensas y sueldos.`,
+      `${E.flecha || '›'} Las expensas se cobran **una vez por semana**. Si no tenés saldo, **perdés el negocio** (se quita el rol de propietario y el de empleado).`,
+      `${E.flecha || '›'} Podés tener **varios** locales a la vez; cada uno cobra sus propias expensas.`,
+      '',
+      `**Publicidad y empleados**`,
+      `${E.flecha || '›'} Publicá el local en **#faceblox** (venta de puestos, horarios, contacto) para conseguir personal.`,
+      `${E.flecha || '›'} Contratá con \`/negocio contratar\` eligiendo el local y al usuario (solo **1** empleado por negocio).`,
+      `${E.flecha || '›'} Despedí con \`/negocio despedir\` si necesitás cambiar de personal.`,
+      '',
+      `**Pago a empleados**`,
+      `${E.flecha || '›'} El sueldo es **acuerdo entre dueño y empleado** (IC / economía del server).`,
+      `${E.flecha || '›'} Podés pagar con \`/economy pay\` (o el comando de pago del servidor) de forma semanal o por turno.`,
+      `${E.flecha || '›'} Recomendación: acordá un monto fijo y dejalo claro en el anuncio de #faceblox.`,
+      '',
+      `**Gestión**`,
+      `${E.flecha || '›'} \`/negocio info\` — estado del local, dueño, empleado y próximo cobro.`,
+      `${E.flecha || '›'} \`/negocio transferir\` — ceder la propiedad a otro ciudadano.`,
+      '',
+      `_Southwest Florida Comunidad 00Y4n_`
+    ].join('\n');
+
+    await user.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor(0x8ae6fa)
+          .setTitle(`${E.money || '💼'} Guía del propietario — ${negocio.name}`)
+          .setDescription(description)
+      ]
+    }).catch(() => null);
+  } catch (e) {
+    logger.warn(`[negocios] DM compra: ${e.message}`);
+  }
+}
+
+/** Aviso al empleado al ser contratado. */
+export async function enviarDmEmpleadoContratado(member, negocio, ownerMember) {
+  try {
+    const user = member.user || (await member.client.users.fetch(member.id).catch(() => null));
+    if (!user) return;
+    const { EmbedBuilder } = await import('discord.js');
+    await user.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor(0x8ae6fa)
+          .setTitle(`${E.tilde || '✅'} Contratado — ${negocio.name}`)
+          .setDescription(
+            [
+              `Te contrataron en **${negocio.name}**.`,
+              '',
+              `**Propietario:** <@${ownerMember.id}>`,
+              `**Rol:** empleado del local (ya asignado)`,
+              '',
+              `${E.flecha || '›'} Acordá con el dueño el **sueldo** y los turnos (pago por economía del server).`,
+              `${E.flecha || '›'} Representá el local en roleplay y seguí las normas del servidor.`,
+              `${E.flecha || '›'} Si te despiden o el local se pierde por expensas, se quita el rol de empleado.`
+            ].join('\n')
+          )
+      ]
+    }).catch(() => null);
+  } catch (e) {
+    logger.warn(`[negocios] DM empleado: ${e.message}`);
+  }
+}
+
 
 export async function negociosDeUsuario(userId) {
   const uid = String(userId);
@@ -100,9 +202,12 @@ export async function contratarEmpleado(guild, ownerMember, negocioId, targetMem
   }
   data.employeeId = String(targetMember.id);
   await guardarDataNegocio(negocioId, data);
+  try {
+    await enviarDmEmpleadoContratado(targetMember, negocio, ownerMember);
+  } catch (_) {}
   return {
     ok: true,
-    mensaje: `Contrataste a <@${targetMember.id}> en **${negocio.name}**. Recordá publicitar en **#faceblox** para conseguir personal.`
+    mensaje: `Contrataste a <@${targetMember.id}> en **${negocio.name}** y se le asignó el rol de empleado. Recordá publicitar en **#faceblox** si buscás más candidatos a futuro.`
   };
 }
 
