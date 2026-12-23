@@ -1,4 +1,5 @@
 import { EMOJI_DEF } from './emojis.js';
+import { NEGOCIOS } from './negocios.js';
 
 /**
  * Tienda del servidor 00Y4n — catálogo en español
@@ -22,7 +23,14 @@ export const ROLES_TIENDA = {
   permiso_limusina: '1521300094710714568',
   permiso_deportes_motorizados: '1521298802198450298',
   permiso_vehiculos_hyper: '1521300052809617539',
-  permiso_traileres_barcos: '1582587593931886753'
+  permiso_traileres_barcos: '1582587593931886753',
+  // Negocios
+  negocio_jeffs_pizza: '1585129486163378176',
+  negocio_edys_guns: '1585129197582553149',
+  negocio_club_mirage: '1585128919080894627',
+  negocio_stillhaus: '1585128840722915550',
+  negocio_sussys: '1585128287976558654',
+  negocio_sunset: '1585128220355862649'
 };
 
 /**
@@ -209,7 +217,75 @@ export const TIENDA_ITEMS = {
     type: 'consumable',
     consumeCmd: 'fumar',
     description: 'Un joint para el momento.'
-  }
+  },
+  // ——— Negocios (1 dueño por local, varios por jugador) ———
+  negocio_jeffs_pizza: {
+    id: 'negocio_jeffs_pizza',
+    name: "Negocio: Jeff's Pizza",
+    price: 2500000,
+    category: 'negocios',
+    type: 'role',
+    unique: true,
+    roleId: '1585129486163378176',
+    negocioId: 'jeffs_pizza',
+    description: "Propiedad de Jeff's Pizza. Expensas $75.000/sem. 1 empleado. Bonus en /recolectar."
+  },
+  negocio_edys_guns: {
+    id: 'negocio_edys_guns',
+    name: "Negocio: Edy's Guns & Ammo",
+    price: 3500000,
+    category: 'negocios',
+    type: 'role',
+    unique: true,
+    roleId: '1585129197582553149',
+    negocioId: 'edys_guns',
+    description: "Propiedad de Edy's Guns & Ammo. Expensas $100.000/sem. 1 empleado. Bonus en /recolectar."
+  },
+  negocio_club_mirage: {
+    id: 'negocio_club_mirage',
+    name: 'Negocio: Club Mirage',
+    price: 4000000,
+    category: 'negocios',
+    type: 'role',
+    unique: true,
+    roleId: '1585128919080894627',
+    negocioId: 'club_mirage',
+    description: 'Propiedad del Club Mirage. Expensas $120.000/sem. 1 empleado. Bonus en /recolectar.'
+  },
+  negocio_stillhaus: {
+    id: 'negocio_stillhaus',
+    name: 'Negocio: Stillhaus Coffee',
+    price: 2000000,
+    category: 'negocios',
+    type: 'role',
+    unique: true,
+    roleId: '1585128840722915550',
+    negocioId: 'stillhaus_coffee',
+    description: 'Propiedad de Stillhaus Coffee. Expensas $60.000/sem. 1 empleado. Bonus en /recolectar.'
+  },
+  negocio_sussys: {
+    id: 'negocio_sussys',
+    name: "Negocio: Sussy's",
+    price: 2200000,
+    category: 'negocios',
+    type: 'role',
+    unique: true,
+    roleId: '1585128287976558654',
+    negocioId: 'sussys',
+    description: "Propiedad de Sussy's. Expensas $65.000/sem. 1 empleado. Bonus en /recolectar."
+  },
+  negocio_sunset: {
+    id: 'negocio_sunset',
+    name: 'Negocio: Sunset',
+    price: 3000000,
+    category: 'negocios',
+    type: 'role',
+    unique: true,
+    roleId: '1585128220355862649',
+    negocioId: 'sunset',
+    description: 'Propiedad Sunset. Expensas $90.000/sem. Sin cupo de empleado. Bonus en /recolectar.'
+  },
+
 };
 
 export const TIENDA_CATEGORIAS = [
@@ -236,6 +312,12 @@ export const TIENDA_CATEGORIAS = [
     label: 'Fuma y Bebe',
     emoji: { id: EMOJI_DEF.cigarro.id, name: EMOJI_DEF.cigarro.name },
     description: 'Cigarrillos, joint y tragos'
+  },
+  {
+    id: 'negocios',
+    label: 'Negocios',
+    emoji: { id: EMOJI_DEF.money.id, name: EMOJI_DEF.money.name },
+    description: 'Locales únicos del mapa — 1 dueño, expensas semanales'
   }
 ];
 
