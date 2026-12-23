@@ -7,7 +7,7 @@ import {
 } from 'discord.js';
 import { PRIMARIO } from './colores.js';
 
-const COLOR_BOLSA_UI = '#EDFEFF';
+const COLOR_BOLSA_UI = '#F25C5C';
 import { E } from '../config/emojis.js';
 import {
   PAGE_SIZE,
