@@ -109,12 +109,12 @@ export const TIENDA_ITEMS = {
   },
   permiso_vehiculos_hyper: {
     id: 'permiso_vehiculos_hyper',
-    name: 'Vehículos Hyper',
+    name: 'Permiso a Vehículos Baneados',
     price: 1250000,
     category: 'permisos',
     type: 'role',
     roleId: ROLES_TIENDA.permiso_vehiculos_hyper,
-    description: 'Permite conducir vehículos de la sección Hyper durante las sesiones de RP.'
+    description: 'Permite conducir vehículos baneados / restringidos de alto nivel durante las sesiones de RP.'
   },
 
   permiso_traileres_barcos: {
@@ -228,7 +228,7 @@ export const TIENDA_ITEMS = {
     unique: true,
     roleId: '1585129486163378176',
     negocioId: 'jeffs_pizza',
-    description: "Propiedad de Jeff's Pizza. $900.000 · Expensas $75.000/sem · Bonus /recolectar $60.000 · 1 empleado."
+    description: "Propiedad de Jeff's Pizza. $900.000 · Expensas $75.000/sem · Bonus /recolectar $60.000 · hasta 2 empleados."
   },
   negocio_edys_guns: {
     id: 'negocio_edys_guns',
@@ -239,7 +239,7 @@ export const TIENDA_ITEMS = {
     unique: true,
     roleId: '1585129197582553149',
     negocioId: 'edys_guns',
-    description: "Propiedad de Edy's Guns & Ammo. $1.300.000 · Expensas $100.000/sem · Bonus /recolectar $80.000 · 1 empleado."
+    description: "Propiedad de Edy's Guns & Ammo. $1.300.000 · Expensas $100.000/sem · Bonus /recolectar $80.000 · hasta 2 empleados."
   },
   negocio_club_mirage: {
     id: 'negocio_club_mirage',
@@ -250,7 +250,7 @@ export const TIENDA_ITEMS = {
     unique: true,
     roleId: '1585128919080894627',
     negocioId: 'club_mirage',
-    description: 'Propiedad del Club Mirage. $1.500.000 · Expensas $120.000/sem · Bonus /recolectar $95.000 · 1 empleado.'
+    description: 'Propiedad del Club Mirage. $1.500.000 · Expensas $120.000/sem · Bonus /recolectar $95.000 · hasta 2 empleados.'
   },
   negocio_stillhaus: {
     id: 'negocio_stillhaus',
@@ -261,7 +261,7 @@ export const TIENDA_ITEMS = {
     unique: true,
     roleId: '1585128840722915550',
     negocioId: 'stillhaus_coffee',
-    description: 'Propiedad de Stillhaus Coffee. $700.000 · Expensas $60.000/sem · Bonus /recolectar $50.000 · 1 empleado.'
+    description: 'Propiedad de Stillhaus Coffee. $700.000 · Expensas $60.000/sem · Bonus /recolectar $50.000 · hasta 2 empleados.'
   },
   negocio_sussys: {
     id: 'negocio_sussys',
@@ -272,7 +272,7 @@ export const TIENDA_ITEMS = {
     unique: true,
     roleId: '1585128287976558654',
     negocioId: 'sussys',
-    description: "Propiedad de Sussy's. $800.000 · Expensas $65.000/sem · Bonus /recolectar $55.000 · 1 empleado."
+    description: "Propiedad de Sussy's. $800.000 · Expensas $65.000/sem · Bonus /recolectar $55.000 · hasta 2 empleados."
   },
   negocio_sunset: {
     id: 'negocio_sunset',
