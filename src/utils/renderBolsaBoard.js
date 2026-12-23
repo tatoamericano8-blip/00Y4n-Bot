@@ -1,6 +1,6 @@
 /**
  * Renderiza el panel de la 00Y4n Bolsa de Valores como PNG (SVG → sharp).
- * Estilo: fondo degradé #EDFEFF → blanco, cards blancas.
+ * Estilo: fondo degradé #F25C5C → blanco, cards blancas.
  */
 import sharp from 'sharp';
 import { STOCKS, PAGE_SIZE, formatMoney, formatDelta } from './gestorBolsa.js';
@@ -63,7 +63,7 @@ export async function renderBolsaPage(page, prices, prev) {
 <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#EDFEFF"/>
+      <stop offset="0%" stop-color="#F25C5C"/>
       <stop offset="55%" stop-color="#F5FEFF"/>
       <stop offset="100%" stop-color="#ffffff"/>
     </linearGradient>
