@@ -1,0 +1,53 @@
+import {
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle
+} from 'discord.js';
+
+/**
+ * Panel de entrenamiento Staff Aprendiz → Junior Staff.
+ * Mismo embed y customId que /entrenamiento-junior (no altera el flujo del botón).
+ */
+const COLOR = 0x8ae6fa;
+
+export default {
+  id: 'entrenamiento_junior',
+  label: 'Entrenamiento Junior Staff',
+  description: 'Panel de acceso al entrenamiento de ascenso a Junior Staff.',
+
+  build() {
+    const embed = new EmbedBuilder()
+      .setColor(COLOR)
+      .setTitle('🎓 Entrenamiento de ascenso — Junior Staff')
+      .setDescription(
+        [
+          'El entrenamiento está destinado a los integrantes con el rango **Staff Aprendiz** que cumplan los requisitos de hosting.',
+          '',
+          '**Requisitos para iniciar:**',
+          '• Pertenecer al rango Staff Aprendiz.',
+          '• Haber hosteado al menos una sesión cerrada de más de **90 minutos**.',
+          '• Esa sesión debe haber alcanzado más de **12 reacciones**.',
+          '',
+          'Al aceptar, recibirás por MD un cuestionario de 15 preguntas. Respondé cada una en orden. Al finalizar, tus respuestas se enviarán al canal de evaluación para que Alto Comando las revise.',
+          '',
+          'La aprobación no es automática: el ascenso depende de la evaluación de tus respuestas.'
+        ].join('\n')
+      )
+      .setFooter({ text: '00Y4n · Formación interna del Staff' })
+      .setTimestamp();
+
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('junior_train_start')
+        .setLabel('Iniciar entrenamiento')
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji('🎓')
+    );
+
+    return {
+      embeds: [embed],
+      components: [row]
+    };
+  }
+};
