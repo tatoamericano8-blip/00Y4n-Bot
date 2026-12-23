@@ -222,68 +222,68 @@ export const TIENDA_ITEMS = {
   negocio_jeffs_pizza: {
     id: 'negocio_jeffs_pizza',
     name: "Negocio: Jeff's Pizza",
-    price: 900000,
+    price: 540000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585129486163378176',
     negocioId: 'jeffs_pizza',
-    description: "Propiedad de Jeff's Pizza. $900.000 · Expensas $75.000/sem · Bonus /recolectar $60.000 · hasta 2 empleados."
+    description: "Propiedad de Jeff's Pizza. $540.000 · Expensas $75.000/sem · Bonus /recolectar $48.000 · hasta 2 empleados."
   },
   negocio_edys_guns: {
     id: 'negocio_edys_guns',
     name: "Negocio: Edy's Guns & Ammo",
-    price: 1300000,
+    price: 780000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585129197582553149',
     negocioId: 'edys_guns',
-    description: "Propiedad de Edy's Guns & Ammo. $1.300.000 · Expensas $100.000/sem · Bonus /recolectar $80.000 · hasta 2 empleados."
+    description: "Propiedad de Edy's Guns & Ammo. $780.000 · Expensas $100.000/sem · Bonus /recolectar $64.000 · hasta 2 empleados."
   },
   negocio_club_mirage: {
     id: 'negocio_club_mirage',
     name: 'Negocio: Club Mirage',
-    price: 1500000,
+    price: 900000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585128919080894627',
     negocioId: 'club_mirage',
-    description: 'Propiedad del Club Mirage. $1.500.000 · Expensas $120.000/sem · Bonus /recolectar $95.000 · hasta 2 empleados.'
+    description: 'Propiedad del Club Mirage. $900.000 · Expensas $120.000/sem · Bonus /recolectar $76.000 · hasta 2 empleados.'
   },
   negocio_stillhaus: {
     id: 'negocio_stillhaus',
     name: 'Negocio: Stillhaus Coffee',
-    price: 700000,
+    price: 420000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585128840722915550',
     negocioId: 'stillhaus_coffee',
-    description: 'Propiedad de Stillhaus Coffee. $700.000 · Expensas $60.000/sem · Bonus /recolectar $50.000 · hasta 2 empleados.'
+    description: 'Propiedad de Stillhaus Coffee. $420.000 · Expensas $60.000/sem · Bonus /recolectar $40.000 · hasta 2 empleados.'
   },
   negocio_sussys: {
     id: 'negocio_sussys',
     name: "Negocio: Sussy's",
-    price: 800000,
+    price: 480000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585128287976558654',
     negocioId: 'sussys',
-    description: "Propiedad de Sussy's. $800.000 · Expensas $65.000/sem · Bonus /recolectar $55.000 · hasta 2 empleados."
+    description: "Propiedad de Sussy's. $480.000 · Expensas $65.000/sem · Bonus /recolectar $44.000 · hasta 2 empleados."
   },
   negocio_sunset: {
     id: 'negocio_sunset',
     name: 'Negocio: Sunset',
-    price: 1100000,
+    price: 660000,
     category: 'negocios',
     type: 'role',
     unique: true,
     roleId: '1585128220355862649',
     negocioId: 'sunset',
-    description: 'Propiedad Sunset. $1.100.000 · Expensas $90.000/sem · Bonus /recolectar $70.000 · Solo propietario.'
+    description: 'Propiedad Sunset. $660.000 · Expensas $90.000/sem · Bonus /recolectar $56.000 · Solo propietario.'
   },
 
 };
