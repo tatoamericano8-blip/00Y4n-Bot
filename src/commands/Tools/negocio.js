@@ -9,7 +9,11 @@ import {
   despedirEmpleado,
   transferirNegocio,
   obtenerDataNegocio,
-  negociosDeUsuario
+  negociosDeUsuario,
+  adminLimpiarNegocio,
+  getEmployeeIds,
+  ROL_EQUIPO_PROPIETARIOS,
+  MAX_EMPLEADOS_DEFAULT
 } from '../../utils/gestorNegocios.js';
 import { formatMoney } from '../../config/tiendaServer.js';
 import { E } from '../../config/emojis.js';
@@ -31,7 +35,7 @@ export default {
     .addSubcommand((s) =>
       s
         .setName('contratar')
-        .setDescription('Contratar 1 empleado en tu negocio.')
+        .setDescription('Contratar un empleado en tu negocio (máx. 2).')
         .addStringOption((o) =>
           o.setName('local').setDescription('Tu negocio').setRequired(true).addChoices(...choices)
         )
@@ -42,9 +46,12 @@ export default {
     .addSubcommand((s) =>
       s
         .setName('despedir')
-        .setDescription('Despedir al empleado de tu negocio.')
+        .setDescription('Despedir un empleado de tu negocio.')
         .addStringOption((o) =>
           o.setName('local').setDescription('Tu negocio').setRequired(true).addChoices(...choices)
+        )
+        .addUserOption((o) =>
+          o.setName('usuario').setDescription('Empleado a despedir (obligatorio si hay más de uno)').setRequired(false)
         )
     )
     .addSubcommand((s) =>
@@ -57,6 +64,31 @@ export default {
         .addUserOption((o) =>
           o.setName('usuario').setDescription('Nuevo propietario').setRequired(true)
         )
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('admin')
+        .setDescription('Equipo de Propietarios: quitar dueño y/o empleados de un local.')
+        .addStringOption((o) =>
+          o.setName('local').setDescription('Negocio').setRequired(true).addChoices(...choices)
+        )
+        .addStringOption((o) =>
+          o
+            .setName('accion')
+            .setDescription('Qué limpiar')
+            .setRequired(true)
+            .addChoices(
+              { name: 'Quitar propietario', value: 'quitar_propietario' },
+              { name: 'Quitar empleado(s)', value: 'quitar_empleado' },
+              { name: 'Limpiar todo (dueño + empleados)', value: 'limpiar_todo' }
+            )
+        )
+        .addUserOption((o) =>
+          o
+            .setName('usuario')
+            .setDescription('Empleado específico (solo para quitar empleado)')
+            .setRequired(false)
+        )
     ),
 
   async execute(interaction) {
@@ -68,6 +100,8 @@ export default {
       if (localId) {
         const n = getNegocio(localId);
         const data = await obtenerDataNegocio(localId);
+        const emps = getEmployeeIds(data);
+        const maxEmp = n.employeeRoleId ? Number(n.maxEmployees || MAX_EMPLEADOS_DEFAULT) : 0;
         const emb = new EmbedBuilder()
           .setColor(0x8ae6fa)
           .setTitle(`${E.money || '💼'} ${n.name}`)
@@ -76,14 +110,14 @@ export default {
               `**Precio de compra:** ${formatMoney(n.price)}`,
               `**Expensas semanales:** ${formatMoney(n.weekly)}`,
               `**Bonus /recolectar (dueño):** ${formatMoney(n.collectBonus)}`,
-              `**Empleados máx.:** ${n.employeeRoleId ? '1' : '0 (sin rol)'}`,
+              `**Empleados:** ${maxEmp ? `${emps.length}/${maxEmp}` : '0 (sin cupo)'}`,
               '',
               data?.ownerId
                 ? `**Propietario:** <@${data.ownerId}>`
                 : '**Propietario:** disponible en la tienda',
-              data?.employeeId
-                ? `**Empleado:** <@${data.employeeId}>`
-                : '**Empleado:** vacante',
+              emps.length
+                ? `**Empleados:** ${emps.map((id) => `<@${id}>`).join(', ')}`
+                : '**Empleados:** vacante',
               data?.nextExpense
                 ? `**Próximas expensas:** <t:${Math.floor(data.nextExpense / 1000)}:R>`
                 : ''
@@ -99,15 +133,16 @@ export default {
         return interaction.editReply({
           content:
             `${E.flecha || '›'} No tenés negocios a tu nombre.\n` +
-            `Comprá uno en \`/tienda\` (categoría **Negocios**) y publicitá en **#faceblox** para conseguir empleado.`
+            `Comprá uno en \`/tienda\` (categoría **Negocios**) y publicitá en **#faceblox** para conseguir empleados.`
         });
       }
       const lines = mine.map(({ negocio: n, data }) => {
-        const emp = data.employeeId ? `<@${data.employeeId}>` : '_sin empleado_';
+        const emps = getEmployeeIds(data);
+        const empTxt = emps.length ? emps.map((id) => `<@${id}>`).join(', ') : '_sin empleados_';
         const next = data.nextExpense
           ? `<t:${Math.floor(data.nextExpense / 1000)}:R>`
           : '—';
-        return `• **${n.name}** — expensas ${formatMoney(n.weekly)} · empleado: ${emp} · próximo cobro: ${next}`;
+        return `• **${n.name}** — expensas ${formatMoney(n.weekly)} · empleados: ${empTxt} · próximo cobro: ${next}`;
       });
       const emb = new EmbedBuilder()
         .setColor(0x8ae6fa)
@@ -127,7 +162,13 @@ export default {
 
     if (sub === 'despedir') {
       const localId = interaction.options.getString('local');
-      const r = await despedirEmpleado(interaction.guild, interaction.member, localId);
+      const user = interaction.options.getUser('usuario');
+      const r = await despedirEmpleado(
+        interaction.guild,
+        interaction.member,
+        localId,
+        user?.id || null
+      );
       return interaction.editReply({ content: (r.ok ? (E.tilde || '✅') + ' ' : (E.cruz || '❌') + ' ') + r.mensaje });
     }
 
@@ -137,6 +178,25 @@ export default {
       const target = await interaction.guild.members.fetch(user.id).catch(() => null);
       if (!target) return interaction.editReply({ content: 'No encontré a ese miembro en el servidor.' });
       const r = await transferirNegocio(interaction.guild, interaction.member, localId, target);
+      return interaction.editReply({ content: (r.ok ? (E.tilde || '✅') + ' ' : (E.cruz || '❌') + ' ') + r.mensaje });
+    }
+
+    if (sub === 'admin') {
+      if (!interaction.member.roles.cache.has(ROL_EQUIPO_PROPIETARIOS)) {
+        return interaction.editReply({
+          content: `${E.cruz || '❌'} Solo **Equipo de Propietarios** puede usar \`/negocio admin\`.`
+        });
+      }
+      const localId = interaction.options.getString('local');
+      const accion = interaction.options.getString('accion');
+      const user = interaction.options.getUser('usuario');
+      const r = await adminLimpiarNegocio(
+        interaction.guild,
+        interaction.member,
+        localId,
+        accion,
+        user?.id || null
+      );
       return interaction.editReply({ content: (r.ok ? (E.tilde || '✅') + ' ' : (E.cruz || '❌') + ' ') + r.mensaje });
     }
   }
