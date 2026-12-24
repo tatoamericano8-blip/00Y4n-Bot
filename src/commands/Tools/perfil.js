@@ -5,6 +5,7 @@ import { obtenerSaldo } from '../../utils/gestorEconomia.js';
 import { obtenerTodasLasMultas } from '../../utils/gestorMultas.js';
 import { obtenerArrestosPorUsuario } from '../../utils/gestorArrestos.js';
 import { armarInventarioCompleto } from '../../utils/gestorTienda.js';
+import { textoAlquilerDe } from '../../utils/gestorAlquileres.js';
 import { TIENDA_COLOR } from '../../config/tiendaServer.js';
 import { E, EMOJI_DEF } from '../../config/emojis.js';
 import { db } from '../../utils/database.js';
@@ -242,9 +243,13 @@ export default {
                 let member = null;
                 try { member = await botonInteraction.guild.members.fetch(targetId); } catch (_) {}
                 const { texto } = await armarInventarioCompleto(targetId, member);
+                const alquiler = await textoAlquilerDe(targetId);
+                let cuerpo = `Usuario: <@${targetId}>\n\n${texto}`;
+                if (alquiler) cuerpo += `\n\n${alquiler}`;
+                if (cuerpo.length > 4000) cuerpo = `${cuerpo.slice(0, 3990)}…`;
                 const embedInv = new EmbedBuilder()
-                    .setTitle('Inventario de tienda')
-                    .setDescription(`Usuario: <@${targetId}>\n\n${texto}`)
+                    .setTitle(`${E.mochila || ''} Inventario`)
+                    .setDescription(cuerpo)
                     .setColor(TIENDA_COLOR)
                     .setFooter({ text: 'Tienda del servidor 00Y4n' });
                 return await botonInteraction.reply({ embeds: [embedInv], flags: MessageFlags.Ephemeral });

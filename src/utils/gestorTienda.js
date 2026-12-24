@@ -402,7 +402,8 @@ export async function comprarItem(member, itemId) {
           description:
             `${E.flecha || '›'} Compraste **${item.name}** por **${formatMoney(item.price)}**.\n\n` +
             `${E.dot || '•'} Ese título te autoriza a reclamar **esa vivienda** en rol.\n` +
-            `${E.dot || '•'} Ocupar una casa sin haberla comprado en \`/tienda\` es la infracción **§220**.\n` +
+            `${E.dot || '•'} Ocupar una casa sin haberla comprado en \`/tienda\` ni tener un contrato en \`/alquiler\` es la infracción **§220**.\n` +
+            `${E.dot || '•'} Si querés alquilarla: \`/alquiler publicar\`.\n` +
             `${E.money || '💰'} **Saldo:** ${formatMoney(nuevoSaldo)}`,
           color: 0xf25c5c
         });

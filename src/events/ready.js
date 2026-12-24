@@ -13,6 +13,7 @@ import { limpiarSesionesFantasma } from '../utils/cierreSesionAutomatico.js';
 import { limpiarLoaVencidas } from '../utils/gestorLoa.js';
 import { procesarCobrosSeguros } from '../utils/gestorTienda.js';
 import { procesarExpensasNegocios } from '../utils/gestorNegocios.js';
+import { procesarAlquileres } from '../utils/gestorAlquileres.js';
 import { ejecutarSorteo } from '../utils/gestorLoteria.js';
 import { procesarMultasVencidas } from '../utils/gestorMultas.js';
 import { enviarRecordatorioNoSession } from '../utils/recordatoriosSesiones.js';
@@ -134,6 +135,16 @@ export default {
           );
         });
         startupLog('✅ Sistema de expensas de negocios iniciado (cada 1h).');
+      }
+
+      if (!client._alquilerCron) {
+        client._alquilerCron = true;
+        cron.schedule('50 * * * *', () => {
+          procesarAlquileres(client).catch((err) =>
+            logger.error('Error procesando alquileres:', err)
+          );
+        });
+        startupLog('✅ Sistema de alquileres de casas iniciado (cada 1h).');
       }
 
       if (!client._multasWarrantCron) {
