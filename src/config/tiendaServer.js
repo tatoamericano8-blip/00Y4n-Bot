@@ -9,7 +9,7 @@ import { NEGOCIOS } from './negocios.js';
 export const TIENDA_BANNER =
   'https://media.discordapp.net/attachments/1505017301089652898/1582480417938866357/Server_Tienda_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=baa0130304e6db578eed785b124d0aa0c610da6f454921a89503b267bc84119b&format=webp&quality=lossless';
 
-export const TIENDA_COLOR = 0x8ae6fa;
+export const TIENDA_COLOR = 0xf25c5c;
 
 /** Solo se puede usar /tienda en canales cuyo nombre sea exactamente este */
 export const TIENDA_CANAL_NOMBRE = 'comandos';
@@ -24,6 +24,7 @@ export const ROLES_TIENDA = {
   permiso_deportes_motorizados: '1521298802198450298',
   permiso_vehiculos_hyper: '1521300052809617539',
   permiso_traileres_barcos: '1582587593931886753',
+  permiso_armas: '1585745209268895775',
   // Negocios
   negocio_jeffs_pizza: '1585129486163378176',
   negocio_edys_guns: '1585129197582553149',
@@ -125,6 +126,16 @@ export const TIENDA_ITEMS = {
     type: 'exam_role',
     roleId: ROLES_TIENDA.permiso_traileres_barcos,
     description: 'Requiere aprobar una evaluación teórica para recibir el permiso de trailer y navegación.'
+  },
+
+  permiso_armas: {
+    id: 'permiso_armas',
+    name: 'Permiso de armas de fuego',
+    price: 500000,
+    category: 'permisos',
+    type: 'role',
+    roleId: ROLES_TIENDA.permiso_armas,
+    description: 'Autorización para portar y usar armas de fuego en rol. Sin este permiso, portar un arma en sesión puede ser sancionado.'
   },
 
   rosa: {

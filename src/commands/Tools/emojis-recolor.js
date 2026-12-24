@@ -395,7 +395,7 @@ export default {
     const color = parseHex(interaction.options.getString('color'));
     if (!color) {
       return interaction.reply({
-        content: 'Color invalido. Usa un hex de 6 digitos, ej: `#fb8b66` o `fb8b66`.',
+        content: 'Color inválido. Usá un hex de 6 dígitos, por ejemplo `#fb8b66` o `fb8b66`.',
         ephemeral: true
       });
     }
@@ -403,7 +403,7 @@ export default {
     const nuevoPrefijo = sanitizarPrefijo(interaction.options.getString('prefijo'));
     if (!nuevoPrefijo) {
       return interaction.reply({
-        content: 'Prefijo invalido. Solo letras, numeros y `_`. Ejemplo: `coral` -> se usara `coral_`.',
+        content: 'Prefijo inválido. Solo letras, números y `_`. Ejemplo: `coral` se usa como `coral_`.',
         ephemeral: true
       });
     }
