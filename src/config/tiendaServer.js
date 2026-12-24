@@ -131,7 +131,7 @@ export const TIENDA_ITEMS = {
   permiso_armas: {
     id: 'permiso_armas',
     name: 'Permiso de armas de fuego',
-    price: 500000,
+    price: 12550,
     category: 'permisos',
     type: 'role',
     roleId: ROLES_TIENDA.permiso_armas,
