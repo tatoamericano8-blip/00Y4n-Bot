@@ -4,6 +4,7 @@ import { logger } from '../utils/logger.js';
 import { getFromDb, setInDb } from '../utils/database.js';
 import { E } from '../config/emojis.js';
 import { aplicarTierBooster, retirarTierBooster } from '../utils/gestorTiersBooster.js';
+import { quitarNoVerificadoSiCiudadano } from '../utils/limpiarNoVerificado.js';
 
 /**
  * Canal de anuncios de boost. También se usa desde messageCreate (mensaje del sistema).
@@ -82,6 +83,12 @@ export default {
   async execute(oldMember, newMember) {
     try {
       if (!newMember.guild) return;
+
+      try {
+        await quitarNoVerificadoSiCiudadano(newMember);
+      } catch (error) {
+        logger.warn(`[no-verificado] ${newMember.id}: ${error.message}`);
+      }
 
       // Boost preferido: mensaje del sistema (messageCreate) para contar 1, 2, 3...
       // Fallback si no llega el mensaje del sistema en ~2.5s

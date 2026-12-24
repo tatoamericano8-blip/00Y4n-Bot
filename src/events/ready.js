@@ -17,6 +17,7 @@ import { procesarAlquileres } from '../utils/gestorAlquileres.js';
 import { ejecutarSorteo } from '../utils/gestorLoteria.js';
 import { procesarMultasVencidas } from '../utils/gestorMultas.js';
 import { enviarRecordatorioNoSession } from '../utils/recordatoriosSesiones.js';
+import { barrerNoVerificados } from '../utils/limpiarNoVerificado.js';
 
 const ROLE_SUSPEND_SESIONES = '1533180544630788166';
 
@@ -173,6 +174,12 @@ export default {
         );
         startupLog('✅ Lotería 00Y4n iniciada (sorteo cada 4 h, canal resultados).');
       }
+
+      barrerNoVerificados(client)
+        .then((n) => {
+          if (n > 0) startupLog(`✅ No verificado retirado a ${n} ciudadano(s) que ya estaban verificados.`);
+        })
+        .catch((err) => logger.error('Barrido No verificado:', err));
 
       }
     } catch (error) {

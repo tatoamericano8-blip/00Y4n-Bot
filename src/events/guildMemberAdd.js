@@ -10,6 +10,7 @@ import { logger } from '../utils/logger.js';
 import { PRIMARIO } from '../utils/colores.js';
 import { E } from '../config/emojis.js';
 import { buildBienvenidaSPEmbeds } from '../config/embedPresets/serviciosPublicosBienvenida.js';
+import { quitarNoVerificadoSiCiudadano } from '../utils/limpiarNoVerificado.js';
 
 /** Bienvenida personalizada 00Y4n (Southwest Florida) */
 const GUILD_00Y4N = '1451939725308067842';
@@ -28,6 +29,10 @@ export default {
   async execute(member) {
     try {
         const { guild, user } = member;
+
+        quitarNoVerificadoSiCiudadano(member).catch((error) => {
+          logger.warn(`[no-verificado] ${member.id}: ${error.message}`);
+        });
 
         const config = await getGuildConfig(member.client, guild.id);
         const welcomeConfig = await getWelcomeConfig(member.client, guild.id);
