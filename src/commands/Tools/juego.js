@@ -14,6 +14,7 @@ import {
 } from '../../utils/gestorEconomia.js';
 import { E } from '../../config/emojis.js';
 import { PRIMARIO } from '../../utils/colores.js';
+import { AUTOS_NUEVOS, FICHA } from '../../config/adivinaAutos.js';
 
 const MIN_APUESTA = 100;
 const MAX_APUESTA = 100_000;
@@ -198,6 +199,8 @@ const AUTOS = [
   { nombre: 'Koenigsegg Jesko', anioMin: 2021, anioMax: 2025, pistas: ['Hiperdeportivo sueco', 'Caja Light Speed Transmission', 'Enfoque en velocidad y pista'], opciones: ['Ford F-150', 'Koenigsegg Jesko', 'Ram 1500', 'Chevrolet Silverado'], correcta: 1 }
 ];
 
+for (const extra of AUTOS_NUEVOS) AUTOS.push(extra);
+
 const SLOT_SIMBOLOS = ['🔔', '⭐', '🍋', '💎', '7️⃣', '🍒'];
 
 function parseApuesta(raw, saldo) {
@@ -224,15 +227,21 @@ function shuffleInPlace(arr) {
 
 function pickAuto() {
   const base = AUTOS[Math.floor(Math.random() * AUTOS.length)];
+  const ficha = FICHA[base.nombre] || {};
   const pares = base.opciones.map((txt, i) => ({ txt, ok: i === base.correcta }));
   shuffleInPlace(pares);
   const opciones = pares.map((p) => p.txt);
   const correcta = pares.findIndex((p) => p.ok);
+  const pistas = [...base.pistas, ...(Array.isArray(ficha.extra) ? ficha.extra : [])].slice(0, 7);
   return {
     nombre: base.nombre,
     anioMin: base.anioMin,
     anioMax: base.anioMax,
-    pistas: [...base.pistas],
+    origen: base.origen || ficha.origen || '',
+    carroceria: base.carroceria || ficha.carroceria || '',
+    motor: base.motor || ficha.motor || '',
+    traccion: base.traccion || ficha.traccion || '',
+    pistas,
     opciones,
     correcta
   };
@@ -279,15 +288,22 @@ function botonesDeshabilitados() {
 function embedAdivina(auto, apuesta, user) {
   const letras = ['A', 'B', 'C', 'D'];
   const opcionesTxt = auto.opciones
-    .map((o, i) => `**${letras[i]}** ${o}`)
-    .join('   ');
+    .map((o, i) => `**${letras[i]}.** ${o}`)
+    .join('\n');
+  const ficha = [
+    auto.origen ? `${E.dot || '•'} **Origen:** ${auto.origen}` : '',
+    auto.carroceria ? `${E.dot || '•'} **Carrocería:** ${auto.carroceria}` : '',
+    auto.motor ? `${E.dot || '•'} **Motor:** ${auto.motor}` : '',
+    auto.traccion ? `${E.dot || '•'} **Tracción:** ${auto.traccion}` : ''
+  ].filter(Boolean).join('\n');
   return new EmbedBuilder()
     .setColor(PRIMARIO)
     .setTitle(`${E.auto || '🚗'} Adivina el auto`)
     .setDescription(
-      `**Rango de años:** ${auto.anioMin}–${auto.anioMax}\n\n` +
-        `**Pistas:**\n${auto.pistas.map((p) => `${E.dot || '•'} ${p}`).join('\n')}\n\n` +
-        `**Elegí el auto correcto:**\n${opcionesTxt}`
+      `**Años:** ${auto.anioMin}–${auto.anioMax}\n\n` +
+        (ficha ? `**Ficha**\n${ficha}\n\n` : '') +
+        `**Pistas**\n${auto.pistas.map((p) => `${E.dot || '•'} ${p}`).join('\n')}\n\n` +
+        `**Elegí el auto correcto**\n${opcionesTxt}`
     )
     .addFields(
       { name: 'Apuesta', value: fmt$(apuesta), inline: true },
