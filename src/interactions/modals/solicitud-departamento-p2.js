@@ -6,6 +6,7 @@ import {
   clearSolicitudPending
 } from '../../commands/Tools/solicitud-departamento.js';
 import { E } from '../../config/emojis.js';
+import { filaRevisionSolicitud } from '../../utils/gestorDepartamentos.js';
 
 /**
  * Modal parte 2 — customId: solicitud_depto2:KEY
@@ -84,7 +85,10 @@ export default {
       });
     }
 
-    await canal.send({ embeds: [embed] });
+    await canal.send({
+      embeds: [embed],
+      components: filaRevisionSolicitud(departamentoKey, interaction.user.id)
+    });
     clearSolicitudPending(interaction.user.id);
 
     return interaction.reply({
