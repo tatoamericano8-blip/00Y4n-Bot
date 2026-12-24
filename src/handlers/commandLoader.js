@@ -109,6 +109,12 @@ export async function loadCommands(client) {
             }
             
             const primaryCommandName = command.data.name;
+
+            // Comando deshabilitado: no cargar ni registrar /juegos.
+            if (primaryCommandName === 'juegos') {
+                logger.info('Command disabled and skipped: juegos');
+                continue;
+            }
             
             if (!uniqueCommandNames.has(primaryCommandName)) {
                 uniqueCommandNames.add(primaryCommandName);
