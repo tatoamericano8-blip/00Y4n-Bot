@@ -55,11 +55,56 @@ export function formatDelta(n) {
   return `${sign}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+/** Piso bajo para permitir caídas reales; techo amplio para rallies. */
 function clampPrice(p, base) {
-  const min = Math.max(0.5, base * 0.25);
-  const max = base * 4;
+  const min = 0.01;
+  const max = Math.max(base * 6, base + 50);
   return Math.min(max, Math.max(min, Math.round(p * 100) / 100));
 }
+
+const STATUS_KEY = 'bolsa:status';
+/** Bajo este % del precio base, la empresa entra en bancarrota. */
+const BANKRUPT_RATIO = 0.04;
+const BANKRUPT_PRICE = 0.01;
+
+export async function getStockStatus() {
+  const st = await getFromDb(STATUS_KEY, null);
+  return st && typeof st === 'object' ? st : {};
+}
+
+export async function setStockStatus(status) {
+  await setInDb(STATUS_KEY, status || {});
+}
+
+export function isBankrupt(statusMap, symbol) {
+  return Boolean(statusMap?.[String(symbol)?.toUpperCase()]?.bankrupt);
+}
+
+export async function markBankrupt(symbol, reason = 'caída de mercado') {
+  const sym = String(symbol).toUpperCase();
+  const st = await getStockStatus();
+  st[sym] = { bankrupt: true, at: Date.now(), reason: String(reason).slice(0, 120) };
+  await setStockStatus(st);
+  const prices = await ensurePrices();
+  await setInDb(PREV_KEY, { ...prices });
+  prices[sym] = BANKRUPT_PRICE;
+  await setInDb(PRICES_KEY, prices);
+  return st[sym];
+}
+
+export async function reviveStock(symbol, priceFactor = 0.35) {
+  const stock = findStock(symbol);
+  if (!stock) return { ok: false, error: 'Símbolo inválido.' };
+  const st = await getStockStatus();
+  delete st[stock.symbol];
+  await setStockStatus(st);
+  const prices = await ensurePrices();
+  await setInDb(PREV_KEY, { ...prices });
+  prices[stock.symbol] = clampPrice(stock.base * Number(priceFactor || 0.35), stock.base);
+  await setInDb(PRICES_KEY, prices);
+  return { ok: true, price: prices[stock.symbol] };
+}
+
 
 export async function ensurePrices() {
   let prices = await getFromDb(PRICES_KEY, null);
@@ -93,20 +138,74 @@ export async function getPrevPrices() {
 
 export async function tickPrices() {
   const prices = await ensurePrices();
+  const status = await getStockStatus();
   await setInDb(PREV_KEY, { ...prices });
 
   const next = { ...prices };
-  for (const s of STOCKS) {
-    const cur = Number(next[s.symbol]) || s.base;
-    const rare = Math.random() < 0.08;
-    const maxPct = rare ? 0.04 : 0.018;
-    const pct = (Math.random() * 2 - 1) * maxPct;
-    next[s.symbol] = clampPrice(cur * (1 + pct), s.base);
+  const events = [];
+
+  // Evento global ocasional (crash o rally de mercado)
+  const rollGlobal = Math.random();
+  let globalShock = 0;
+  if (rollGlobal < 0.03) {
+    globalShock = -(0.08 + Math.random() * 0.14); // crash -8% a -22%
+    events.push({ type: 'crash', pct: globalShock });
+  } else if (rollGlobal < 0.055) {
+    globalShock = 0.08 + Math.random() * 0.12; // rally +8% a +20%
+    events.push({ type: 'rally', pct: globalShock });
   }
+
+  for (const s of STOCKS) {
+    if (isBankrupt(status, s.symbol)) {
+      next[s.symbol] = BANKRUPT_PRICE;
+      continue;
+    }
+
+    const cur = Number(next[s.symbol]) || s.base;
+    const r = Math.random();
+    let pct;
+
+    if (r < 0.04) {
+      // Shock individual extremo ±12% a ±35%
+      const sign = Math.random() < 0.48 ? -1 : 1;
+      pct = sign * (0.12 + Math.random() * 0.23);
+      events.push({ type: sign < 0 ? 'dump' : 'pump', symbol: s.symbol, pct });
+    } else if (r < 0.14) {
+      const sign = Math.random() < 0.5 ? -1 : 1;
+      pct = sign * (0.04 + Math.random() * 0.06); // ±4–10%
+    } else if (r < 0.35) {
+      const sign = Math.random() < 0.5 ? -1 : 1;
+      pct = sign * (0.015 + Math.random() * 0.02); // ±1.5–3.5%
+    } else {
+      pct = (Math.random() * 2 - 1) * 0.015; // ruido ±1.5%
+    }
+
+    if (globalShock) pct += globalShock * (0.7 + Math.random() * 0.6);
+
+    let price = clampPrice(cur * (1 + pct), s.base);
+
+    if (price <= Math.max(BANKRUPT_PRICE, s.base * BANKRUPT_RATIO)) {
+      price = BANKRUPT_PRICE;
+      status[s.symbol] = {
+        bankrupt: true,
+        at: Date.now(),
+        reason: globalShock < 0 ? 'crash de mercado' : 'colapso de cotización'
+      };
+      events.push({ type: 'bankrupt', symbol: s.symbol });
+      try {
+        logger.warn(`[bolsa] BANCARROTA ${s.symbol} (${s.name})`);
+      } catch (_) {}
+    }
+
+    next[s.symbol] = price;
+  }
+
+  await setStockStatus(status);
   await setInDb(PRICES_KEY, next);
-  await setInDb(META_KEY, { lastTick: Date.now() });
+  await setInDb(META_KEY, { lastTick: Date.now(), lastEvents: events.slice(0, 12) });
   return next;
 }
+
 
 export async function getPortfolio(userId) {
   const data = await getFromDb(portfolioKey(userId), null);
@@ -120,7 +219,11 @@ async function savePortfolio(userId, data) {
 
 export async function buyShares(userId, symbol, shares) {
   const stock = findStock(symbol);
-  if (!stock) return { ok: false, error: 'Símbolo inválido. Usá `/stock-market` para ver la lista.' };
+  if (!stock) return { ok: false, error: 'Símbolo inválido. Usá `/bolsa mercado` para ver la lista.' };
+  const status = await getStockStatus();
+  if (isBankrupt(status, stock.symbol)) {
+    return { ok: false, error: `**${stock.symbol}** está en **bancarrota**. No se puede comprar.` };
+  }
   const qty = Math.floor(Number(shares));
   if (!Number.isFinite(qty) || qty < 1) return { ok: false, error: 'La cantidad debe ser al menos 1.' };
   if (qty > 5000) return { ok: false, error: 'Máximo 5.000 acciones por operación.' };
@@ -198,6 +301,7 @@ export async function sellShares(userId, symbol, sharesInput) {
 
 export async function editStockPrice(target, percentImpact) {
   const prices = await ensurePrices();
+  const status = await getStockStatus();
   await setInDb(PREV_KEY, { ...prices });
   const pct = Number(percentImpact);
   if (!Number.isFinite(pct)) return { ok: false, error: 'Porcentaje inválido.' };
@@ -207,23 +311,32 @@ export async function editStockPrice(target, percentImpact) {
   if (String(target).toUpperCase() === 'ALL') {
     for (const s of STOCKS) {
       next[s.symbol] = clampPrice((Number(next[s.symbol]) || s.base) * factor, s.base);
+      if (status[s.symbol]?.bankrupt && next[s.symbol] > s.base * BANKRUPT_RATIO) {
+        delete status[s.symbol];
+      }
     }
   } else {
     const stock = findStock(target);
     if (!stock) return { ok: false, error: 'Símbolo inválido.' };
     next[stock.symbol] = clampPrice((Number(next[stock.symbol]) || stock.base) * factor, stock.base);
+    if (status[stock.symbol]?.bankrupt && next[stock.symbol] > stock.base * BANKRUPT_RATIO) {
+      delete status[stock.symbol];
+    }
   }
+  await setStockStatus(status);
   await setInDb(PRICES_KEY, next);
   return { ok: true, prices: next };
 }
 
-export function getMovers(prices, prev, limit = 5) {
+
+export function getMovers(prices, prev, limit = 5, status = {}) {
   const rows = STOCKS.map((s) => {
     const now = Number(prices[s.symbol]) || s.base;
     const was = Number(prev[s.symbol]) || s.base;
     const delta = now - was;
     const pct = was !== 0 ? (delta / was) * 100 : 0;
-    return { ...s, now, was, delta, pct };
+    const bankrupt = isBankrupt(status, s.symbol);
+    return { ...s, now, was, delta, pct, bankrupt };
   });
   const sorted = [...rows].sort((a, b) => b.pct - a.pct);
   return {
