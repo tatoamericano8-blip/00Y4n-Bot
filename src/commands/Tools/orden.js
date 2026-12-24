@@ -1,8 +1,9 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { E } from '../../config/emojis.js';
+import { agregarGrupoBounty, ejecutarBounty } from './modules/bounty.js';
 
 export default {
-    data: new SlashCommandBuilder()
+    data: agregarGrupoBounty(new SlashCommandBuilder()
         .setName('orden')
         .setDescription('Gestiona las Órdenes de Arresto (Exclusivo Policía de Sarasota).')
         .addSubcommand(sub =>
@@ -28,7 +29,7 @@ export default {
                     opt.setName('motivo')
                         .setDescription('Motivo de la remoción.')
                         .setRequired(true))
-        ),
+        )),
 
     async execute(interaction) {
         const ROL_POLICIA_ID = '1529146302783422706';
@@ -41,6 +42,11 @@ export default {
                 content: `${E.cruz || '❌'} **Acceso denegado.** Solo los oficiales del **Departamento Policial del Condado de Sarasota** pueden gestionar Órdenes de Arresto.`,
                 ephemeral: true
             });
+        }
+
+        const grupo = interaction.options.getSubcommandGroup(false);
+        if (grupo === 'bounty') {
+            return ejecutarBounty(interaction);
         }
 
         const sub = interaction.options.getSubcommand();

@@ -75,3 +75,18 @@ export async function obtenerUsuarioRoblox(robloxId) {
 export function tieneApiKeyBloxlink() {
   return Boolean(getApiKey());
 }
+
+const HEADSHOT_FALLBACK = 'https://images.rbxcdn.com/60882e79603edcd5911b7f92025edcc6.png';
+
+/** URL directa del headshot de Roblox (la API devuelve JSON, no la imagen). */
+export async function obtenerHeadshotRoblox(robloxId) {
+  try {
+    const url = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${robloxId}&size=420x420&format=Png&isCircular=false`;
+    const res = await fetch(url);
+    if (!res.ok) return HEADSHOT_FALLBACK;
+    const data = await res.json();
+    return data?.data?.[0]?.imageUrl || HEADSHOT_FALLBACK;
+  } catch {
+    return HEADSHOT_FALLBACK;
+  }
+}
