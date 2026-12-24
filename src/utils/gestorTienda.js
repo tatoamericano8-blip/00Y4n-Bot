@@ -205,6 +205,13 @@ export async function comprarItem(member, itemId) {
     }
   }
 
+  if (item.type === 'house') {
+    const invCasa = await obtenerInventario(userId);
+    if (Number(invCasa[item.id]) > 0) {
+      return { ok: false, mensaje: `Ya tenés el título de **${item.name}**. No hace falta comprarla de nuevo.` };
+    }
+  }
+
   // Solo un seguro a la vez. Cambiar de plan cobra el plan actual + el nuevo.
   let feeCambioSeguro = 0;
   let prevSeguroNombre = null;
@@ -365,6 +372,24 @@ export async function comprarItem(member, itemId) {
       };
     }
     await agregarAlInventario(userId, item.id, 1);
+    if (item.type === 'house') {
+      try {
+        await enviarDmSeguro(member.client, userId, {
+          title: `${E.llaves || '🔑'} Título de propiedad`,
+          description:
+            `${E.flecha || '›'} Compraste **${item.name}** por **${formatMoney(item.price)}**.\n\n` +
+            `${E.dot || '•'} Ese título te autoriza a reclamar **esa vivienda** en rol.\n` +
+            `${E.dot || '•'} Ocupar una casa sin haberla comprado en \`/tienda\` es la infracción **§220**.\n` +
+            `${E.money || '💰'} **Saldo:** ${formatMoney(nuevoSaldo)}`,
+          color: 0xf25c5c
+        });
+      } catch (_) {}
+      return {
+        ok: true,
+        saldoNuevo: nuevoSaldo,
+        mensaje: `Compraste **${item.name}** por **${formatMoney(item.price)}**. El título quedó en tu inventario. Te mandamos un MD.\nSaldo: **${formatMoney(nuevoSaldo)}**.`
+      };
+    }
     return { ok: true, saldoNuevo: nuevoSaldo, mensaje: `Compraste **${item.name}** por **${formatMoney(item.price)}**. En inventario.\nSaldo: **${formatMoney(nuevoSaldo)}**.` };
   } catch (err) {
     logger.error('[tienda] post-compra:', err);
@@ -471,7 +496,7 @@ export async function procesarCobrosSeguros(client) {
 export function textoInventario(inv) {
   const entries = Object.entries(inv || {}).filter(([, q]) => Number(q) > 0);
   if (!entries.length) return '_Inventario vacío._';
-  const porCat = { permisos: [], regalos: [], comida: [], fuma: [], otros: [] };
+  const porCat = { permisos: [], regalos: [], comida: [], fuma: [], casas: [], otros: [] };
   for (const [id, qty] of entries) {
     const item = TIENDA_ITEMS[id];
     const line = (item?.type === 'role' || item?.type === 'role_weekly')
@@ -482,6 +507,7 @@ export function textoInventario(inv) {
     else if (item.category === 'regalos') porCat.regalos.push(line);
     else if (item.category === 'comida') porCat.comida.push(line);
     else if (item.category === 'fuma') porCat.fuma.push(line);
+    else if (item.category === 'casas') porCat.casas.push(line);
     else porCat.otros.push(line);
   }
   const parts = [];
@@ -489,6 +515,7 @@ export function textoInventario(inv) {
   if (porCat.regalos.length) parts.push(`**Regalos**\n${porCat.regalos.join('\n')}`);
   if (porCat.comida.length) parts.push(`**Comida**\n${porCat.comida.join('\n')}`);
   if (porCat.fuma.length) parts.push(`**Fuma y Bebe**\n${porCat.fuma.join('\n')}`);
+  if (porCat.casas.length) parts.push(`**Casas**\n${porCat.casas.join('\n')}`);
   if (porCat.otros.length) parts.push(`**Otros**\n${porCat.otros.join('\n')}`);
   return parts.join('\n\n');
 }

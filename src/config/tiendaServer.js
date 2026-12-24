@@ -297,6 +297,40 @@ export const TIENDA_ITEMS = {
     description: 'Propiedad Sunset. $660.000 · Expensas $90.000/sem · Bonus /recolectar $56.000 · Solo propietario.'
   },
 
+  // ——— Casas del mapa (SWFL revamp). Varios ciudadanos pueden tener la misma. ———
+  casa_bay: {
+    id: 'casa_bay',
+    name: 'Bay Residences',
+    price: 900000,
+    category: 'casas',
+    type: 'house',
+    description: 'Departamento en la bahía. Título para reclamar esa vivienda en rol. Sin compra, ocuparla es infracción.'
+  },
+  casa_villa_palma: {
+    id: 'casa_villa_palma',
+    name: 'Villa Palma',
+    price: 1400000,
+    category: 'casas',
+    type: 'house',
+    description: 'Villa Palma. Título de propiedad para usarla en rol. Ocuparla sin compra es infracción §220.'
+  },
+  casa_montair: {
+    id: 'casa_montair',
+    name: 'Montair',
+    price: 2100000,
+    category: 'casas',
+    type: 'house',
+    description: 'Casa Montair. Título para reclamarla en sesión. Sin este título no se puede ocupar.'
+  },
+  casa_westwood: {
+    id: 'casa_westwood',
+    name: 'Westwood House',
+    price: 3200000,
+    category: 'casas',
+    type: 'house',
+    description: 'Westwood House, la vivienda más exclusiva. Título obligatorio para reclamarla en rol.'
+  },
+
 };
 
 export const TIENDA_CATEGORIAS = [
@@ -329,6 +363,12 @@ export const TIENDA_CATEGORIAS = [
     label: 'Negocios',
     emoji: { id: EMOJI_DEF.money.id, name: EMOJI_DEF.money.name },
     description: 'Locales únicos del mapa — 1 dueño, expensas semanales'
+  },
+  {
+    id: 'casas',
+    label: 'Casas',
+    emoji: { id: EMOJI_DEF.llaves.id, name: EMOJI_DEF.llaves.name },
+    description: 'Las 4 viviendas del mapa. Sin título no se pueden reclamar'
   }
 ];
 

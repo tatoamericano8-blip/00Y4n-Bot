@@ -50,6 +50,7 @@ export const CATALOGO_INFRACCIONES = [
   { codigo: '§214', clase: 'B', nombre: 'Posesión de bienes robados', monto: 1600 },
   { codigo: '§215', clase: 'B', nombre: 'Luces de emergencia en vehículo civil', monto: 800 },
   { codigo: '§216', clase: 'B', nombre: 'Vehículo restringido en sesión', monto: 800 },
+  { codigo: '§220', clase: 'B', nombre: 'Ocupación de vivienda sin título', monto: 2000 },
   { codigo: '§301', clase: 'C', nombre: 'Conducta desordenada', monto: 700 },
   { codigo: '§302', clase: 'C', nombre: 'Desobediencia a orden policial', monto: 1000 },
   { codigo: '§303', clase: 'C', nombre: 'Resistencia a la detención (sin violencia)', monto: 1400 },
