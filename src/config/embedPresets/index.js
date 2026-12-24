@@ -21,6 +21,7 @@ import panelTickets from './panelTickets.js';
 import mapaRoleplayEspecial from './mapaRoleplayEspecial.js';
 import entrenamientoJunior from './entrenamientoJunior.js';
 import normasSesiones from './normasSesiones.js';
+import verificacionBloxlink from './verificacionBloxlink.js';
 
 /** @type {Array<{ id: string, label: string, description?: string, build: Function }>} */
 export const EMBED_PRESETS = [
@@ -48,7 +49,8 @@ export const EMBED_PRESETS = [
   panelTickets,
   mapaRoleplayEspecial,
   entrenamientoJunior,
-  normasSesiones
+  normasSesiones,
+  verificacionBloxlink
 ];
 
 export function getPreset(id) {

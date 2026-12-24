@@ -1,31 +1,22 @@
 import {
-  SlashCommandBuilder,
   EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
-  ButtonStyle,
-  PermissionFlagsBits
+  ButtonStyle
 } from 'discord.js';
 import { PRIMARIO } from '../../utils/colores.js';
-import { E } from '../../config/emojis.js';
+import { E } from '../emojis.js';
 
+/**
+ * Panel de verificación Bloxlink.
+ * Mismo customId que el botón verificar_bloxlink_swfl: la verificación no cambia.
+ */
 export default {
-  data: new SlashCommandBuilder()
-    .setName('verificacion-bloxlink')
-    .setDescription('Publica el panel de verificación con Bloxlink en este canal.')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  id: 'verificacion_bloxlink',
+  label: 'Verificación Bloxlink',
+  description: 'Panel para vincular Roblox y recibir el rol Ciudadano.',
 
-  async execute(interaction) {
-    if (
-      !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild) &&
-      !interaction.member.permissions.has(PermissionFlagsBits.Administrator)
-    ) {
-      return interaction.reply({
-        content: E.cruz + ' Solo staff con **Manage Server** puede publicar este panel.',
-        ephemeral: true
-      });
-    }
-
+  build() {
     const embed = new EmbedBuilder()
       .setColor(PRIMARIO)
       .setTitle(E.anubes + ' Southwest Florida 00Y4n — Verificación ' + E.anubes)
@@ -57,11 +48,6 @@ export default {
         .setURL('https://blox.link/support')
     );
 
-    await interaction.channel.send({ embeds: [embed], components: [row] });
-
-    return interaction.reply({
-      content: `${E.tilde || '✅'} Panel de verificación publicado en este canal.`,
-      ephemeral: true
-    });
+    return { embeds: [embed], components: [row] };
   }
 };
