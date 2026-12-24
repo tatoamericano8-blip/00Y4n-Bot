@@ -27,6 +27,24 @@
 /** ★ Color principal de marca 00Y4n (RP) — CAMBIÁ SOLO ESTA LÍNEA ★ */
 export const PRIMARIO = '#F25C5C';
 
+/**
+ * Degradado de las imágenes de /bolsa mercado y /bolsa noticias.
+ * Cambiá solo este hex. El fundido hacia blanco se calcula solo.
+ * No cambia textos, cards ni los verdes/rojos de subida y bajada.
+ */
+export const BOLSA_DEGRADE = '#F25C5C';
+
+/** Aclara un hex hacia blanco. t = 0 es el color, t = 1 es blanco. */
+export function aclararHex(hex, haciaBlanco) {
+  const raw = String(hex || '').replace('#', '').trim();
+  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
+  const n = Number.parseInt(full, 16);
+  if (!Number.isFinite(n) || full.length !== 6) return BOLSA_DEGRADE;
+  const t = Math.min(1, Math.max(0, Number(haciaBlanco) || 0));
+  const ch = (c) => Math.round(c + (255 - c) * t).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+
 /** Rojo crítico unificado (suave, no agresivo) */
 export const ROJO_CRITICO = '#ed4245';
 

@@ -4,6 +4,7 @@
  */
 import sharp from 'sharp';
 import { STOCKS, PAGE_SIZE, formatMoney, formatDelta, getStockStatus, isBankrupt } from './gestorBolsa.js';
+import { BOLSA_DEGRADE, aclararHex } from './colores.js';
 
 const W = 900;
 const ROW_H = 72;
@@ -65,8 +66,8 @@ export async function renderBolsaPage(page, prices, prev) {
 <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F25C5C"/>
-      <stop offset="55%" stop-color="#F5FEFF"/>
+      <stop offset="0%" stop-color="${BOLSA_DEGRADE}"/>
+      <stop offset="55%" stop-color="${aclararHex(BOLSA_DEGRADE, 0.88)}"/>
       <stop offset="100%" stop-color="#ffffff"/>
     </linearGradient>
   </defs>

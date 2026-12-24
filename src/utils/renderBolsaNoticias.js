@@ -4,6 +4,7 @@
  */
 import sharp from 'sharp';
 import { formatMoney, formatDelta } from './gestorBolsa.js';
+import { BOLSA_DEGRADE, aclararHex } from './colores.js';
 
 const W = 720;
 
@@ -113,31 +114,35 @@ export async function renderBolsaNoticias({ gainers = [], losers = [] }) {
 
   const title = h.title.length > 52 ? h.title.slice(0, 50) + '…' : h.title;
   const sub = h.sub.length > 90 ? h.sub.slice(0, 87) + '…' : h.sub;
+  const tinta = BOLSA_DEGRADE;
+  const tintaMedia = aclararHex(tinta, 0.45);
+  const tintaSuave = aclararHex(tinta, 0.82);
+  const lineaSuave = aclararHex(tinta, 0.55);
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F25C5C"/>
-      <stop offset="18%" stop-color="#FFE0C0"/>
-      <stop offset="45%" stop-color="#FFF5EB"/>
+      <stop offset="0%" stop-color="${tinta}"/>
+      <stop offset="18%" stop-color="${tintaMedia}"/>
+      <stop offset="45%" stop-color="${tintaSuave}"/>
       <stop offset="100%" stop-color="#ffffff"/>
     </linearGradient>
   </defs>
   <rect width="${W}" height="${H}" rx="14" fill="url(#paper)"/>
-  <rect x="0" y="0" width="8" height="${H}" fill="#F25C5C"/>
+  <rect x="0" y="0" width="8" height="${H}" fill="${tinta}"/>
 
   <text x="${W / 2}" y="46" font-family="Georgia, Times New Roman, serif" font-size="30" font-weight="700" fill="#1a2a32" text-anchor="middle" letter-spacing="1.5">00Y4n TIMES</text>
   <text x="${W / 2}" y="68" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#3a5560" text-anchor="middle">Bolsa de Valores · Southwest Florida Mercado</text>
   <text x="${W / 2}" y="88" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5a7078" text-anchor="middle">${esc(fecha)}</text>
-  <line x1="36" y1="100" x2="${W - 36}" y2="100" stroke="#F25C5C" stroke-width="2"/>
+  <line x1="36" y1="100" x2="${W - 36}" y2="100" stroke="${tinta}" stroke-width="2"/>
 
   <text x="48" y="136" font-family="Georgia, Times New Roman, serif" font-size="20" font-weight="700" fill="#1a2a32">${esc(title)}</text>
   <text x="48" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#3a5560">${esc(sub)}</text>
 
   <text x="48" y="196" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1a2a32" letter-spacing="1.2">RESUMEN DEL MERCADO</text>
   <text x="48" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a2330">${esc(resumen)}</text>
-  <line x1="36" y1="236" x2="${W - 36}" y2="236" stroke="#F5A3A3" stroke-width="1"/>
+  <line x1="36" y1="236" x2="${W - 36}" y2="236" stroke="${lineaSuave}" stroke-width="1"/>
 
   <text x="48" y="268" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0d5c2e" letter-spacing="1">▲ MAYORES SUBIDAS</text>
   ${upRows}
@@ -145,9 +150,9 @@ export async function renderBolsaNoticias({ gainers = [], losers = [] }) {
   <text x="48" y="${yDownLabel}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#9b1c1c" letter-spacing="1">▼ MAYORES BAJADAS</text>
   ${downRows}
 
-  <line x1="36" y1="${H - 34}" x2="${W - 36}" y2="${H - 34}" stroke="#F5A3A3" stroke-width="1"/>
+  <line x1="36" y1="${H - 34}" x2="${W - 36}" y2="${H - 34}" stroke="${lineaSuave}" stroke-width="1"/>
   <text x="48" y="${H - 14}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5a7078">Actualización cada 5 min · 00Y4n Bolsa de Valores</text>
-  <rect x="${W - 148}" y="${H - 28}" width="108" height="18" rx="9" fill="#F25C5C" opacity="0.4"/>
+  <rect x="${W - 148}" y="${H - 28}" width="108" height="18" rx="9" fill="${tinta}" opacity="0.4"/>
   <text x="${W - 94}" y="${H - 15}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1a2a32" text-anchor="middle">00Y4n Markets</text>
 </svg>`;
 
