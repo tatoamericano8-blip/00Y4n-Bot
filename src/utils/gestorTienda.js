@@ -207,8 +207,23 @@ export async function comprarItem(member, itemId) {
 
   if (item.type === 'house') {
     const invCasa = await obtenerInventario(userId);
-    if (Number(invCasa[item.id]) > 0) {
+    const tieneInv = Number(invCasa[item.id]) > 0;
+    const tieneRol = item.roleId && member.roles.cache.has(String(item.roleId));
+    if (tieneInv && tieneRol) {
       return { ok: false, mensaje: `Ya tenés el título de **${item.name}**. No hace falta comprarla de nuevo.` };
+    }
+    if (tieneRol) {
+      return { ok: false, mensaje: `Ya tenés el rol de **${item.name}**.` };
+    }
+    if (tieneInv && item.roleId) {
+      const guild = member.guild;
+      const roleObjSync = guild?.roles?.cache?.get(String(item.roleId)) || (guild ? await guild.roles.fetch(String(item.roleId)).catch(() => null) : null);
+      if (roleObjSync) {
+        try {
+          await member.roles.add(roleObjSync, `Sincronizar título de casa: ${item.name}`);
+          return { ok: true, mensaje: `Ya tenías **${item.name}**. Te asignamos el rol que faltaba. Aparece en \`/perfil\` → Inventario.` };
+        } catch (_) {}
+      }
     }
   }
 
@@ -241,7 +256,7 @@ export async function comprarItem(member, itemId) {
   let roleObj = null;
   const roleIdStr = item.roleId ? String(item.roleId) : null;
 
-  if (item.type === 'role' || item.type === 'role_weekly' || item.type === 'exam_role') {
+  if (item.type === 'role' || item.type === 'role_weekly' || item.type === 'exam_role' || item.type === 'house') {
     if (!roleIdStr) return { ok: false, mensaje: `El ítem **${item.name}** no tiene rol configurado.` };
     const guild = member.guild;
     if (!guild) return { ok: false, mensaje: 'No pude obtener el servidor.' };
@@ -374,6 +389,14 @@ export async function comprarItem(member, itemId) {
     await agregarAlInventario(userId, item.id, 1);
     if (item.type === 'house') {
       try {
+        await guildMember.roles.add(roleObj || roleIdStr, `Compra tienda: ${item.name}`);
+      } catch (e) {
+        await reembolsar(`fallo rol casa ${item.name}`);
+        try { await quitarDelInventario(userId, item.id, 1); } catch (_) {}
+        const s = await obtenerSaldo(userId);
+        return { ok: false, saldoNuevo: s, mensaje: `No pude asignar el rol de **${item.name}** (\`${e.message}\`). Se reembolsó. Saldo: **${formatMoney(s)}**.` };
+      }
+      try {
         await enviarDmSeguro(member.client, userId, {
           title: `${E.llaves || '🔑'} Título de propiedad`,
           description:
@@ -387,7 +410,7 @@ export async function comprarItem(member, itemId) {
       return {
         ok: true,
         saldoNuevo: nuevoSaldo,
-        mensaje: `Compraste **${item.name}** por **${formatMoney(item.price)}**. El título quedó en tu inventario. Te mandamos un MD.\nSaldo: **${formatMoney(nuevoSaldo)}**.`
+        mensaje: `Compraste **${item.name}** por **${formatMoney(item.price)}** y se te asignó el rol. El título quedó en tu inventario. Te mandamos un MD.\nSaldo: **${formatMoney(nuevoSaldo)}**.`
       };
     }
     return { ok: true, saldoNuevo: nuevoSaldo, mensaje: `Compraste **${item.name}** por **${formatMoney(item.price)}**. En inventario.\nSaldo: **${formatMoney(nuevoSaldo)}**.` };
@@ -496,10 +519,10 @@ export async function procesarCobrosSeguros(client) {
 export function textoInventario(inv) {
   const entries = Object.entries(inv || {}).filter(([, q]) => Number(q) > 0);
   if (!entries.length) return '_Inventario vacío._';
-  const porCat = { permisos: [], regalos: [], comida: [], fuma: [], casas: [], otros: [] };
+  const porCat = { permisos: [], regalos: [], comida: [], fuma: [], casas: [], negocios: [], otros: [] };
   for (const [id, qty] of entries) {
     const item = TIENDA_ITEMS[id];
-    const line = (item?.type === 'role' || item?.type === 'role_weekly')
+    const line = (item?.type === 'role' || item?.type === 'role_weekly' || item?.type === 'house')
       ? `• **${item?.name || id}**`
       : `• **${item?.name || id}** ×${qty}`;
     if (!item) porCat.otros.push(line);
@@ -508,6 +531,7 @@ export function textoInventario(inv) {
     else if (item.category === 'comida') porCat.comida.push(line);
     else if (item.category === 'fuma') porCat.fuma.push(line);
     else if (item.category === 'casas') porCat.casas.push(line);
+    else if (item.category === 'negocios') porCat.negocios.push(line);
     else porCat.otros.push(line);
   }
   const parts = [];
@@ -516,6 +540,7 @@ export function textoInventario(inv) {
   if (porCat.comida.length) parts.push(`**Comida**\n${porCat.comida.join('\n')}`);
   if (porCat.fuma.length) parts.push(`**Fuma y Bebe**\n${porCat.fuma.join('\n')}`);
   if (porCat.casas.length) parts.push(`**Casas**\n${porCat.casas.join('\n')}`);
+  if (porCat.negocios.length) parts.push(`**Negocios**\n${porCat.negocios.join('\n')}`);
   if (porCat.otros.length) parts.push(`**Otros**\n${porCat.otros.join('\n')}`);
   return parts.join('\n\n');
 }
@@ -525,10 +550,10 @@ export async function armarInventarioCompleto(userId, member = null) {
   const seguro = await obtenerSeguro(userId);
   if (member?.roles?.cache) {
     for (const item of Object.values(TIENDA_ITEMS)) {
-      if ((item.type !== 'role' && item.type !== 'role_weekly') || !item.roleId) continue;
+      if ((item.type !== 'role' && item.type !== 'role_weekly' && item.type !== 'house') || !item.roleId) continue;
       if (member.roles.cache.has(String(item.roleId))) {
         inv[item.id] = Math.max(Number(inv[item.id]) || 0, 1);
-      } else if (item.type === 'role' && inv[item.id]) {
+      } else if ((item.type === 'role' || item.type === 'house') && inv[item.id]) {
         delete inv[item.id];
       }
     }

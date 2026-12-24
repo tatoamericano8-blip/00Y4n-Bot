@@ -65,7 +65,7 @@ export default {
       .setDescription(
         [
           '**Licencia**',
-          'Se gestiona con el bot (por ejemplo en `/perfil_swfl` y comandos de staff). Si está **suspendida** o inactiva, regularizala antes de circular con normalidad en sesión.',
+          'Se gestiona con el bot (por ejemplo en `/perfil` y comandos de staff). Si está **suspendida** o inactiva, regularizala antes de circular con normalidad en sesión.',
           '',
           '**Seguro**',
           'Se contrata desde la **tienda del servidor**. Circular sin seguro puede terminar en multa u otras sanciones en rol. Solo puede haber **un plan de seguro activo** a la vez.',

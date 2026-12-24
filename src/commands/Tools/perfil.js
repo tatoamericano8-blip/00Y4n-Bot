@@ -64,7 +64,7 @@ function lineasLogros(actual, umbrales, formatear) {
 
 export default {
     data: {
-        name: 'perfil_swfl',
+        name: 'perfil',
         description: 'Muestra el perfil de ciudadano, su balance bancario, cuenta de Roblox, vehículos y multas.',
         options: [
             {

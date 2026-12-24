@@ -25,6 +25,10 @@ export const ROLES_TIENDA = {
   permiso_vehiculos_hyper: '1521300052809617539',
   permiso_traileres_barcos: '1582587593931886753',
   permiso_armas: '1585745209268895775',
+  casa_bay: '1585763958441377893',
+  casa_villa_palma: '1585764034266009670',
+  casa_montair: '1585764395815014530',
+  casa_westwood: '1585764499695075338',
   // Negocios
   negocio_jeffs_pizza: '1585129486163378176',
   negocio_edys_guns: '1585129197582553149',
@@ -301,33 +305,37 @@ export const TIENDA_ITEMS = {
   casa_bay: {
     id: 'casa_bay',
     name: 'Bay Residences',
-    price: 900000,
+    price: 450000,
     category: 'casas',
     type: 'house',
+    roleId: ROLES_TIENDA.casa_bay,
     description: 'Departamento en la bahía. Título para reclamar esa vivienda en rol. Sin compra, ocuparla es infracción.'
   },
   casa_villa_palma: {
     id: 'casa_villa_palma',
     name: 'Villa Palma',
-    price: 1400000,
+    price: 700000,
     category: 'casas',
     type: 'house',
+    roleId: ROLES_TIENDA.casa_villa_palma,
     description: 'Villa Palma. Título de propiedad para usarla en rol. Ocuparla sin compra es infracción §220.'
   },
   casa_montair: {
     id: 'casa_montair',
     name: 'Montair',
-    price: 2100000,
+    price: 1050000,
     category: 'casas',
     type: 'house',
+    roleId: ROLES_TIENDA.casa_montair,
     description: 'Casa Montair. Título para reclamarla en sesión. Sin este título no se puede ocupar.'
   },
   casa_westwood: {
     id: 'casa_westwood',
     name: 'Westwood House',
-    price: 3200000,
+    price: 1600000,
     category: 'casas',
     type: 'house',
+    roleId: ROLES_TIENDA.casa_westwood,
     description: 'Westwood House, la vivienda más exclusiva. Título obligatorio para reclamarla en rol.'
   },
 

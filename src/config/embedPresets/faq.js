@@ -65,7 +65,7 @@ export default {
       .setTitle(`${E.faq || E.msj} FAQ · Comandos y staff`)
       .setDescription(
         `${E.dot} **14.** ${E.flecha} **Comandos útiles**\n` +
-          `\`/perfil_swfl\` · \`/work\` · \`/crime\` · \`/recolectar\` · \`/pagar\` · \`/pagar-multa\` · \`/matricular\` · \`/solicitud-departamento\`\n` +
+          `\`/perfil\` · \`/work\` · \`/crime\` · \`/recolectar\` · \`/pagar\` · \`/pagar-multa\` · \`/matricular\` · \`/solicitud-departamento\`\n` +
           `Si no ves un comando, no tenés permiso.\n\n` +
           `${E.dot} **15.** ${E.flecha} **Staff y sanciones**\n` +
           `Warn, timeout, strike, kick o ban. No discutás sanciones en público: usá ticket. Suplantar staff está prohibido.`

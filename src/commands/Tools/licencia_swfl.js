@@ -15,7 +15,7 @@ function embedDmLicencia(estado, motivo, oficialTag, guildName) {
         'El Departamento de Policía actualizó tu documentación.\n\n' +
         '**Estado:** 🟢 **Activa**\n' +
         'Podés conducir en sesiones respetando las normas de manejo del servidor.\n\n' +
-        'Consultá tu estado con `/licencia estado` o `/perfil_swfl`.'
+        'Consultá tu estado con `/licencia estado` o `/perfil`.'
     },
     Suspendida: {
       emoji: '🟡',
