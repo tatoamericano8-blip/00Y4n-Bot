@@ -23,66 +23,66 @@ export const NEGOCIOS = {
     id: 'jeffs_pizza',
     name: "Jeff's Pizza",
     price: 540_000,
-    weekly: 75_000,
-    collectBonus: 48_000,
+    weekly: 108_000,
+    collectBonus: 31_200,
     ownerRoleId: '1585129486163378176',
     maxEmployees: 2,
     employeeRoleId: '1585129784462024766',
-    description: "Pizzería local. Hasta 2 empleados. Expensas $75.000/sem. Bonus /recolectar $48.000."
+    description: "Pizzería local. Hasta 2 empleados. Expensas $90.000/sem. Bonus /recolectar $31.200."
   },
   edys_guns: {
     id: 'edys_guns',
     name: "Edy's Guns & Ammo",
     price: 780_000,
-    weekly: 100_000,
-    collectBonus: 64_000,
+    weekly: 144_000,
+    collectBonus: 41_600,
     ownerRoleId: '1585129197582553149',
     maxEmployees: 2,
     employeeRoleId: '1585129843413094524',
-    description: 'Armería. Hasta 2 empleados. Expensas $100.000/sem. Bonus /recolectar $64.000.'
+    description: 'Armería. Hasta 2 empleados. Expensas $120.000/sem. Bonus /recolectar $41.600.'
   },
   club_mirage: {
     id: 'club_mirage',
     name: 'Club Mirage',
     price: 900_000,
     weekly: 120_000,
-    collectBonus: 76_000,
+    collectBonus: 49_400,
     ownerRoleId: '1585128919080894627',
     maxEmployees: 2,
     employeeRoleId: '1585129945741529168',
-    description: 'Club nocturno. Hasta 2 empleados. Expensas $120.000/sem. Bonus /recolectar $76.000.'
+    description: 'Club nocturno. Hasta 2 empleados. Expensas $144.000/sem. Bonus /recolectar $49.400.'
   },
   stillhaus_coffee: {
     id: 'stillhaus_coffee',
     name: 'Stillhaus Coffee',
     price: 420_000,
-    weekly: 60_000,
-    collectBonus: 40_000,
+    weekly: 72_000,
+    collectBonus: 26_000,
     ownerRoleId: '1585128840722915550',
     maxEmployees: 2,
     employeeRoleId: '1585130026972741755',
-    description: 'Cafetería. Hasta 2 empleados. Expensas $60.000/sem. Bonus /recolectar $40.000.'
+    description: 'Cafetería. Hasta 2 empleados. Expensas $72.000/sem. Bonus /recolectar $26.000.'
   },
   sussys: {
     id: 'sussys',
     name: "Sussy's",
     price: 480_000,
-    weekly: 65_000,
-    collectBonus: 44_000,
+    weekly: 78_000,
+    collectBonus: 28_600,
     ownerRoleId: '1585128287976558654',
     maxEmployees: 2,
     employeeRoleId: '1585130065723662446',
-    description: "Local Sussy's. Hasta 2 empleados. Expensas $65.000/sem. Bonus /recolectar $44.000."
+    description: "Local Sussy's. Hasta 2 empleados. Expensas $78.000/sem. Bonus /recolectar $28.600."
   },
   sunset: {
     id: 'sunset',
     name: 'Sunset',
     price: 660_000,
     weekly: 90_000,
-    collectBonus: 56_000,
+    collectBonus: 36_400,
     ownerRoleId: '1585128220355862649',
     employeeRoleId: null,
-    description: 'Negocio Sunset. Solo propietario. Expensas $90.000/sem. Bonus /recolectar $56.000.'
+    description: 'Negocio Sunset. Solo propietario. Expensas $108.000/sem. Bonus /recolectar $36.400.'
   }
 };
 
