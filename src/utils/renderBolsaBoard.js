@@ -3,7 +3,7 @@
  * Estilo: fondo degradé #F25C5C → blanco, cards blancas.
  */
 import sharp from 'sharp';
-import { STOCKS, PAGE_SIZE, formatMoney, formatDelta } from './gestorBolsa.js';
+import { STOCKS, PAGE_SIZE, formatMoney, formatDelta, getStockStatus, isBankrupt } from './gestorBolsa.js';
 
 const W = 900;
 const ROW_H = 72;
@@ -32,6 +32,7 @@ function deltaBg(delta) {
 }
 
 export async function renderBolsaPage(page, prices, prev) {
+  const status = await getStockStatus().catch(() => ({}));
   const totalPages = Math.max(1, Math.ceil(STOCKS.length / PAGE_SIZE));
   const p = Math.min(Math.max(0, page), totalPages - 1);
   const slice = STOCKS.slice(p * PAGE_SIZE, p * PAGE_SIZE + PAGE_SIZE);
@@ -39,19 +40,20 @@ export async function renderBolsaPage(page, prices, prev) {
 
   const rows = slice
     .map((s, i) => {
-      const now = Number(prices[s.symbol]) || s.base;
+      const bankrupt = isBankrupt(status, s.symbol);
+      const now = bankrupt ? 0.01 : (Number(prices[s.symbol]) || s.base);
       const was = Number(prev[s.symbol]) || s.base;
       const delta = now - was;
       const y = HEADER_H + i * ROW_H;
-      const arrow = delta > 0 ? '▲' : delta < 0 ? '▼' : '•';
-      const dStr = formatDelta(delta);
-      const col = deltaColor(delta);
-      const bg = deltaBg(delta);
+      const arrow = bankrupt ? '✕' : delta > 0 ? '▲' : delta < 0 ? '▼' : '•';
+      const dStr = bankrupt ? 'BANCARROTA' : formatDelta(delta);
+      const col = bankrupt ? '#7a1010' : deltaColor(delta);
+      const bg = bankrupt ? '#fde8e8' : deltaBg(delta);
 
       return `
       <rect x="${PAD}" y="${y + 6}" width="${W - PAD * 2}" height="${ROW_H - 12}" rx="14" fill="#ffffff" opacity="0.95"/>
       <text x="${PAD + 22}" y="${y + 34}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1a2330">${esc(s.symbol)}</text>
-      <text x="${PAD + 22}" y="${y + 54}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#5a6a7a">${esc(s.name)}</text>
+      <text x="${PAD + 22}" y="${y + 54}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="${bankrupt ? '#9b1c1c' : '#5a6a7a'}">${esc(bankrupt ? s.name + ' · BANCARROTA' : s.name)}</text>
       <text x="${W - PAD - 160}" y="${y + 38}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1a2330" text-anchor="end">${esc(formatMoney(now))}</text>
       <rect x="${W - PAD - 130}" y="${y + 40}" width="110" height="22" rx="11" fill="${bg}"/>
       <text x="${W - PAD - 75}" y="${y + 56}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="${col}" text-anchor="middle">${esc(arrow + ' ' + dStr)}</text>
