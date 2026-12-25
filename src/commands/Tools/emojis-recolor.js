@@ -379,6 +379,12 @@ export default {
         flags: MessageFlags.Ephemeral
       });
     }
+    if (emojis.length + (imagen ? 1 : 0) > 40) {
+      return interaction.reply({
+        content: 'El máximo es **40** emojis por uso. Pasaste ' + (emojis.length + (imagen ? 1 : 0)) + '.',
+        flags: MessageFlags.Ephemeral
+      });
+    }
 
     const inicio = Date.now();
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
