@@ -61,11 +61,30 @@ function hslToRgb(h, s, l) {
   ];
 }
 
-/** Cambia el tono y deja la luz. Blanco, negro y gris no se tocan. */
+function esNeutro(hsl) {
+  return hsl.s < SAT_MIN || hsl.l > 0.97 || hsl.l < 0.04;
+}
+
+/**
+ * El color que más se repite queda en el hex elegido.
+ * Uno más oscuro sale más oscuro, y uno más claro sale más claro.
+ * Blanco, negro y gris no se tocan.
+ */
 export function recolorRgba(src, target) {
+  const luces = [];
+  const n = src.length / 4;
+  for (let p = 0; p < n; p++) {
+    const i = p * 4;
+    if (src[i + 3] < 8) continue;
+    const hsl = rgbToHsl(src[i], src[i + 1], src[i + 2]);
+    if (!esNeutro(hsl)) luces.push(hsl.l);
+  }
+  luces.sort((a, b) => a - b);
+  const baseL = Math.max(0.08, luces.length ? luces[Math.floor(luces.length / 2)] : target.l);
+
   const out = Buffer.alloc(src.length);
-  const hue = target.h;
-  for (let i = 0; i < src.length; i += 4) {
+  for (let p = 0; p < n; p++) {
+    const i = p * 4;
     const a = src[i + 3];
     out[i + 3] = a;
     if (a < 8) {
@@ -74,17 +93,17 @@ export function recolorRgba(src, target) {
       out[i + 2] = 0;
       continue;
     }
-    const r = src[i];
-    const g = src[i + 1];
-    const b = src[i + 2];
-    const hsl = rgbToHsl(r, g, b);
-    if (hsl.s < SAT_MIN || hsl.l > 0.97 || hsl.l < 0.04) {
-      out[i] = r;
-      out[i + 1] = g;
-      out[i + 2] = b;
+    const hsl = rgbToHsl(src[i], src[i + 1], src[i + 2]);
+    if (esNeutro(hsl)) {
+      out[i] = src[i];
+      out[i + 1] = src[i + 1];
+      out[i + 2] = src[i + 2];
       continue;
     }
-    const [nr, ng, nb] = hslToRgb(hue, hsl.s, hsl.l);
+    const rel = hsl.l / baseL;
+    const newL = Math.min(0.94, Math.max(0.08, target.l * rel));
+    const newS = Math.min(1, target.s * (rel < 1 ? 1 : 0.9));
+    const [nr, ng, nb] = hslToRgb(target.h, newS, newL);
     out[i] = nr;
     out[i + 1] = ng;
     out[i + 2] = nb;
@@ -410,9 +429,8 @@ export default {
           .setColor(color.hex)
           .setTitle('Recolored Emoji')
           .setDescription(
-            '**' +
-              color.hex +
-              '** · ' +
+            color.hex +
+              ' · ' +
               (proc.animado ? 'Animated' : 'Static') +
               ' · ID:\n`' +
               creado.id +
@@ -420,6 +438,7 @@ export default {
               interaction.user.id +
               '>'
           )
+          .addFields({ name: 'Before → After', value: '\u200b' })
           .setImage('attachment://' + archivo)
           .setFooter({ text: 'Recolored · ' + formatearTiempo(Date.now() - inicio) });
 
