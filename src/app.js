@@ -24,6 +24,7 @@ import { procesarCiudadanoDelDia } from './utils/ciudadanoDelDia.js';
 import { avisarAltoComando } from './utils/alertaHC.js';
 import { startBolsaTicker } from './utils/gestorBolsa.js';
 import { iniciarLimpiezaTurnos } from './utils/gestorTurnos.js';
+import { iniciarEntrenadorStaff } from './utils/entrenadorStaff.js';
 import { E } from './config/emojis.js';
 
 class TitanBot extends Client {
@@ -195,6 +196,12 @@ class TitanBot extends Client {
         startupLog('✅ Cierre automático de turnos policiales iniciado (6 h).');
       } catch (e) {
         logger.error('[turno] No se pudo iniciar limpieza:', e);
+      }
+      try {
+        iniciarEntrenadorStaff(this);
+        startupLog('✅ Entrenador de staff en sesión iniciado.');
+      } catch (e) {
+        logger.error('[entrenador] No se pudo iniciar:', e);
       }
     } catch (error) {
       logger.error('Failed to start bot:', error);

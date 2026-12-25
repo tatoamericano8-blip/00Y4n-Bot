@@ -5,6 +5,7 @@ import { puedeUsarSesiones } from '../../utils/gestorSesionesRestricciones.js';
 import { bloquearSiCooldown, setCooldownSesion } from '../../utils/cooldownSesiones.js';
 import { iniciarLogSesion } from '../../utils/logSesionArchivo.js';
 import { marcarCanalSesionActiva } from '../../utils/canalSesionEmoji.js';
+import { alIniciarSesion, MINIMO_PARA_LANZAR } from '../../utils/entrenadorStaff.js';
 import { E, EMOJI_DEF } from '../../config/emojis.js';
 
 const IMAGEN_INICIO_RP =
@@ -65,7 +66,10 @@ export default {
         setCooldownSesion(interaction.guildId, 'inicio_swfl', interaction.member);
 
         const tipo = interaction.options.getString('tipo');
-        const reacciones = interaction.options.getInteger('reacciones');
+        const reacciones = Math.max(
+            MINIMO_PARA_LANZAR,
+            interaction.options.getInteger('reacciones') || MINIMO_PARA_LANZAR
+        );
 
         const idTildeNaranja = EMOJI_DEF.tilde.id;
 
@@ -104,6 +108,7 @@ export default {
                 imagen: imagenGuardada,
                 estado: 'esperando_reacciones',
                 guildId: interaction.guildId,
+                channelId: interaction.channelId,
                 reacciones: []
             });
 
@@ -124,6 +129,10 @@ export default {
             });
 
             await marcarCanalSesionActiva(interaction.channel);
+
+            await alIniciarSesion(interaction.client, sesionData, interaction.member).catch((e) => {
+                console.error('[entrenador] inicio:', e?.message || e);
+            });
 
             await Historial.create({
                 evento: 'STARTUP_INICIADO',

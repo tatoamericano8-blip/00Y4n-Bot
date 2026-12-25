@@ -6,6 +6,7 @@ import { pagarStaffSesion } from '../utils/gestorPagoHost.js';
 import { finalizarYPublicarLogSesion } from '../utils/logSesionArchivo.js';
 import { E, EMOJI_DEF } from '../config/emojis.js';
 import { desmarcarCanalSesionActiva } from '../utils/canalSesionEmoji.js';
+import { alCerrarSesion } from '../utils/entrenadorStaff.js';
 
 export const URL_IMAGEN_DEFAULT =
     'https://media.discordapp.net/attachments/1505017301089652898/1582480340096778420/Concluida_Navidad_1.png?ex=6b22e72a&is=6b2195aa&hm=f17d0352de9e29cf6e26fe0b97d56dc91c9e283d2e2c806ac03b7fa7002a7968&format=webp&quality=lossless';
@@ -307,5 +308,8 @@ export default {
 
         await desmarcarCanalSesionActiva(interaction.channel);
         await interaction.channel.send({ embeds: [embedCierre], components: [filaComponentes] });
+        await alCerrarSesion(interaction.client, sesionActiva, { forzado: false }).catch((e) => {
+            console.error('[entrenador] cierre:', e?.message || e);
+        });
     }
 };

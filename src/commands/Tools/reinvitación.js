@@ -11,6 +11,7 @@ import { E, EMOJI_DEF } from '../../config/emojis.js';
 import Sesion from '../../../models/Session.js';
 import Historial from '../../../models/Historial.js';
 import { bloquearSiCooldown, setCooldownSesion } from '../../utils/cooldownSesiones.js';
+import { esLinkServidorRoblox, rechazarLink } from '../../utils/entrenadorStaff.js';
 
 global.coleccionSesiones = global.coleccionSesiones || new Map();
 
@@ -18,15 +19,6 @@ const EMOJI_REACCION = EMOJI_DEF.tilde.id;
 const EMOJI_BOTON = EMOJI_DEF.hyperlink.id;
 const IMAGEN_REINVITACIONES_DEFECTO =
     'https://media.discordapp.net/attachments/1505017301089652898/1582480417506983996/Reingreso_Navidad_1.png?ex=6b22e73c&is=6b2195bc&hm=9e6ea1585d3fd6dab756a36a5e56f45208e5ea1dab1bb60c6696b2242eb52987&format=webp&quality=lossless';
-
-function esURLValida(cadena) {
-    try {
-        const url = new URL(cadena);
-        return url.protocol === 'http:' || url.protocol === 'https:';
-    } catch {
-        return false;
-    }
-}
 
 async function resolverSesion(guildId, idInicioManual) {
     let doc = null;
@@ -121,26 +113,19 @@ export default {
             });
         }
 
+        const linkCrudo = interaction.options.getString('acceso');
+        const chequeoLink = esLinkServidorRoblox(linkCrudo);
+        if (!chequeoLink.ok) return rechazarLink(interaction, linkCrudo, chequeoLink.motivo);
+
         if (await bloquearSiCooldown(interaction, 'reingreso')) return;
         setCooldownSesion(interaction.guildId, 'reingreso', interaction.member);
 
         const reaccionesRequeridas = interaction.options.getInteger('reacciones');
-        const rawLink = interaction.options.getString('acceso');
         const idInicioManual = interaction.options.getString('id_inicio');
+        const linkSesion = chequeoLink.url;
 
         const sesion = await resolverSesion(interaction.guildId, idInicioManual);
         const targetIdInicio = sesion.targetIdInicio;
-
-        let linkSesion = rawLink.trim();
-        if (!linkSesion.startsWith('http://') && !linkSesion.startsWith('https://')) {
-            linkSesion = `https://${linkSesion}`;
-        }
-        if (!esURLValida(linkSesion)) {
-            return await interaction.reply({
-                content: E.cruz + ` **Enlace invalido:** El enlace proporcionado (\`${rawLink}\`) no es una URL valida.`,
-                flags: MessageFlags.Ephemeral
-            });
-        }
 
         let resumenSesion = '';
         if (sesion.tipo === 'rp') {

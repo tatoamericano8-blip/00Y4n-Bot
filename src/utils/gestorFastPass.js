@@ -172,3 +172,12 @@ export async function cerrarFastPassesDeGuild(client, guildId, channelId = null)
     await setInDb(KEY, all);
     return cerrados;
 }
+
+export async function huboFastPassDesde(guildId, desde) {
+    const all = await loadAll();
+    const t = new Date(desde || 0).getTime();
+    return Object.values(all).some((d) => {
+        if (!d || String(d.guildId) !== String(guildId)) return false;
+        return new Date(d.fecha || 0).getTime() >= t - 60_000;
+    });
+}

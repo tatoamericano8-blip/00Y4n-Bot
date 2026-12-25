@@ -4,6 +4,7 @@ import Historial from '../../../models/Historial.js';
 import { cerrarFastPassesDeGuild } from '../../utils/gestorFastPass.js';
 import { bloquearSiCooldown, setCooldownSesion } from '../../utils/cooldownSesiones.js';
 import { E, EMOJI_DEF } from '../../config/emojis.js';
+import { esLinkServidorRoblox, rechazarLink, alLanzarSesion, reaccionesDelInicio, MINIMO_PARA_LANZAR } from '../../utils/entrenadorStaff.js';
 
 global.coleccionSesiones = global.coleccionSesiones || new Map();
 
@@ -31,11 +32,14 @@ export default {
             });
         }
 
+        const linkCrudo = interaction.options.getString('acceso');
+        const chequeoLink = esLinkServidorRoblox(linkCrudo);
+        if (!chequeoLink.ok) return rechazarLink(interaction, linkCrudo, chequeoLink.motivo);
+
         if (await bloquearSiCooldown(interaction, 'comienzo-meet')) return;
-        setCooldownSesion(interaction.guildId, 'comienzo-meet', interaction.member);
 
         let idInicio = interaction.options.getString('mensaje_id');
-        const linkSesion = interaction.options.getString('acceso');
+        const linkSesion = chequeoLink.url;
 
         if (!idInicio) {
             try {
@@ -57,6 +61,20 @@ export default {
                 ephemeral: true
             });
         }
+
+        const sesionParaLanzar = await Sesion.findOne({ idInicio }).catch(() => null);
+        const reaccionesAhora = await reaccionesDelInicio(interaction.client, sesionParaLanzar || {
+            idInicio,
+            channelId: interaction.channelId
+        });
+        if (reaccionesAhora < MINIMO_PARA_LANZAR) {
+            return interaction.reply({
+                content: `${E.cruz} Todavía no se puede liberar. Hay **${reaccionesAhora}/${MINIMO_PARA_LANZAR}** reacciones en el inicio.`,
+                ephemeral: true
+            });
+        }
+
+        setCooldownSesion(interaction.guildId, 'comienzo-meet', interaction.member);
 
         const tematica = interaction.options.getString('tematica');
         const ubicacion = interaction.options.getString('ubicacion');
@@ -165,5 +183,9 @@ export default {
         } catch (error) {
             console.error('Error al guardar comienzo de Meet en MongoDB:', error);
         }
+
+        await alLanzarSesion(interaction.client, idInicio).catch((e) => {
+            console.error('[entrenador] lanzar meet:', e?.message || e);
+        });
     }
 };

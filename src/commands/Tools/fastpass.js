@@ -1,6 +1,7 @@
 import { ApplicationCommandOptionType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } from 'discord.js';
 import { guardarFastPass } from '../../utils/gestorFastPass.js';
 import { E, EMOJI_DEF } from '../../config/emojis.js';
+import { esLinkServidorRoblox, rechazarLink } from '../../utils/entrenadorStaff.js';
 
 const EMOJIS = {
     flechaH: E.flecha,
@@ -46,7 +47,11 @@ export default {
             });
         }
 
-        const linkSesion = interaction.options.getString('acceso');
+        const linkCrudo = interaction.options.getString('acceso');
+        const chequeoLink = esLinkServidorRoblox(linkCrudo);
+        if (!chequeoLink.ok) return rechazarLink(interaction, linkCrudo, chequeoLink.motivo);
+
+        const linkSesion = chequeoLink.url;
         const fotoAdjunta = interaction.options.getAttachment('imagen');
         const mencionesRoles = ROLES_VIP_IDS.map(id => `<@&${id}>`).join(' ');
 

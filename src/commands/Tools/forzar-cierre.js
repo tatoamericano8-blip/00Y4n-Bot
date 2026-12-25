@@ -3,6 +3,7 @@ import Sesion from '../../../models/Session.js';
 import { finalizarYPublicarLogSesion } from '../../utils/logSesionArchivo.js';
 import { E } from '../../config/emojis.js';
 import { desmarcarCanalSesionActiva } from '../../utils/canalSesionEmoji.js';
+import { alCerrarSesion } from '../../utils/entrenadorStaff.js';
 import { URL_IMAGEN_DEFAULT } from '../cerrar.js';
 
 const ROL_ALTO_MANDO_ID = '1528870731629465752';
@@ -188,6 +189,14 @@ export default {
                 embeds: [embedCierreForzado],
                 allowedMentions: { parse: [] }
             });
+            const cerradas = await Sesion.find({
+                guildId: interaction.guildId,
+                cierreForzado: true,
+                fechaCierre: { $gte: new Date(Date.now() - 2 * 60 * 1000) }
+            }).catch(() => []);
+            for (const sesion of cerradas) {
+                await alCerrarSesion(interaction.client, sesion, { forzado: true }).catch(() => null);
+            }
         } catch (e) {
             console.error('[forzar-cierre] Error enviando embed al canal:', e.message);
         }

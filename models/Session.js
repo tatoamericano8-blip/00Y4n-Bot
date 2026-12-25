@@ -4,6 +4,7 @@ const sesionSchema = new mongoose.Schema({
     idInicio: { type: String, required: true, unique: true },
     idLanzamiento: { type: String, default: null },
     guildId: { type: String, required: true },
+    channelId: { type: String, default: null },
     hostId: { type: String, required: true },
     coHostId: { type: String, default: null },
     supervisorId: { type: String, default: null },
@@ -63,7 +64,17 @@ const sesionSchema = new mongoose.Schema({
     // Usuarios bloqueados del link/FastPass solo durante esta sesion
     barredUserIds: { type: [String], default: [] },
     // Si true, hace falta reaccionar al /inicio para obtener el link (default)
-    requiereReaccionLink: { type: Boolean, default: true }
+    requiereReaccionLink: { type: Boolean, default: true },
+
+    coach: {
+        cancelando: { type: Boolean, default: false },
+        aviso2h: { type: Boolean, default: false },
+        aviso3h: { type: Boolean, default: false },
+        fastpassAvisado: { type: Boolean, default: false },
+        ultimoRecordatorio: { type: Date, default: null },
+        recordatorios: { type: Number, default: 0 },
+        debriefHecho: { type: Boolean, default: false }
+    }
 });
 
 export default mongoose.models.Sesion || mongoose.model('Sesion', sesionSchema);
