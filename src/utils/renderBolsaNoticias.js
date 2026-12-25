@@ -5,6 +5,7 @@
 import sharp from 'sharp';
 import { formatMoney, formatDelta } from './gestorBolsa.js';
 import { BOLSA_DEGRADE, aclararHex } from './colores.js';
+import { marcaBolsa } from './logosBolsa.js';
 
 const W = 720;
 
@@ -78,7 +79,7 @@ export async function renderBolsaNoticias({ gainers = [], losers = [] }) {
   const resumen = resumenMercado(g, l);
   const fecha = capitalizar(fechaEs());
 
-  const rowH = 36;
+  const rowH = 46;
   const yUpStart = 300;
   const yDownLabel = yUpStart + Math.max(g.length, 1) * rowH + 28;
   const yDownStart = yDownLabel + 24;
@@ -89,11 +90,14 @@ export async function renderBolsaNoticias({ gainers = [], losers = [] }) {
         .map((x, i) => {
           const y = yUpStart + i * rowH;
           const pct = `${x.pct >= 0 ? '+' : ''}${x.pct.toFixed(2)}%`;
+          const mov = `${formatMoney(x.was)} → ${formatMoney(x.now)}`;
           return `
-      <rect x="40" y="${y - 18}" width="${W - 80}" height="30" rx="8" fill="#e6f4ea" opacity="0.85"/>
-      <text x="56" y="${y}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0d5c2e">${esc(x.symbol)}</text>
-      <text x="130" y="${y}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a2330">${esc(x.name)}</text>
-      <text x="${W - 56}" y="${y}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0d5c2e" text-anchor="end">${esc(pct)} · ${esc(formatDelta(x.delta))}</text>`;
+      <rect x="40" y="${y - 22}" width="${W - 80}" height="40" rx="10" fill="#e6f4ea" opacity="0.9"/>
+      ${marcaBolsa(x.symbol, 50, y - 16, 28)}
+      <text x="88" y="${y - 2}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0d5c2e">${esc(x.symbol)}</text>
+      <text x="88" y="${y + 14}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1a2330">${esc(x.name)}</text>
+      <text x="${W - 56}" y="${y - 2}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0d5c2e" text-anchor="end">${esc(pct)} · ${esc(formatDelta(x.delta))}</text>
+      <text x="${W - 56}" y="${y + 14}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#3a5560" text-anchor="end">${esc(mov)}</text>`;
         })
         .join('')
     : `<text x="48" y="${yUpStart}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#5a6a7a">Sin subidas relevantes en esta rueda.</text>`;
@@ -103,11 +107,14 @@ export async function renderBolsaNoticias({ gainers = [], losers = [] }) {
         .map((x, i) => {
           const y = yDownStart + i * rowH;
           const pct = `${x.pct.toFixed(2)}%`;
+          const mov = `${formatMoney(x.was)} → ${formatMoney(x.now)}`;
           return `
-      <rect x="40" y="${y - 18}" width="${W - 80}" height="30" rx="8" fill="#fce8e6" opacity="0.85"/>
-      <text x="56" y="${y}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#9b1c1c">${esc(x.symbol)}</text>
-      <text x="130" y="${y}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a2330">${esc(x.name)}</text>
-      <text x="${W - 56}" y="${y}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#9b1c1c" text-anchor="end">${esc(pct)} · ${esc(formatDelta(x.delta))}</text>`;
+      <rect x="40" y="${y - 22}" width="${W - 80}" height="40" rx="10" fill="#fce8e6" opacity="0.9"/>
+      ${marcaBolsa(x.symbol, 50, y - 16, 28)}
+      <text x="88" y="${y - 2}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#9b1c1c">${esc(x.symbol)}</text>
+      <text x="88" y="${y + 14}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1a2330">${esc(x.name)}</text>
+      <text x="${W - 56}" y="${y - 2}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#9b1c1c" text-anchor="end">${esc(pct)} · ${esc(formatDelta(x.delta))}</text>
+      <text x="${W - 56}" y="${y + 14}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#3a5560" text-anchor="end">${esc(mov)}</text>`;
         })
         .join('')
     : `<text x="48" y="${yDownStart}" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#5a6a7a">Sin bajadas relevantes en esta rueda.</text>`;

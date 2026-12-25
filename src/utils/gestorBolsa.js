@@ -34,6 +34,7 @@ export const STOCKS = [
 const PRICES_KEY = 'bolsa:prices';
 const PREV_KEY = 'bolsa:prices_prev';
 const META_KEY = 'bolsa:meta';
+const HIST_KEY = 'bolsa:history';
 
 function portfolioKey(userId) {
   return `bolsa:portfolio:${String(userId)}`;
@@ -202,6 +203,7 @@ export async function tickPrices() {
 
   await setStockStatus(status);
   await setInDb(PRICES_KEY, next);
+  await recordarPrecios(next);
   await setInDb(META_KEY, { lastTick: Date.now(), lastEvents: events.slice(0, 12) });
   return next;
 }
@@ -325,9 +327,36 @@ export async function editStockPrice(target, percentImpact) {
   }
   await setStockStatus(status);
   await setInDb(PRICES_KEY, next);
+  await recordarPrecios(next);
   return { ok: true, prices: next };
 }
 
+
+export async function getPriceHistory() {
+  let hist = await getFromDb(HIST_KEY, null);
+  if (!hist || typeof hist !== 'object') hist = {};
+  const prices = await ensurePrices();
+  let dirty = false;
+  for (const s of STOCKS) {
+    const now = Number(prices[s.symbol]) || s.base;
+    if (!Array.isArray(hist[s.symbol]) || hist[s.symbol].length < 2) {
+      hist[s.symbol] = [s.base, now];
+      dirty = true;
+    }
+  }
+  if (dirty) await setInDb(HIST_KEY, hist);
+  return hist;
+}
+
+async function recordarPrecios(next) {
+  const hist = (await getFromDb(HIST_KEY, null)) || {};
+  for (const s of STOCKS) {
+    const arr = Array.isArray(hist[s.symbol]) ? hist[s.symbol].slice(-11) : [s.base];
+    arr.push(Number(next[s.symbol]) || s.base);
+    hist[s.symbol] = arr.slice(-12);
+  }
+  await setInDb(HIST_KEY, hist);
+}
 
 export function getMovers(prices, prev, limit = 5, status = {}) {
   const rows = STOCKS.map((s) => {
