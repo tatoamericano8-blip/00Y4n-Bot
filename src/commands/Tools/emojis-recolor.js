@@ -67,21 +67,34 @@ function esNeutro(hsl) {
 
 /**
  * El color que más se repite queda en el hex elegido.
- * Uno más oscuro sale más oscuro, y uno más claro sale más claro.
+ * Si ya tiene luces y sombras, se conservan.
+ * Si es un color plano, se le suma un degradado blanco arriba.
  * Blanco, negro y gris no se tocan.
  */
-export function recolorRgba(src, target) {
+export function recolorRgba(src, width, height, target) {
   const luces = [];
+  let minY = height;
+  let maxY = -1;
   const n = src.length / 4;
   for (let p = 0; p < n; p++) {
     const i = p * 4;
-    if (src[i + 3] < 8) continue;
+    const a = src[i + 3];
+    if (a < 16) continue;
     const hsl = rgbToHsl(src[i], src[i + 1], src[i + 2]);
-    if (!esNeutro(hsl)) luces.push(hsl.l);
+    if (esNeutro(hsl)) continue;
+    const y = Math.floor(p / width);
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (a >= 220) luces.push(hsl.l);
   }
   luces.sort((a, b) => a - b);
   const baseL = Math.max(0.08, luces.length ? luces[Math.floor(luces.length / 2)] : target.l);
+  const p10 = luces.length ? luces[Math.floor(luces.length * 0.1)] : 0;
+  const p90 = luces.length ? luces[Math.floor(luces.length * 0.9)] : 0;
+  const plano = luces.length >= 12 && p90 - p10 < 0.07 && maxY >= minY;
 
+  const [tr, tg, tb] = hslToRgb(target.h, target.s, target.l);
+  const spanY = Math.max(1, maxY - minY);
   const out = Buffer.alloc(src.length);
   for (let p = 0; p < n; p++) {
     const i = p * 4;
@@ -100,10 +113,22 @@ export function recolorRgba(src, target) {
       out[i + 2] = src[i + 2];
       continue;
     }
-    const rel = hsl.l / baseL;
-    const newL = Math.min(0.94, Math.max(0.08, target.l * rel));
-    const newS = Math.min(1, target.s * (rel < 1 ? 1 : 0.9));
-    const [nr, ng, nb] = hslToRgb(target.h, newS, newL);
+    let nr;
+    let ng;
+    let nb;
+    if (plano) {
+      const y = Math.floor(p / width);
+      const t = Math.min(1, Math.max(0, (y - minY) / spanY));
+      const blanco = Math.pow(1 - t, 1.45) * 0.75;
+      nr = Math.round(tr + (255 - tr) * blanco);
+      ng = Math.round(tg + (255 - tg) * blanco);
+      nb = Math.round(tb + (255 - tb) * blanco);
+    } else {
+      const rel = hsl.l / baseL;
+      const newL = Math.min(0.94, Math.max(0.08, target.l * rel));
+      const newS = Math.min(1, target.s * (rel < 1 ? 1 : 0.9));
+      [nr, ng, nb] = hslToRgb(target.h, newS, newL);
+    }
     out[i] = nr;
     out[i + 1] = ng;
     out[i + 2] = nb;
@@ -208,7 +233,7 @@ async function recolorEstatico(buffer, target) {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const painted = recolorRgba(Buffer.from(data), target);
+  const painted = recolorRgba(Buffer.from(data), info.width, info.height, target);
   let img = sharp(painted, { raw: { width: info.width, height: info.height, channels: 4 } });
   if (info.width > 128 || info.height > 128) {
     img = img.resize(128, 128, { fit: 'inside', withoutEnlargement: true });
@@ -247,7 +272,7 @@ async function recolorAnimado(buffer, target) {
     const offset = page * size;
     const slice = data.subarray(offset, offset + size);
     if (slice.length < size) break;
-    frames.push(recolorRgba(Buffer.from(slice), target));
+    frames.push(recolorRgba(Buffer.from(slice), frameW, frameH, target));
   }
   if (!frames.length) throw new Error('No se pudieron leer los frames');
 
