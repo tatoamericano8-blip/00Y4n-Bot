@@ -100,7 +100,7 @@ export async function alIniciarSesion(client, sesion, hostMember) {
     `${E.dot} 7. Al terminar, \`/cerrar\`. Si el host no puede, Alto Comando usa \`/forzar-cierre\`.`,
     '',
     focoDe(sesion.tipo),
-    `${E.dot} Durante la sesión se avisa acá cada 20 minutos: vehículos baneados, banner del juego y el orden.`,
+    `${E.dot} Durante la sesión se avisa acá cada 20 minutos: vehículos baneados, el \`bannersay\` (cartel de arriba: velocidad máxima, peacetime y lo demás) y el orden.`,
     aprendiz
       ? `\n${E.warn || ''} **Estás hosteando como Aprendiz.** Podés hacerlo solo. Seguí este orden y no pases el link por privado. Un caso grave (FRP a propósito, antirol o una sanción) no lo decidas solo: preguntá en este chat antes de actuar.`
       : '',
@@ -126,7 +126,7 @@ function textoRecordatorio(sesion, n) {
     : '';
   return [
     `${E.dot} Revisá **vehículos baneados**. Sin el permiso correspondiente no se usan, aunque el jugador discuta.`,
-    `${E.dot} Actualizá el **banner y el say del juego**. El que entra ahora no vio el anuncio de Discord.`,
+    `${E.dot} Actualizá el **bannersay**. Es el cartel de arriba: velocidad máxima, peacetime y lo demás. El que entra ahora no vio el anuncio de Discord.`,
     `${focoDe(sesion.tipo)}${tema}`,
     comandos[n % comandos.length]
   ].join('\n');
@@ -304,7 +304,7 @@ async function recordarActiva(client, sesion) {
       .setTitle(`${E.tiempo || ''} Llevan 2 horas`)
       .setDescription(
         `${E.dot} Si la sesión ya cerró en el juego, usá \`/cerrar\`.\n` +
-          `${E.dot} Si sigue, actualizá el banner del juego y seguí el orden.`
+          `${E.dot} Si sigue, actualizá el bannersay (velocidad, peacetime y lo demás) y seguí el orden.`
       );
     await enviarStaff(client, menciones(sesion), embed);
   }
