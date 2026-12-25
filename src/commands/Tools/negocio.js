@@ -7,6 +7,7 @@ import { listNegocios, getNegocio } from '../../config/negocios.js';
 import {
   contratarEmpleado,
   despedirEmpleado,
+  renunciarEmpleado,
   transferirNegocio,
   obtenerDataNegocio,
   negociosDeUsuario,
@@ -23,7 +24,7 @@ const choices = listNegocios().map((n) => ({ name: n.name.slice(0, 100), value: 
 export default {
   data: new SlashCommandBuilder()
     .setName('negocio')
-    .setDescription('Gestión de negocios: contratar, despedir, transferir e info.')
+    .setDescription('Gestión de negocios: contratar, despedir, renunciar, transferir e info.')
     .addSubcommand((s) =>
       s
         .setName('info')
@@ -52,6 +53,14 @@ export default {
         )
         .addUserOption((o) =>
           o.setName('usuario').setDescription('Empleado a despedir (obligatorio si hay más de uno)').setRequired(false)
+        )
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('renunciar')
+        .setDescription('Renunciar a tu empleo. Quita el rol y avisa al propietario.')
+        .addStringOption((o) =>
+          o.setName('local').setDescription('Local (si no lo ponés, renunciás al que tengas)').setRequired(false).addChoices(...choices)
         )
     )
     .addSubcommand((s) =>
@@ -169,6 +178,12 @@ export default {
         localId,
         user?.id || null
       );
+      return interaction.editReply({ content: (r.ok ? (E.tilde || '✅') + ' ' : (E.cruz || '❌') + ' ') + r.mensaje });
+    }
+
+    if (sub === 'renunciar') {
+      const localId = interaction.options.getString('local');
+      const r = await renunciarEmpleado(interaction.guild, interaction.member, localId);
       return interaction.editReply({ content: (r.ok ? (E.tilde || '✅') + ' ' : (E.cruz || '❌') + ' ') + r.mensaje });
     }
 

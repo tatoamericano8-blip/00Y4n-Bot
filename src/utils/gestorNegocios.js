@@ -4,6 +4,7 @@ import { NEGOCIOS, getNegocio, listNegocios, WEEK_MS } from '../config/negocios.
 import { formatMoney } from '../config/tiendaServer.js';
 import { logger } from './logger.js';
 import { E } from '../config/emojis.js';
+import { PRIMARIO } from './colores.js';
 
 const KEY = (id) => `negocio:data:${id}`;
 const INDEX_KEY = 'negocio:index';
@@ -161,7 +162,8 @@ export async function enviarDmEmpleadoContratado(member, negocio, ownerMember) {
               '',
               `${E.flecha || '›'} Acordá con el dueño el **sueldo** y los turnos (pago por economía del server).`,
               `${E.flecha || '›'} Representá el local en roleplay y seguí las normas del servidor.`,
-              `${E.flecha || '›'} Si te despiden o el local se pierde por expensas, se quita el rol de empleado.`
+              `${E.flecha || '›'} Si te despiden o el local se pierde por expensas, se quita el rol de empleado.`,
+              `${E.flecha || '›'} Podés renunciar cuando quieras con \`/negocio renunciar\`.`
             ].join('\n')
           )
       ]
@@ -279,6 +281,91 @@ export async function despedirEmpleado(guild, ownerMember, negocioId, targetUser
   return {
     ok: true,
     mensaje: `Despediste a ${aDespedir.map((id) => `<@${id}>`).join(', ')} de **${negocio.name}**.`
+  };
+}
+
+async function enviarDmRenuncia(client, ownerId, empleado, negocio) {
+  try {
+    const owner = await client.users.fetch(String(ownerId)).catch(() => null);
+    if (!owner) return false;
+    const { EmbedBuilder } = await import('discord.js');
+    await owner.send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor(PRIMARIO)
+          .setTitle(`${E.menos || '•'} Renuncia — ${negocio.name}`)
+          .setDescription(
+            [
+              `<@${empleado.id}> renunció a **${negocio.name}**.`,
+              '',
+              `${E.flecha || '›'} Se le quitó el rol de empleado.`,
+              `${E.flecha || '›'} El puesto quedó vacante. Podés contratar a otra persona con \`/negocio contratar\`.`
+            ].join('\n')
+          )
+          .setTimestamp()
+      ]
+    });
+    return true;
+  } catch (e) {
+    logger.warn(`[negocios] DM renuncia: ${e.message}`);
+    return false;
+  }
+}
+
+/** El empleado deja el local: se quita el rol y se avisa al dueño. */
+export async function renunciarEmpleado(guild, member, negocioId = null) {
+  const uid = String(member.id);
+  const registros = [];
+  for (const n of listNegocios()) {
+    const data = await obtenerDataNegocio(n.id);
+    const enRegistro = getEmployeeIds(data).includes(uid);
+    const tieneRol = Boolean(n.employeeRoleId && member.roles.cache.has(String(n.employeeRoleId)));
+    if (enRegistro || tieneRol) registros.push({ negocio: n, data });
+  }
+
+  let elegidos = registros;
+  if (negocioId) {
+    elegidos = registros.filter((r) => r.negocio.id === negocioId);
+    if (!elegidos.length) {
+      const n = getNegocio(negocioId);
+      return { ok: false, mensaje: `No sos empleado de **${n?.name || 'ese local'}**.` };
+    }
+  }
+
+  if (!elegidos.length) {
+    return { ok: false, mensaje: 'No estás empleado en ningún negocio.' };
+  }
+
+  const hechos = [];
+  let avisos = 0;
+  let sinMd = 0;
+  for (const { negocio, data } of elegidos) {
+    if (negocio.employeeRoleId && member.roles.cache.has(String(negocio.employeeRoleId))) {
+      try {
+        await member.roles.remove(String(negocio.employeeRoleId), `Renuncia en ${negocio.name}`);
+      } catch (e) {
+        return { ok: false, mensaje: `No pude quitarte el rol de empleado de **${negocio.name}**: ${e.message}` };
+      }
+    }
+    if (data) {
+      setEmployeeIds(data, getEmployeeIds(data).filter((id) => id !== uid));
+      await guardarDataNegocio(negocio.id, data);
+    }
+    const ownerId = data?.ownerId ? String(data.ownerId) : null;
+    if (ownerId && ownerId !== uid) {
+      const ok = await enviarDmRenuncia(guild.client, ownerId, member, negocio);
+      if (ok) avisos += 1;
+      else sinMd += 1;
+    }
+    hechos.push(negocio.name);
+  }
+
+  let extra = '';
+  if (sinMd && !avisos) extra = ' No pude avisarle por MD al propietario.';
+  else if (sinMd) extra = ' A algún propietario no le llegó el MD.';
+  return {
+    ok: true,
+    mensaje: `Renunciaste a **${hechos.join(', ')}**. Se te quitó el rol de empleado.${avisos ? ' Se avisó al propietario.' : ''}${extra}`
   };
 }
 
