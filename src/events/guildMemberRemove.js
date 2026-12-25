@@ -120,6 +120,13 @@ export default {
         } catch (error) {
             logger.debug('Error updating counters on member leave:', error);
         }
+
+        try {
+            const { registrarMovimiento } = await import('../utils/metricasServidor.js');
+            await registrarMovimiento(guild.id, 'salida', user);
+        } catch (error) {
+            logger.debug('Error registrando salida:', error);
+        }
         
         // Backup and remove birthday data when a member leaves
         try {

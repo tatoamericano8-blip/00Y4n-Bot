@@ -28,7 +28,7 @@
 export const PRIMARIO = '#F25C5C';
 
 /**
- * Degradado de las imágenes de /bolsa mercado y /bolsa noticias.
+ * Degradado de las imágenes de /bolsa mercado, /bolsa noticias y /metricas.
  * Cambiá solo este hex. El fundido hacia blanco se calcula solo.
  * No cambia textos, cards ni los verdes/rojos de subida y bajada.
  */

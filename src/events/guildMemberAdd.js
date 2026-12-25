@@ -186,6 +186,13 @@ export default {
         }
 
         try {
+            const { registrarMovimiento } = await import('../utils/metricasServidor.js');
+            await registrarMovimiento(guild.id, 'entrada', user);
+        } catch (error) {
+            logger.debug('Error registrando entrada:', error);
+        }
+
+        try {
             const backupKey = `guild:${guild.id}:birthdays:left`;
             const backup = (await member.client.db.get(backupKey)) || {};
             if (backup[user.id]) {
