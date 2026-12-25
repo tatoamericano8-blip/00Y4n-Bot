@@ -20,6 +20,8 @@ import {
   formatMoney,
   formatDelta,
   editStockPrice,
+  getPriceHistory,
+  getStockStatus,
   OWNER_ROLE_ID,
   STOCKS
 } from '../../utils/gestorBolsa.js';
@@ -232,8 +234,10 @@ export default {
       await interaction.deferReply();
       const prices = await getPrices();
       const prev = await getPrevPrices();
-      const { gainers, losers } = getMovers(prices, prev, 3);
-      const png = await renderBolsaNoticias({ gainers, losers });
+      const status = await getStockStatus().catch(() => ({}));
+      const history = await getPriceHistory().catch(() => ({}));
+      const { gainers, losers } = getMovers(prices, prev, 3, status);
+      const png = await renderBolsaNoticias({ gainers, losers, history });
       const file = new AttachmentBuilder(png, { name: '00y4n_times.png' });
       const embed = new EmbedBuilder()
         .setColor(COLOR_BOLSA_UI)
