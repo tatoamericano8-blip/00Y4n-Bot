@@ -158,7 +158,21 @@ export async function tickPrices() {
 
   for (const s of STOCKS) {
     if (isBankrupt(status, s.symbol)) {
-      next[s.symbol] = BANKRUPT_PRICE;
+      const since = Number(status[s.symbol]?.at) || 0;
+      const waited = since ? Date.now() - since : Number.MAX_SAFE_INTEGER;
+      const MIN_QUIEBRA_MS = 2 * 60 * 60 * 1000;
+      // Después de 2 h, cada rueda (5 min) tiene chance de reestructurar.
+      if (waited >= MIN_QUIEBRA_MS && Math.random() < 0.12) {
+        const factor = 0.3 + Math.random() * 0.15;
+        delete status[s.symbol];
+        next[s.symbol] = clampPrice(s.base * factor, s.base);
+        events.push({ type: 'revive', symbol: s.symbol, price: next[s.symbol] });
+        try {
+          logger.info(`[bolsa] ${s.symbol} salió de la bancarrota a ${next[s.symbol]}`);
+        } catch (_) {}
+      } else {
+        next[s.symbol] = BANKRUPT_PRICE;
+      }
       continue;
     }
 
