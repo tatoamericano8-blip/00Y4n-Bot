@@ -18,6 +18,7 @@ import { ejecutarSorteo } from '../utils/gestorLoteria.js';
 import { procesarMultasVencidas } from '../utils/gestorMultas.js';
 import { enviarRecordatorioNoSession } from '../utils/recordatoriosSesiones.js';
 import { barrerNoVerificados } from '../utils/limpiarNoVerificado.js';
+import { sincronizarContribuidores } from './presenceUpdate.js';
 
 const ROLE_SUSPEND_SESIONES = '1533180544630788166';
 
@@ -180,6 +181,10 @@ export default {
           if (n > 0) startupLog(`✅ No verificado retirado a ${n} ciudadano(s) que ya estaban verificados.`);
         })
         .catch((err) => logger.error('Barrido No verificado:', err));
+
+      sincronizarContribuidores(client)
+        .then(() => startupLog('✅ Server Contribuidor revisado (estado /00Y4n).'))
+        .catch((err) => logger.error('Sync Server Contribuidor:', err));
 
       }
     } catch (error) {
