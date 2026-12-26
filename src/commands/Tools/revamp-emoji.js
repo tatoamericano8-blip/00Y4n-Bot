@@ -5,7 +5,6 @@ import {
 } from 'discord.js';
 import {
   parseHex,
-  parseEmojis,
   descargar,
   procesar,
   sleep,
@@ -39,13 +38,6 @@ function aplicarPrefijo(nombre, prefijo, nuevo) {
   return limpiarNombre(pref + resto);
 }
 
-function reservarNombre(base, existentes) {
-  const candidato = limpiarNombre(base);
-  if (existentes.has(candidato)) return null;
-  existentes.add(candidato);
-  return candidato;
-}
-
 async function crearEmoji(guild, data) {
   for (let intento = 0; intento < 4; intento++) {
     try {
@@ -70,23 +62,6 @@ async function crearEmoji(guild, data) {
   throw new Error('Discord sigue limitando la subida de emojis.');
 }
 
-async function juntarPorPrefijo(client, prefijo) {
-  const p = prefijo.toLowerCase();
-  const vistos = new Set();
-  const out = [];
-  for (const guild of client.guilds.cache.values()) {
-    const lista = await guild.emojis.fetch().catch(() => null);
-    if (!lista) continue;
-    for (const emoji of lista.values()) {
-      if (vistos.has(emoji.id)) continue;
-      if (!emoji.name?.toLowerCase().startsWith(p)) continue;
-      vistos.add(emoji.id);
-      out.push({ name: emoji.name, id: emoji.id, animated: !!emoji.animated });
-    }
-  }
-  return out;
-}
-
 function partir(texto, max) {
   const trozos = [];
   let actual = '';
@@ -104,11 +79,11 @@ function partir(texto, max) {
 async function avisar(interaction, content) {
   const canal = interaction.channel;
   if (canal?.isTextBased?.()) {
-    const pedazos = partir(content, 1900);
-    for (const pedazo of pedazos) {
+    for (const pedazo of partir(content, 1900)) {
       const enviado = await canal.send({ content: pedazo }).catch(() => null);
-      if (enviado) continue;
-      await interaction.followUp({ content: pedazo, flags: MessageFlags.Ephemeral }).catch(() => null);
+      if (!enviado) {
+        await interaction.followUp({ content: pedazo, flags: MessageFlags.Ephemeral }).catch(() => null);
+      }
     }
     return;
   }
@@ -118,21 +93,14 @@ async function avisar(interaction, content) {
 export default {
   data: new SlashCommandBuilder()
     .setName('revamp-emoji')
-    .setDescription('Copia emojis de otros servidores y los recolorea. Lotes de 40.')
+    .setDescription('Recolorea los emojis de este servidor que empiecen con un prefijo.')
     .addStringOption((o) =>
       o.setName('hexcode').setDescription('Color hex, por ejemplo #D94343').setRequired(true).setMaxLength(7)
     )
     .addStringOption((o) =>
       o
-        .setName('emojis')
-        .setDescription('Emojis custom de cualquier servidor, separados por espacio')
-        .setRequired(false)
-        .setMaxLength(4000)
-    )
-    .addStringOption((o) =>
-      o
         .setName('prefijo')
-        .setDescription('Prefijo actual a cambiar. Por defecto orange_')
+        .setDescription('Prefijo de los emojis de este servidor. Por defecto orange_')
         .setRequired(false)
         .setMaxLength(20)
     )
@@ -142,12 +110,6 @@ export default {
         .setDescription('Reemplaza el prefijo. Lo que sigue del nombre queda igual')
         .setRequired(false)
         .setMaxLength(20)
-    )
-    .addBooleanOption((o) =>
-      o
-        .setName('todos')
-        .setDescription('Toma todos los emojis con ese prefijo, de este servidor y de los otros donde está el bot')
-        .setRequired(false)
     )
     .setDefaultMemberPermissions(null),
 
@@ -175,17 +137,9 @@ export default {
 
     const prefijo = (interaction.options.getString('prefijo') || 'orange_').trim().toLowerCase();
     const nuevo = interaction.options.getString('nuevo_prefijo');
-    const todos = interaction.options.getBoolean('todos') === true;
-    const pegados = parseEmojis(interaction.options.getString('emojis'));
-    if (interaction.options.getString('emojis') && !pegados.length) {
+    if (!nuevo) {
       return interaction.reply({
-        content: 'Esos no son emojis custom. Pegá emojis de un servidor, no los de Discord.',
-        flags: MessageFlags.Ephemeral
-      });
-    }
-    if (!pegados.length && !todos) {
-      return interaction.reply({
-        content: 'Pegá los emojis en `emojis`, o activá `todos` para tomar los que empiecen con `' + prefijo + '`.',
+        content: 'Pasá `nuevo_prefijo`. Si no, el nombre queda igual y ese emoji ya existe en este servidor.',
         flags: MessageFlags.Ephemeral
       });
     }
@@ -201,38 +155,33 @@ export default {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     try {
-      const vistos = new Set(pegados.map((e) => e.id));
-      const trabajos = pegados.slice();
-      if (todos) {
-        const extra = await juntarPorPrefijo(interaction.client, prefijo);
-        for (const emoji of extra) {
-          if (vistos.has(emoji.id)) continue;
-          vistos.add(emoji.id);
-          trabajos.push(emoji);
-        }
-      }
+      const lista = await interaction.guild.emojis.fetch().catch(() => null);
+      const trabajos = [...(lista?.values() || [])]
+        .filter((emoji) => emoji.name?.toLowerCase().startsWith(prefijo))
+        .map((emoji) => ({ name: emoji.name, id: emoji.id, animated: !!emoji.animated }));
+
       if (!trabajos.length) {
         await interaction.editReply({
-          content: 'No encontré emojis con el prefijo `' + prefijo + '` en los otros servidores del bot.'
+          content: 'En este servidor no hay emojis que empiecen con `' + prefijo + '`.'
         });
         return;
       }
 
-      await interaction.guild.emojis.fetch().catch(() => null);
-      const existentes = new Set(
-        [...interaction.guild.emojis.cache.values()].map((e) => e.name.toLowerCase())
-      );
+      const existentes = new Set(trabajos.map((e) => e.name.toLowerCase()));
+      for (const emoji of lista.values()) existentes.add(emoji.name.toLowerCase());
 
       const lotes = Math.ceil(trabajos.length / LOTE);
       await interaction.editReply({
         content:
-          'Van **' +
+          'En este servidor hay **' +
           trabajos.length +
-          '** emojis, de a **' +
+          '** emojis con `' +
+          prefijo +
+          '`. Van de a **' +
           LOTE +
-          '**. ' +
-          (lotes > 1 ? 'Entre lote y lote espera **30 minutos** para que Discord no bloquee la subida. ' : '') +
-          'El recolor es el mismo de `/recolor`. Los originales no se borran.'
+          '**' +
+          (lotes > 1 ? ' y entre lote y lote espera **30 minutos**' : '') +
+          '. El recolor es el de `/recolor`. Los originales se quedan.'
       });
 
       let ok = 0;
@@ -261,12 +210,12 @@ export default {
         const creados = [];
         for (let i = 0; i < grupo.length; i++) {
           const job = grupo[i];
-          const destino = aplicarPrefijo(job.name, prefijo, nuevo);
-          const nombre = reservarNombre(destino, existentes);
-          if (!nombre) {
+          const nombre = aplicarPrefijo(job.name, prefijo, nuevo);
+          if (!nombre || nombre === job.name.toLowerCase() || existentes.has(nombre)) {
             ya++;
             continue;
           }
+          existentes.add(nombre);
           try {
             const desc = await descargar(job.id, job.animated);
             const proc = await procesar(desc.buffer, color, job.animated || desc.animado);
@@ -292,18 +241,16 @@ export default {
           if (i < grupo.length - 1) await sleep(PAUSA_EMOJI);
         }
 
-        const nro = lote + 1;
         const lineas = [
-          '**Lote ' + nro + '/' + lotes + '** · ' + color.hex + (nuevo ? ' · `' + prefijo + '` → `' + nuevo + '`' : '')
+          '**Lote ' + (lote + 1) + '/' + lotes + '** · ' + color.hex + ' · `' + prefijo + '` → `' + nuevo + '`'
         ];
-        if (creados.length) lineas.push(creados.join(' '));
-        if (!creados.length) lineas.push('En este lote no se subió ninguno.');
+        lineas.push(creados.length ? creados.join(' ') : 'En este lote no se subió ninguno.');
         await avisar(interaction, lineas.join('\n'));
         if (lleno) break;
       }
 
       const cierre = [
-        'Listo. **' + ok + '** nuevos. **' + ya + '** ya estaban. Fallaron **' + fail + '**.',
+        'Listo. **' + ok + '** nuevos en este servidor. **' + ya + '** ya estaban. Fallaron **' + fail + '**.',
         'Tardó ' + formatearTiempo(Date.now() - inicio) + '.'
       ];
       if (lleno) cierre.push('Se cortó porque el servidor llegó al máximo de emojis.');
