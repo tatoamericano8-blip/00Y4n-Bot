@@ -166,15 +166,30 @@ export async function alCerrarSesion(client, sesion, { forzado = false } = {}) {
   const minutos = Number(sesion.duracionMinutos) || 0;
   const pico = Number(sesion.reaccionesPico) || (sesion.reacciones || []).length || 0;
   const reingresos = Array.isArray(sesion.reinvitaciones) ? sesion.reinvitaciones.length : 0;
+  const llego = minutos >= 15 && pico >= MIN_REACCIONES;
   const faltas = [];
-  if (!sesion.coach?.fastpassAvisado) {
-    const hizo = await huboFastPassDesde(sesion.guildId, sesion.fechaInicio || 0).catch(() => true);
-    if (!hizo) faltas.push('No se usó `/fastpass_swfl`.');
-  } else {
-    faltas.push('Se lanzó sin `/fastpass_swfl`.');
+  if (llego) {
+    if (!sesion.coach?.fastpassAvisado) {
+      const hizo = await huboFastPassDesde(sesion.guildId, sesion.fechaInicio || 0).catch(() => true);
+      if (!hizo) faltas.push('No se usó `/fastpass_swfl`.');
+    } else {
+      faltas.push('Se lanzó sin `/fastpass_swfl`.');
+    }
+    if (minutos >= 25 && reingresos === 0) {
+      faltas.push('No hubo `/reingreso`. Los que llegaron tarde no tenían forma ordenada de entrar.');
+    }
   }
-  if (minutos >= 25 && reingresos === 0) {
-    faltas.push('No hubo `/reingreso`. Los que llegaron tarde no tenían forma ordenada de entrar.');
+  let cierreTxt;
+  if (forzado) {
+    cierreTxt = `${E.cruz} Fue un **cierre forzado**. No suma cuota.`;
+  } else if (!llego) {
+    const reaccionTxt = pico === 1 ? '**1** reacción' : `**${pico}** reacciones`;
+    const tiempoTxt = minutos > 0 ? `**${minutos} min**` : 'sin duración registrada';
+    cierreTxt =
+      `${E.cruz} **No fue un cierre normal.** Duró ${tiempoTxt} y el inicio tuvo ${reaccionTxt}.\n` +
+      `${E.dot} Para contarla como sesión hacen falta al menos **${MIN_REACCIONES}** reacciones y **15 min**. Quedó corto, así que no se evalúa el FastPass ni el reingreso.`;
+  } else {
+    cierreTxt = `${E.dot} Cierre normal.`;
   }
   const cuota = await lineaCuota(sesion.guildId, sesion.hostId);
   const embed = new EmbedBuilder()
@@ -184,7 +199,7 @@ export async function alCerrarSesion(client, sesion, { forzado = false } = {}) {
       [
         `${E.dot} **Duración:** ${minutos ? `${minutos} min` : 'no registrada'}`,
         `${E.dot} **Reacciones en el inicio:** ${pico}`,
-        forzado ? `${E.cruz} Fue un **cierre forzado**. No suma cuota.` : `${E.dot} Cierre normal.`,
+        cierreTxt,
         faltas.length ? `\n${E.warn || ''} **Para la próxima**\n${faltas.map((f) => `${E.dot} ${f}`).join('\n')}` : '',
         cuota
       ].filter(Boolean).join('\n').slice(0, 4000)
