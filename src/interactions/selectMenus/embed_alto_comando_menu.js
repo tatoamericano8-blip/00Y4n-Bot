@@ -209,7 +209,7 @@ function buildComandos() {
             '-# `/staff-perfil` — progreso, sesiones, tickets, score.',
             '',
             '**Sesiones**',
-            '-# Inicio por texto · `/comienzo-rp` · `/comienzo-meet` · `/cerrar` · `/reingreso` · `/forzar-cierre`',
+            '-# Inicio por texto · `/comienzo-rp` · `/comienzo-meet` · cierre por texto · `/reingreso` · `/forzar-cierre`',
             '-# Supervisión: `/supervisar_swfl` · `/log-supervision`',
             '',
             '**Staff / liderazgo**',

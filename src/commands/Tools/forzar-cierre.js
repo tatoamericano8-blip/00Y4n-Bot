@@ -4,7 +4,7 @@ import { finalizarYPublicarLogSesion } from '../../utils/logSesionArchivo.js';
 import { E } from '../../config/emojis.js';
 import { desmarcarCanalSesionActiva } from '../../utils/canalSesionEmoji.js';
 import { alCerrarSesion } from '../../utils/entrenadorStaff.js';
-import { URL_IMAGEN_DEFAULT } from '../cerrar.js';
+import { URL_IMAGEN_DEFAULT } from '../../utils/cierrePorTexto.js';
 
 const ROL_ALTO_MANDO_ID = '1528870731629465752';
 const CANAL_LOG_ID = '1505015805891579934';

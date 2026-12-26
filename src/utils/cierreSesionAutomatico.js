@@ -5,7 +5,7 @@ import { logger } from './logger.js';
 import { finalizarYPublicarLogSesion } from './logSesionArchivo.js';
 import { E } from '../config/emojis.js';
 import { desmarcarCanalSesionActiva } from './canalSesionEmoji.js';
-import { URL_IMAGEN_DEFAULT } from '../commands/cerrar.js';
+import { URL_IMAGEN_DEFAULT } from './cierrePorTexto.js';
 
 /**
  * Cierra una sesión SIN sumar cuota ni horas (mensaje de inicio borrado, timeout, etc.).
@@ -213,7 +213,7 @@ export async function limpiarSesionesFantasma(client, horasMax = 8) {
   let cerradas = 0;
   for (const sesion of viejas) {
     await cerrarSesionSinCuota(sesion, {
-      motivo: `Sesión abandonada (abierta más de ${horasMax}h sin /cerrar_swfl).`,
+      motivo: `Sesión abandonada (abierta más de ${horasMax}h sin cierre).`,
       client
     });
     cerradas++;

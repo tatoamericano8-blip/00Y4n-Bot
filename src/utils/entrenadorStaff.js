@@ -97,7 +97,7 @@ export async function alIniciarSesion(client, sesion, hostMember) {
     `${E.dot} 4. Si hay FRP y hay alguien que no puede entrar, \`/blacklist_swfl\`. Le bloquea la entrada solo a esta sesión.`,
     `${E.dot} 5. \`/reingreso\` es para el que llega tarde y no tiene el link. Pide reacciones y publica un acceso nuevo. Va más o menos cada 15 minutos. No se pasa el link por MD.`,
     `${E.dot} 6. \`/regenerar\` si el link se filtró o dejó de funcionar. Apaga el botón anterior y publica el nuevo, así el viejo no sirve.`,
-    `${E.dot} 7. Al terminar, \`/cerrar\`. Si el host no puede, Alto Comando usa \`/forzar-cierre\`.`,
+    `${E.dot} 7. Al terminar, escribí \`Roleplay concluida.\` o \`Carmeet concluida.\`. Si hay notas, van después del punto. Si el host no puede, Alto Comando usa \`/forzar-cierre\`.`,
     '',
     focoDe(sesion.tipo),
     `${E.dot} Durante la sesión se avisa acá cada 20 minutos: vehículos baneados, el \`bannersay\` (cartel de arriba: velocidad máxima, peacetime y lo demás) y el orden.`,
@@ -306,7 +306,7 @@ async function recordarActiva(client, sesion) {
       .setTitle(`${E.tiempo || ''} Llevan más de 3 horas`)
       .setDescription(
         `${E.dot} La sesión sigue abierta.\n` +
-          `${E.dot} Si ya terminó: \`/cerrar\`.\n` +
+          `${E.dot} Si ya terminó: \`Roleplay concluida.\` o \`Carmeet concluida.\`.\n` +
           `${E.dot} Si el host no puede: Alto Comando, \`/forzar-cierre\`.`
       );
     await enviarStaff(client, menciones(sesion), embed);
@@ -318,7 +318,7 @@ async function recordarActiva(client, sesion) {
       .setColor(PRIMARIO)
       .setTitle(`${E.tiempo || ''} Llevan 2 horas`)
       .setDescription(
-        `${E.dot} Si la sesión ya cerró en el juego, usá \`/cerrar\`.\n` +
+        `${E.dot} Si la sesión ya cerró en el juego, escribí \`Roleplay concluida.\` o \`Carmeet concluida.\`.\n` +
           `${E.dot} Si sigue, actualizá el bannersay (velocidad, peacetime y lo demás) y seguí el orden.`
       );
     await enviarStaff(client, menciones(sesion), embed);

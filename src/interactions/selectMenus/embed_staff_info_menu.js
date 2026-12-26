@@ -14,7 +14,7 @@ function buildSesiones() {
             `-# 2. Esperar reacciones\n` +
             `-# 3. \`/comienzo-rp\` o \`/comienzo-meet\`\n` +
             `-# 4. \`/host\` y/o \`/supervisar_swfl\`\n` +
-            `-# 5. \`/cerrar\` al terminar\n\n` +
+            `-# 5. \`Roleplay concluida.\` al terminar\n\n` +
             `**Extras:**\n` +
             `\`/reingreso\` · \`/fastpass\` · \`/finalizar_host\`\n\n` +
             `**Reglas de sesión:**\n` +

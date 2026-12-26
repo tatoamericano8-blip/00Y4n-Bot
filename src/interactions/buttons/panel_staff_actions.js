@@ -39,7 +39,7 @@ async function handlePanelButton(interaction) {
             return `**${i + 1}.** \`${s.estado}\` \u00b7 host <@${s.hostId}>` + (s.coHostId ? ` \u00b7 co-host <@${s.coHostId}>` : '') + ` \u00b7 inicio ${ini}\nID inicio: \`${s.idInicio}\``;
         });
         return interaction.editReply({
-            embeds: [new EmbedBuilder().setColor('#8ae6fa').setTitle('Sesiones abiertas').setDescription(lineas.join('\n\n').slice(0, 4000)).setFooter({ text: 'Para cerrar: /cerrar_swfl o /forzar-cierre' })]
+            embeds: [new EmbedBuilder().setColor('#8ae6fa').setTitle('Sesiones abiertas').setDescription(lineas.join('\n\n').slice(0, 4000)).setFooter({ text: 'Para cerrar: Roleplay concluida. / Carmeet concluida. o /forzar-cierre' })]
         });
     }
 
@@ -94,7 +94,7 @@ async function handlePanelButton(interaction) {
                     .setColor('#faa61a')
                     .setTitle('Ranking de hosts (7 d\u00edas)')
                     .setDescription(lineas.join('\n').slice(0, 4000))
-                    .setFooter({ text: 'Basado en feedback de /cerrar_swfl \u00b7 Opini\u00f3n de la Sesi\u00f3n' })
+                    .setFooter({ text: 'Basado en el feedback del cierre · Opinión de la Sesión' })
             ]
         });
     }
