@@ -20,7 +20,7 @@ export default {
             { name: 'ubicacion', description: 'Lugar de concentracion (Ej: Puerto, Aeropuerto)', type: ApplicationCommandOptionType.String, required: true },
             { name: 'spots_duracion', description: 'Ejemplo: 3 Spots / 45 Minutos', type: ApplicationCommandOptionType.String, required: true },
             { name: 'imagen', description: 'Link de la foto/banner para la apertura (opcional).', type: ApplicationCommandOptionType.String, required: false },
-            { name: 'mensaje_id', description: 'ID del mensaje de /inicio (opcional: si no lo ponés, se detecta solo la sesión abierta).', type: ApplicationCommandOptionType.String, required: false }
+            { name: 'mensaje_id', description: 'ID del mensaje de inicio (opcional: si no lo ponés, se detecta solo la sesión abierta).', type: ApplicationCommandOptionType.String, required: false }
         ]
     },
 
@@ -57,7 +57,7 @@ export default {
 
         if (!idInicio) {
             return await interaction.reply({
-                content: E.cruz + ' **No hay una sesión de /inicio abierta** para vincular. Usá `/inicio` primero o pasá `mensaje_id` manualmente.',
+                content: E.cruz + ' **No hay una sesión abierta** para vincular. Primero escribí el inicio (`Iniciando Carmeet. +8 reacciones requeridas`) o pasá `mensaje_id` manualmente.',
                 ephemeral: true
             });
         }

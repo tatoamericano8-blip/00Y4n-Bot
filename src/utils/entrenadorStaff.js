@@ -286,7 +286,7 @@ async function cancelarPorReacciones(client, sesion, cantidad) {
     .setDescription(
       `${E.dot} No llegó a **${MIN_REACCIONES}** reacciones en 15 minutos. Había **${cantidad}**.\n` +
         `${E.dot} Se canceló sola. **No suma cuota.**\n` +
-        `${E.dot} Cuando haya gente, se vuelve a abrir con \`/inicio\`.`
+        `${E.dot} Cuando haya gente, se vuelve a abrir escribiendo el inicio en el canal.`
     );
   await enviarStaff(client, menciones(sesion), embed);
 }

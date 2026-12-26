@@ -10,7 +10,7 @@ function buildSesiones() {
         .setTitle(`${E.auto || E.flecha} Sesiones — flujo`)
         .setDescription(
           `**Flujo:**\n` +
-            `-# 1. \`/inicio\`\n` +
+            `-# 1. \`Iniciando Roleplay. +8 reacciones requeridas\`\n` +
             `-# 2. Esperar reacciones\n` +
             `-# 3. \`/comienzo-rp\` o \`/comienzo-meet\`\n` +
             `-# 4. \`/host\` y/o \`/supervisar_swfl\`\n` +

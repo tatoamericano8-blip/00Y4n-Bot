@@ -5,7 +5,7 @@ import { cachearMensaje } from '../utils/gestorSnipe.js';
 import { anunciarBoostAutomatico } from './guildMemberUpdate.js';
 import { E } from '../config/emojis.js';
 import { procesarAntiMassPing } from '../utils/antiMassPing.js';
-import { intentarInicioPorTexto } from '../commands/Tools/sessiones.js';
+import { intentarInicioPorTexto } from '../utils/inicioPorTexto.js';
 
 const BOOST_MSG_TYPES = new Set([
   MessageType.UserPremiumGuildSubscription,

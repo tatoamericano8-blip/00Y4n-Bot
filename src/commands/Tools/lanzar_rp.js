@@ -64,7 +64,7 @@ export default {
             },
             {
                 name: 'mensaje_id',
-                description: 'ID del mensaje de /inicio (opcional: si no lo ponés, se detecta solo la sesión abierta).',
+                description: 'ID del mensaje de inicio (opcional: si no lo ponés, se detecta solo la sesión abierta).',
                 type: ApplicationCommandOptionType.String,
                 required: false
             }
@@ -104,7 +104,7 @@ export default {
 
         if (!idInicio) {
             return await interaction.reply({
-                content: E.cruz + ' **No hay una sesión de /inicio abierta** para vincular. Usá `/inicio` primero o pasá `mensaje_id` manualmente.',
+                content: E.cruz + ' **No hay una sesión abierta** para vincular. Primero escribí el inicio (`Iniciando Roleplay. +8 reacciones requeridas`) o pasá `mensaje_id` manualmente.',
                 ephemeral: true
             });
         }

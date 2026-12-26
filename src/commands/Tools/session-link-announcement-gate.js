@@ -51,7 +51,7 @@ export default {
       content:
         `**Gate de reacciones actualizado** (solo esta sesión).\n` +
         `Sesión: \`${sesion.idInicio}\` (${sesion.tipo || '-'})\n` +
-        `Requisito de reaccionar al \`/inicio\`: **${enabled ? 'HABILITADO' : 'DESHABILITADO'}**.\n` +
+        `Requisito de reaccionar al mensaje de inicio: **${enabled ? 'HABILITADO' : 'DESHABILITADO'}**.\n` +
         (enabled
           ? 'Los usuarios deben reaccionar al mensaje de inicio para obtener el link/FastPass.'
           : 'Los usuarios pueden usar el botón de link/FastPass aunque no hayan reaccionado.'),

@@ -41,7 +41,7 @@ export default {
             if (!sesion) {
                 return interaction.reply({
                     content:
-                        E.warn + ' No hay una sesion activa para supervisar. Primero usa `/inicio_swfl`.',
+                        E.warn + ' No hay una sesion activa para supervisar. Primero tiene que estar el inicio escrito en el canal.',
                     ephemeral: true
                 });
             }

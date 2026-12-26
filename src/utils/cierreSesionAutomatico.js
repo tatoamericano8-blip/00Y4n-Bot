@@ -195,7 +195,7 @@ export async function manejarBorradoMensajeInicio(message) {
       : null);
 
   await cerrarSesionSinCuota(sesion, {
-    motivo: 'El mensaje de inicio (/inicio_swfl) fue eliminado.',
+    motivo: 'El mensaje de inicio fue eliminado.',
     channel,
     client: message.client
   });

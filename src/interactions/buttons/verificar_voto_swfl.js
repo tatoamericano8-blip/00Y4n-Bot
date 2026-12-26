@@ -119,7 +119,7 @@ export default {
       if (!voto.ok) {
         const linkMsg = voto.msgInicio?.url
           ? `\n\n👉 Votá acá: ${voto.msgInicio.url}`
-          : '\n\n👉 Buscá el mensaje de **`/inicio_swfl`** y reaccioná.';
+          : '\n\n👉 Buscá el mensaje de **inicio** y reaccioná.';
         return interaction.editReply({
           content:
             `${E.cruz || '❌'} **No podés obtener el link todavía.**\nNo se detectó tu reacción en el mensaje de inicio (Startup).` +

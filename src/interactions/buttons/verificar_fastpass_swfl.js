@@ -108,7 +108,7 @@ export default {
         if (!sesion || !sesion.idInicio) {
             return interaction.editReply({
                 content:
-                    `${E.cruz || '❌'} **No hay una sesión activa** vinculada. El host debe usar `/inicio_swfl` antes de que el FastPass libere el enlace.`
+                    `${E.cruz || '❌'} **No hay una sesión activa** vinculada. El host tiene que escribir el inicio antes de que el FastPass libere el enlace.`
             });
         }
 
@@ -124,11 +124,11 @@ export default {
             if (!votoInfo.voto) {
                 const linkMensaje = votoInfo.msgInicio && votoInfo.msgInicio.url
                     ? '\n\n👉 Votá acá: ' + votoInfo.msgInicio.url
-                    : '\n\n👉 Buscá el mensaje de **`/inicio_swfl`** de esta sesión y reaccioná.';
+                    : '\n\n👉 Buscá el mensaje de **inicio** de esta sesión y reaccioná.';
                 if (votoInfo.sinMensaje) {
                     return interaction.editReply({
                         content:
-                            `${E.cruz || '❌'} **No se pudo verificar tu voto** (no se encontró el mensaje de inicio).\nReaccioná al mensaje de **`/inicio_swfl`** y volvé a intentar.` +
+                            `${E.cruz || '❌'} **No se pudo verificar tu voto** (no se encontró el mensaje de inicio).\nReaccioná al mensaje de **inicio** y volvé a intentar.` +
                             linkMensaje
                     });
                 }
