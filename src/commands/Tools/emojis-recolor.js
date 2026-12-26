@@ -10,7 +10,7 @@ const ROL_PERMITIDO = '1451956429345919008';
 const SAT_MIN = 0.12;
 const MAX_GIF_FRAMES = 48;
 
-function parseHex(hex) {
+export function parseHex(hex) {
   const h = String(hex || '').trim().replace(/^#/, '');
   if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
   const r = parseInt(h.slice(0, 2), 16);
@@ -141,11 +141,11 @@ export function recolorRgba(src, width, height, target) {
   return out;
 }
 
-function sleep(ms) {
+export function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function formatearTiempo(ms) {
+export function formatearTiempo(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
   const m = Math.floor(s / 60);
   const r = s % 60;
@@ -153,7 +153,7 @@ function formatearTiempo(ms) {
   return m + 'm ' + String(r).padStart(2, '0') + 's';
 }
 
-function parseEmojis(raw) {
+export function parseEmojis(raw) {
   const out = [];
   const seen = new Set();
   const re = /<a?:([a-zA-Z0-9_]+):(\d{15,22})>/g;
@@ -188,7 +188,7 @@ function nombreEmoji(base, hexShort, existentes) {
   return out;
 }
 
-async function descargar(url, animado) {
+export async function descargar(url, animado) {
   const headers = {
     'User-Agent': '00Y4nBot/1.0 (recolor)',
     Accept: 'image/gif,image/png,image/webp,image/*,*/*'
@@ -313,7 +313,7 @@ async function recolorAnimado(buffer, target) {
   return out;
 }
 
-async function procesar(buffer, target, animado) {
+export async function procesar(buffer, target, animado) {
   if (animado) return { buffer: await recolorAnimado(buffer, target), animado: true };
   return { buffer: await recolorEstatico(buffer, target), animado: false };
 }
