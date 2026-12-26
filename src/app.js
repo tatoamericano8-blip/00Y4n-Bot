@@ -19,7 +19,6 @@ import { limpiarOportunidadesReclamadasViejas } from './utils/gestorOportunidade
 import { loadCommands, registerCommands as registerSlashCommands } from './handlers/commandLoader.js';
 
 import { lanzarOportunidadEconomica } from './utils/gestorOportunidades.js';
-import { procesarMensajeRecordatorio } from './utils/gestorRecordatorios.js';
 import { procesarCiudadanoDelDia } from './utils/ciudadanoDelDia.js';
 import { avisarAltoComando } from './utils/alertaHC.js';
 import { startBolsaTicker } from './utils/gestorBolsa.js';
@@ -183,7 +182,6 @@ class TitanBot extends Client {
 
       this.setupCronJobs();
       this.setupOportunidades();
-      this.setupRecordatorioEstado();
       this.setupCiudadanoDelDia();
       try {
         startBolsaTicker(this);
@@ -328,13 +326,6 @@ class TitanBot extends Client {
     };
     programarSiguiente(true);
     startupLog('✅ Sistema de Oportunidades Económicas iniciado.');
-  }
-
-  setupRecordatorioEstado() {
-    this.on('messageCreate', (message) => {
-      procesarMensajeRecordatorio(message);
-    });
-    startupLog('✅ Sistema de Recordatorio de Estado (/00Y4n) por conteo de mensajes iniciado.');
   }
 
   setupCiudadanoDelDia() {
