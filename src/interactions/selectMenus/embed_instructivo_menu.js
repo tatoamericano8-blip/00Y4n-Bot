@@ -4,6 +4,7 @@ import { E } from '../../config/emojis.js';
 import { PRIMARIO } from '../../utils/colores.js';
 
 const LINK_SERVICIOS_PUBLICOS = 'https://discord.gg/xSvp5y6Fy';
+const LINK_PAGINA = 'https://00y4ninformacion.grok.me';
 
 async function buildBoostVentajas() {
   const star = E.mitadestrella || E.corona;
@@ -74,6 +75,21 @@ async function buildServiciosPublicos() {
   };
 }
 
+async function buildPaginaComunidad() {
+  return {
+    embeds: [
+      new EmbedBuilder()
+        .setColor(PRIMARIO)
+        .setTitle(`${E.hyperlink || E.flecha || E.dot} Página de la comunidad`)
+        .setDescription(
+          `${E.dot} Debés hacer clic [aquí](${LINK_PAGINA}) para entrar a la página de **Southwest Florida 00Y4n.**\n\n` +
+            `-# ${LINK_PAGINA}`
+        )
+        .setFooter({ text: 'Southwest Florida Comunidad 00Y4n ™' })
+    ]
+  };
+}
+
 export default {
   name: 'embed_instructivo_menu',
 
@@ -96,6 +112,8 @@ export default {
         payload = await buildRobloxComunidad();
       } else if (value === 'servicios_publicos') {
         payload = await buildServiciosPublicos();
+      } else if (value === 'pagina_comunidad') {
+        payload = await buildPaginaComunidad();
       } else {
         const preset = getPreset(value);
         if (!preset) {

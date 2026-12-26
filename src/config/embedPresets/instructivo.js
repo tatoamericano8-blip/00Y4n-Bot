@@ -79,6 +79,12 @@ export default {
           description: 'Unite al servidor de departamentos SP',
           value: 'servicios_publicos',
           emoji: optEmoji('multa') || optEmoji('multa') || optEmoji('multa')
+        },
+        {
+          label: 'Página de la comunidad',
+          description: 'Sitio web de 00Y4n',
+          value: 'pagina_comunidad',
+          emoji: optEmoji('hyperlink')
         }
       );
 
