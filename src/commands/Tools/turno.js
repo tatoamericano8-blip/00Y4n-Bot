@@ -31,7 +31,7 @@ async function soloSP(interaction) {
 async function soloPersonal(interaction) {
   if (esPersonalTurno(interaction.member)) return true;
   await interaction.reply({
-    content: `${E.cruz || '❌'} Solo personal de **Policía**, **Bomberos** o **EMS** puede registrar turnos.`,
+    content: `${E.cruz || '❌'} Solo quien tenga el rol de **Policía** en **Servicios Públicos** puede usar \`/turno\`.`,
     flags: MessageFlags.Ephemeral
   });
   return false;
@@ -40,7 +40,7 @@ async function soloPersonal(interaction) {
 export default {
   data: new SlashCommandBuilder()
     .setName('turno')
-    .setDescription('Registro de turnos de Policía, Bomberos y EMS.')
+    .setDescription('Registro de turnos de Policía en Servicios Públicos.')
     .addSubcommand((s) =>
       s
         .setName('entrar')

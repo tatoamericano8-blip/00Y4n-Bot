@@ -45,8 +45,15 @@ export function departamentoDe(member) {
   return null;
 }
 
+export function esPoliciaTurno(member) {
+  const dep = DEPARTAMENTOS.policia;
+  if (!member?.roles?.cache || !dep) return false;
+  if (member.roles.cache.has(dep.rolGeneralSP)) return true;
+  return Object.values(dep.rangos).some((r) => member.roles.cache.has(r.sp));
+}
+
 export function esPersonalTurno(member) {
-  return Boolean(departamentoDe(member));
+  return esPoliciaTurno(member);
 }
 
 function esAdminTurno(member) {
@@ -126,7 +133,7 @@ export async function turnoAbierto(userId) {
 export async function abrirTurno(member, sesion = '') {
   const existente = await turnoAbierto(member.id);
   if (existente) return { ok: false, turno: existente, motivo: 'abierto' };
-  const depto = departamentoDe(member);
+  const depto = esPoliciaTurno(member) ? { key: 'policia', dep: DEPARTAMENTOS.policia } : null;
   if (!depto) return { ok: false, motivo: 'rol' };
   try {
     const turno = await TurnoPolicial.create({
