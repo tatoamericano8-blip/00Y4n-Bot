@@ -15,6 +15,7 @@ import {
 import { E } from '../../config/emojis.js';
 import { PRIMARIO } from '../../utils/colores.js';
 import { AUTOS_NUEVOS, FICHA } from '../../config/adivinaAutos.js';
+import { esJuegoExtra, ejecutarJuegoExtra } from './modules/minijuegos.js';
 
 const MIN_APUESTA = 100;
 const MAX_APUESTA = 100_000;
@@ -331,7 +332,7 @@ function resultadoSlots(simbolos) {
 export default {
   data: new SlashCommandBuilder()
     .setName('juegos')
-    .setDescription('Minijuegos con apuestas — elegí el juego en el menú.')
+    .setDescription('Minijuegos. Algunos pagan y otros son solo para jugar.')
     .addStringOption((o) =>
       o
         .setName('juego')
@@ -340,13 +341,21 @@ export default {
         .addChoices(
           { name: 'Adivina el auto', value: 'adivina-auto' },
           { name: 'Slots (tragamonedas)', value: 'slots' },
-          { name: 'Cara o cruz', value: 'moneda' }
+          { name: 'Cara o cruz', value: 'moneda' },
+          { name: 'Dados (paga)', value: 'dados' },
+          { name: 'Rojo o negro (paga)', value: 'cartas' },
+          { name: 'Alto o bajo (paga)', value: 'alto-bajo' },
+          { name: 'Penal (paga)', value: 'penal' },
+          { name: 'Carrera (paga)', value: 'carrera' },
+          { name: 'Ta-te-ti', value: 'tateti' },
+          { name: 'Piedra, papel o tijera', value: 'ppt' },
+          { name: 'La palabra', value: 'palabra' }
         )
     )
     .addStringOption((o) =>
       o
         .setName('cantidad')
-        .setDescription(`Slots/moneda: apuesta (mín ${MIN_APUESTA}, máx ${MAX_APUESTA} o "all"). Adivina el auto: fija $10.000 (opcional)`)
+        .setDescription('Apuesta (100 a 100.000, o all). Adivina el auto no la usa.')
         .setRequired(false)
     )
     .addStringOption((o) =>
@@ -372,14 +381,33 @@ export default {
       });
     }
 
-    if (sub === 'adivina-auto') {
-      if (partidaPendiente(userId)) {
-        return interaction.reply({
-          content: `${E.lock || '🔒'} Ya tenés una partida de **Adivina el auto** pendiente. Terminála antes de empezar otra (o esperá ~2 min si se trabó).`,
-          flags: MessageFlags.Ephemeral
-        });
-      }
+    if (partidaPendiente(userId)) {
+      return interaction.reply({
+        content: `${E.lock || '🔒'} Ya tenés una partida abierta. Terminala antes de jugar otra.`,
+        flags: MessageFlags.Ephemeral
+      });
+    }
 
+    if (esJuegoExtra(sub)) {
+      return ejecutarJuegoExtra({
+        interaction,
+        userId,
+        sub,
+        hooks: {
+          tomar: (id) => {
+            if (partidaPendiente(id)) return false;
+            partidasActivas.set(id, Date.now());
+            return true;
+          },
+          liberar: liberarPartida,
+          tocar: (id) => partidasActivas.set(id, Date.now()),
+          cooldown: setCooldown,
+          pendiente: partidaPendiente
+        }
+      });
+    }
+
+    if (sub === 'adivina-auto') {
       const saldo = await obtenerSaldo(userId);
       // Apuesta fija $10.000; si no alcanza, se apuesta todo el saldo disponible.
       const apuesta = Math.min(APUESTA_ADIVINA, Math.max(0, Math.floor(Number(saldo) || 0)));
