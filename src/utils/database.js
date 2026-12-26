@@ -1,5 +1,5 @@
 // ✅ OPCIÓN 2 (Si db.js está en la raíz del proyecto)
-import mongoose from '../../db.js';
+import mongoose, { conectarDB } from '../../db.js';
 import { MemoryStorage } from './memoryStorage.js';
 import { logger } from './logger.js';
 import { BotConfig } from '../config/bot.js';
@@ -92,50 +92,38 @@ class DatabaseWrapper {
         }
 
         try {
-            logger.info('Intentando verificar la conexión con MongoDB Atlas via Mongoose...');
-            
-            if (mongoDb.isAvailable()) {
-                this.db = mongoDb;
-                this.connectionType = 'mongodb';
-                this.degradedReason = null;
-                logger.info('✅ Base de datos Mongoose/MongoDB Atlas inicializada correctamente');
-                this.initialized = true;
-                return;
-            }
-
-            // Esperar evento open si aún está conectando
-            await new Promise((resolve, reject) => {
-                const timeout = setTimeout(() => reject(new Error('Timeout de conexión a MongoDB')), 5000);
-                mongoose.connection.once('open', () => {
-                    clearTimeout(timeout);
-                    resolve();
-                });
-                mongoose.connection.once('error', (err) => {
-                    clearTimeout(timeout);
-                    reject(err);
-                });
-            });
+            logger.info('Esperando a MongoDB Atlas...');
+            await conectarDB();
 
             this.db = mongoDb;
+            this.useFallback = false;
             this.connectionType = 'mongodb';
             this.degradedReason = null;
-            logger.info('✅ Conexión con Mongoose abierta exitosamente');
+            logger.info('✅ Base de datos Mongoose/MongoDB Atlas inicializada correctamente');
             this.initialized = true;
             return;
-
         } catch (error) {
             logger.warn('Fallo la conexión con MongoDB Atlas:', error.message);
+            this.degradedReason = error.message || 'MONGODB_UNAVAILABLE';
         }
 
-        // Modo degradado (Memoria RAM)
+        // Modo degradado (Memoria RAM). No se borra Atlas: solo se lee vacío hasta que vuelva.
         this.db = new MemoryStorage();
         this.useFallback = true;
         this.connectionType = 'memory';
-        this.degradedReason = 'MONGODB_UNAVAILABLE';
+        if (!this.degradedReason) this.degradedReason = 'MONGODB_UNAVAILABLE';
         logger.warn('⚠️ MODO DEGRADADO ACTIVADO - Usando almacenamiento temporal en memoria');
-        logger.warn('⚠️ Por favor revisa tus variables de entorno MONGODB_URI en Render');
+        logger.warn('⚠️ Los datos de Atlas siguen guardados. Revisá MONGODB_URI y que el cluster no esté pausado.');
         this.initialized = true;
         this.degradedModeWarningShown = true;
+
+        mongoose.connection.once('connected', () => {
+            this.db = mongoDb;
+            this.useFallback = false;
+            this.connectionType = 'mongodb';
+            this.degradedReason = null;
+            logger.info('✅ MongoDB volvió. Se deja la memoria vacía y se lee Atlas de nuevo.');
+        });
     }
 
     async set(key, value, ttl = null) {

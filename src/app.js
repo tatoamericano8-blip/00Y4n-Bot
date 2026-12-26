@@ -8,7 +8,7 @@ import cron from 'node-cron';
 import mongoose from 'mongoose';
 
 import config from './config/application.js';
-import { initializeDatabase, getFromDb } from './utils/database.js';
+import { initializeDatabase, getFromDb, db as baseDeDatos } from './utils/database.js';
 import { getGuildConfig } from './services/guildConfig.js';
 import { getServerCounters, saveServerCounters, updateCounter } from './services/serverstatsService.js';
 import { logger, startupLog, shutdownLog } from './utils/logger.js';
@@ -61,28 +61,14 @@ class TitanBot extends Client {
       startupLog('Starting TitanBot...');
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      startupLog('Initializing PostgreSQL database...');
-      const dbInstance = await initializeDatabase();
-      this.db = dbInstance.db;
-
-      const dbStatus = this.db.getStatus();
-      if (dbStatus.isDegraded) {
-        logger.warn('DATABASE RUNNING IN DEGRADED MODE');
-      } else {
-        startupLog(`✅ PostgreSQL Status: ${dbStatus.connectionType} (fully operational)`);
-      }
-
       startupLog('Initializing MongoDB (Mongoose)...');
-      const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
-      if (mongoUri) {
-        try {
-          await mongoose.connect(mongoUri);
-          startupLog('✅ MongoDB Atlas connected via Mongoose successfully');
-        } catch (mongoErr) {
-          logger.error('❌ Failed to connect to MongoDB Atlas:', mongoErr.message);
-        }
+      await initializeDatabase();
+      this.db = baseDeDatos;
+      const dbStatus = this.db?.getStatus?.() || { isDegraded: true, connectionType: 'none' };
+      if (dbStatus.isDegraded) {
+        logger.warn('DATABASE RUNNING IN DEGRADED MODE: ' + (dbStatus.degradedReason || ''));
       } else {
-        logger.warn('⚠️ MONGO_URI missing. Mongoose features may fail.');
+        startupLog('✅ MongoDB Atlas connected via Mongoose successfully');
       }
 
       startupLog('Starting web server...');
@@ -156,18 +142,13 @@ class TitanBot extends Client {
 
       try {
         const st = this.db?.getStatus?.();
-        if (st?.isDegraded) {
+        if (st?.isDegraded || mongoose.connection.readyState !== 1) {
           await avisarAltoComando(
             this,
             'Base de datos en modo degradado',
-            'MongoDB no esta plenamente operativo. El bot sigue en linea pero puede perder datos. Revisa MongoDB Atlas.'
-          );
-        }
-        if (mongoose.connection.readyState !== 1) {
-          await avisarAltoComando(
-            this,
-            'MongoDB (Mongoose) desconectado',
-            'mongoose.connection.readyState != 1 tras el arranque. Sesiones/staff pueden fallar.'
+            'No se pudo leer MongoDB Atlas al arrancar. La economía, la cartera y los vehículos se ven vacíos, pero no se borraron. Motivo: ' +
+              (st?.degradedReason || 'Atlas no respondió') +
+              '. Revisá que el cluster esté activo y que MONGODB_URI sea la de Atlas.'
           );
         }
       } catch (_) {}
