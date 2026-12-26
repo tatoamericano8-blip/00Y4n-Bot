@@ -148,7 +148,7 @@ function buildCasos() {
         .setTitle(`${E.warn} Casos serios y moderación`)
         .setDescription(
           [
-            '**Cadena típica (civiles):** warn → timeout → strike → kick/ban según gravedad.',
+            '**Cadena típica (civiles):** warn → mute → strike → kick/ban según gravedad.',
             '',
             '**Alto Comando interviene cuando**',
             '-# • El caso supera al staff de turno.',

@@ -39,12 +39,12 @@ function buildModeracion() {
             `- \`/warnings\` — ver warns\n` +
             `- \`/strike\` — falta grave o reiterada\n` +
             `- \`/delstrike\` — quitar strike\n` +
-            `- \`-timeout @usuario 1h\` · \`-untimeout @usuario\` — silencio\n` +
+            `- \`-mute @usuario 1h\` · \`-unmute @usuario\` — silencio\n` +
             `- \`-kick @usuario\` — expulsar\n` +
             `- \`-ban\`, \`-massban\` y \`-masskick\` — solo Gerente de Staff\n` +
             `- \`/purge\` — borrar mensajes\n` +
             `- \`/modlogs\` — historial\n\n` +
-            `**Orden:** warn → timeout → strike → kick/ban.\n` +
+            `**Orden:** warn → mute → strike → kick/ban.\n` +
             `Motivo claro siempre. Si dudás en algo grave, consultá.`
         )
         .setFooter({ text: 'Manual de Staff 00Y4n' })

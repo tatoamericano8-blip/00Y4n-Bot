@@ -10,14 +10,14 @@ import { checkRateLimit } from './rateLimiter.js';
 const ROL_GERENTE = '1452684893850177587';
 const ROL_STAFF = '1512120103771050005';
 const SOLO_GERENTE = new Set(['ban', 'massban', 'masskick']);
-const COMANDOS = new Set(['ban', 'kick', 'warn', 'timeout', 'unban', 'untimeout', 'massban', 'masskick']);
+const COMANDOS = new Set(['ban', 'kick', 'warn', 'mute', 'unban', 'unmute', 'massban', 'masskick']);
 
 const USO = {
   ban: '`-ban @usuario motivo`\nOpcional: `dias:1` a `dias:7` para borrar mensajes de esos días.',
   kick: '`-kick @usuario motivo`\nEl motivo es opcional.',
   warn: '`-warn @usuario motivo`\nEl motivo es obligatorio.',
-  timeout: '`-timeout @usuario 30m motivo`\nDuración: `5m`, `1h`, `6h`, `1d`, `1sem`. El motivo es opcional.',
-  untimeout: '`-untimeout @usuario motivo`\nEl motivo es opcional.',
+  mute: '`-mute @usuario 30m motivo`\nDuración: `5m`, `1h`, `6h`, `1d`, `1sem`. El motivo es opcional.',
+  unmute: '`-unmute @usuario motivo`\nEl motivo es opcional.',
   unban: '`-unban @usuario motivo`\nTambién vale el ID si no está en el servidor. El motivo es opcional.',
   massban: '`-massban @usuario @usuario motivo`\nHasta 20. Opcional: `dias:1` a `dias:7`.',
   masskick: '`-masskick @usuario @usuario motivo`\nHasta 20. El motivo es opcional.'
@@ -157,7 +157,7 @@ async function ejecutar(message, comando, resto) {
       return false;
     }
   }
-  if (comando === 'timeout' || comando === 'untimeout') {
+  if (comando === 'mute' || comando === 'unmute') {
     if (!me?.permissions?.has(PermissionFlagsBits.ModerateMembers)) {
       await avisar(message, 'Moderación', 'El bot necesita el permiso **Moderar miembros**.', 'error');
       return false;
@@ -167,8 +167,8 @@ async function ejecutar(message, comando, resto) {
   if (comando === 'ban') return unUsuario(message, ids, motivo, dias);
   if (comando === 'kick') return unKick(message, ids, motivo);
   if (comando === 'warn') return unWarn(message, ids, motivo);
-  if (comando === 'timeout') return unTimeout(message, ids, motivo || sinIds);
-  if (comando === 'untimeout') return unUntimeout(message, ids, motivo);
+  if (comando === 'mute') return unTimeout(message, ids, motivo || sinIds);
+  if (comando === 'unmute') return unUntimeout(message, ids, motivo);
   if (comando === 'unban') return unUnban(message, ids, motivo);
   if (comando === 'massban') return unMassBan(message, ids, motivo, dias);
   if (comando === 'masskick') return unMassKick(message, ids, motivo);
@@ -280,7 +280,7 @@ async function unTimeout(message, ids, textoOriginal) {
   const { resto } = extraer(textoOriginal);
   const duracion = sacarDuracion(resto);
   if (ids.length !== 1 || !duracion || duracion.error) {
-    await avisar(message, 'Timeout', duracion?.error || USO.timeout, 'primary');
+    await avisar(message, 'Mute', duracion?.error || USO.mute, 'primary');
     return false;
   }
   const id = ids[0];
@@ -298,7 +298,7 @@ async function unTimeout(message, ids, textoOriginal) {
   });
   await avisar(
     message,
-    'Timeout',
+    'Mute',
     `**${member.user.tag}** quedó silenciado por **${duracion.display}**.\n**Motivo:** ${reason}\n**Caso:** #${result.caseId}`,
     'primary'
   );
@@ -307,12 +307,12 @@ async function unTimeout(message, ids, textoOriginal) {
 
 async function unUntimeout(message, ids, motivo) {
   if (ids.length !== 1) {
-    await avisar(message, 'Untimeout', USO.untimeout, 'primary');
+    await avisar(message, 'Unmute', USO.unmute, 'primary');
     return false;
   }
   const member = await message.guild.members.fetch(ids[0]).catch(() => null);
   if (!member) throw new Error('Ese usuario no está en el servidor.');
-  const reason = motivo || 'Timeout removido por un moderador';
+  const reason = motivo || 'Silencio removido por un moderador';
   await ModerationService.removeTimeoutUser({
     guild: message.guild,
     member,
@@ -321,7 +321,7 @@ async function unUntimeout(message, ids, motivo) {
   });
   await avisar(
     message,
-    'Untimeout',
+    'Unmute',
     `Se le sacó el silencio a **${member.user.tag}**.\n**Motivo:** ${reason}`,
     'success'
   );
