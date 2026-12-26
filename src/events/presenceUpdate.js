@@ -207,6 +207,62 @@ export function pedirRevision(member) {
     });
 }
 
+function describirPresencia(presence) {
+  const actividades = presence?.activities || [];
+  const lista = Array.isArray(actividades) ? actividades : [...(actividades.values?.() || [])];
+  if (!lista.length) {
+    return presence ? `estado ${presence.status || 'desconocido'}, sin texto` : 'sin presencia';
+  }
+  return lista
+    .slice(0, 4)
+    .map((act) => `${act?.type}: ${act?.state || act?.name || '—'}`)
+    .join(' | ')
+    .slice(0, 300);
+}
+
+export async function forzarRevision(member) {
+  if (!member?.guild) return { mensaje: 'Esto solo funciona en el servidor.' };
+  asegurarRaw(member.client);
+  await member.guild.members.fetch({ user: member.id, withPresences: true }).catch(() => null);
+  const presence = member.guild.presences.cache.get(member.id) || member.presence;
+  if (!(await guildTieneRol(member.guild))) {
+    return { mensaje: 'En este servidor no está el rol de Server Contribuidor.' };
+  }
+  if (presence && tieneEstadoContribuidor(presence)) {
+    const antes = member.roles.cache.has(ROL_CONTRIBUIDOR_ID);
+    await otorgar(member.guild, member.id, { anunciarSiNuevo: true });
+    const fresco = await member.guild.members.fetch(member.id).catch(() => member);
+    if (fresco.roles.cache.has(ROL_CONTRIBUIDOR_ID)) {
+      return {
+        mensaje: antes
+          ? 'Ya tenías el rol de Server Contribuidor.'
+          : `Listo. Te di el rol y lo anuncié en <#${CANAL_ANUNCIO_ID}>.`
+      };
+    }
+    return {
+      mensaje: 'Vi /00Y4n, pero no pude dar el rol. El rol del bot tiene que estar por encima de Server Contribuidor.'
+    };
+  }
+  return {
+    mensaje:
+      `No me llega **/00Y4n**.\n` +
+      `Discord me mandó: ${describirPresencia(presence)}.\n` +
+      `Si ya lo pusiste, tiene que estar visible para todos, no solo para amigos. Sacalo, guardalo de nuevo y probá otra vez.`
+  };
+}
+
+async function avisarResultado(guild, { presencias, conEstado }) {
+  if (conEstado > 0) return;
+  const canal = await canalComandos(guild);
+  if (!canal) return;
+  const texto = presencias === 0
+    ? 'No me llegó el estado de nadie. En el portal de Discord el bot tiene que tener activado el **Presence Intent**. Sin eso no puedo ver **/00Y4n**.'
+    : `Revisé ${presencias} conectados. Discord no me mandó **/00Y4n** en ningún estado, así que no di el rol ni avisé. Si ya lo tenés puesto, dejalo visible para todos, sacalo y volvé a guardarlo.`;
+  await canal.send({ content: texto }).catch((error) => {
+    logger.error(`[contribuidor] No pude avisar en #comandos: ${error?.message || error}`);
+  });
+}
+
 export async function sincronizarContribuidores(client) {
   asegurarRaw(client);
   for (const guild of client.guilds.cache.values()) {
@@ -216,13 +272,20 @@ export async function sincronizarContribuidores(client) {
     } catch (error) {
       logger.warn(`[contribuidor] No se pudieron cargar presencias de ${guild.id}: ${error?.message || error}`);
     }
+    let conEstado = 0;
     for (const presence of guild.presences.cache.values()) {
+      if (!tieneEstadoContribuidor(presence)) continue;
+      conEstado += 1;
       try {
         await aplicarContribuidor(presence, { anunciarSiNuevo: true, puedeQuitar: false });
       } catch (error) {
         logger.error('[contribuidor] sync:', error);
       }
     }
+    await avisarResultado(guild, {
+      presencias: guild.presences.cache.size,
+      conEstado
+    });
   }
 }
 
