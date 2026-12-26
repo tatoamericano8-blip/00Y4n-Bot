@@ -68,13 +68,15 @@ function esNeutro(hsl) {
 /**
  * El color que más se repite queda en el hex elegido.
  * Si ya tiene luces y sombras, se conservan.
- * Si es un color plano, se le suma un degradado blanco arriba.
+ * Si es un color plano, se le suma un degradado blanco de izquierda a derecha.
  * Blanco, negro y gris no se tocan.
  */
 export function recolorRgba(src, width, height, target) {
   const luces = [];
   let minY = height;
   let maxY = -1;
+  let minX = width;
+  let maxX = -1;
   const n = src.length / 4;
   for (let p = 0; p < n; p++) {
     const i = p * 4;
@@ -83,8 +85,11 @@ export function recolorRgba(src, width, height, target) {
     const hsl = rgbToHsl(src[i], src[i + 1], src[i + 2]);
     if (esNeutro(hsl)) continue;
     const y = Math.floor(p / width);
+    const x = p % width;
     if (y < minY) minY = y;
     if (y > maxY) maxY = y;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
     if (a >= 220) luces.push(hsl.l);
   }
   luces.sort((a, b) => a - b);
@@ -94,7 +99,7 @@ export function recolorRgba(src, width, height, target) {
   const plano = luces.length >= 12 && p90 - p10 < 0.07 && maxY >= minY;
 
   const [tr, tg, tb] = hslToRgb(target.h, target.s, target.l);
-  const spanY = Math.max(1, maxY - minY);
+  const spanX = Math.max(1, maxX - minX);
   const out = Buffer.alloc(src.length);
   for (let p = 0; p < n; p++) {
     const i = p * 4;
@@ -117,8 +122,8 @@ export function recolorRgba(src, width, height, target) {
     let ng;
     let nb;
     if (plano) {
-      const y = Math.floor(p / width);
-      const t = Math.min(1, Math.max(0, (y - minY) / spanY));
+      const x = p % width;
+      const t = Math.min(1, Math.max(0, (x - minX) / spanX));
       const blanco = Math.pow(1 - t, 1.45) * 0.75;
       nr = Math.round(tr + (255 - tr) * blanco);
       ng = Math.round(tg + (255 - tg) * blanco);
