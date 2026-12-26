@@ -48,6 +48,15 @@ export default {
           `${ES.flecha} **Solicitud de entrenamiento policial:**\n` +
           `${ES.dot} Solo para miembros con rol de **Policía**. Academia básica del Departamento Policial ` +
           `(checklist, comandos y escenarios). Sin aprobación no se sanciona solo.\n\n` +
+          `${ES.flecha} **Solicitud de entrenamiento de oficial:**\n` +
+          `${ES.dot} Desde **Oficial I**. Persecución, escena, fuerza y trabajo con bomberos y EMS. ` +
+          `Sin aprobación no se lidera una persecución ni una escena con varias unidades.\n\n` +
+          `${ES.flecha} **Solicitud de entrenamiento de bomberos:**\n` +
+          `${ES.dot} Solo para miembros con rol de **Bomberos**. Academia básica del SBRBS. ` +
+          `Sin aprobación no se entra solo a una escena.\n\n` +
+          `${ES.flecha} **Solicitud de entrenamiento EMS:**\n` +
+          `${ES.dot} Solo para miembros con rol de **EMS**. Academia básica médica. ` +
+          `Sin aprobación no se atiende solo ni se entra a una escena activa.\n\n` +
           `${ES.egpd} **Servicios Públicos 00Y4n** ${ES.lock}`
       );
 
@@ -84,6 +93,24 @@ export default {
           description: 'Academia básica DPS (solo rol Policía)',
           value: 'entrenamiento_policial',
           emoji: optEmoji('egpd') || optEmoji('form')
+        },
+        {
+          label: 'Solicitud de Entrenamiento de Oficial',
+          description: 'Persecución y escena. Desde Oficial I',
+          value: 'entrenamiento_oficial',
+          emoji: optEmoji('egpd') || optEmoji('form')
+        },
+        {
+          label: 'Solicitud de Entrenamiento de Bomberos',
+          description: 'Academia básica SBRBS (solo rol Bomberos)',
+          value: 'entrenamiento_bomberos',
+          emoji: optEmoji('alarm') || optEmoji('form')
+        },
+        {
+          label: 'Solicitud de Entrenamiento EMS',
+          description: 'Academia básica médica (solo rol EMS)',
+          value: 'entrenamiento_ems',
+          emoji: optEmoji('alarm') || optEmoji('form')
         }
       );
 
