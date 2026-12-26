@@ -7,6 +7,7 @@ import { E } from '../config/emojis.js';
 import { procesarAntiMassPing } from '../utils/antiMassPing.js';
 import { intentarInicioPorTexto } from '../utils/inicioPorTexto.js';
 import { intentarCierrePorTexto } from '../utils/cierrePorTexto.js';
+import { intentarModeracionPorTexto } from '../utils/moderacionPrefijo.js';
 
 const BOOST_MSG_TYPES = new Set([
   MessageType.UserPremiumGuildSubscription,
@@ -37,8 +38,9 @@ export default {
       try {
         if (await intentarInicioPorTexto(message)) return;
         if (await intentarCierrePorTexto(message)) return;
+        if (await intentarModeracionPorTexto(message)) return;
       } catch (e) {
-        logger.error('Error en inicio o cierre por texto:', e);
+        logger.error('Error en texto de sesión o moderación:', e);
       }
 
       // Anti spam @everyone / @here (ambos servers) — kick si >4 en ventana corta

@@ -35,12 +35,13 @@ function buildModeracion() {
         .setColor(PRIMARIO)
         .setTitle(`${E.warn} Moderación`)
         .setDescription(
-          `- \`/warn\` — aviso leve\n` +
+          `- \`-warn @usuario motivo\` — aviso leve\n` +
             `- \`/warnings\` — ver warns\n` +
             `- \`/strike\` — falta grave o reiterada\n` +
             `- \`/delstrike\` — quitar strike\n` +
-            `- \`/timeout\` · \`/untimeout\` — silencio\n` +
-            `- \`/kick\` — expulsar\n` +
+            `- \`-timeout @usuario 1h\` · \`-untimeout @usuario\` — silencio\n` +
+            `- \`-kick @usuario\` — expulsar\n` +
+            `- \`-ban\`, \`-massban\` y \`-masskick\` — solo Gerente de Staff\n` +
             `- \`/purge\` — borrar mensajes\n` +
             `- \`/modlogs\` — historial\n\n` +
             `**Orden:** warn → timeout → strike → kick/ban.\n` +

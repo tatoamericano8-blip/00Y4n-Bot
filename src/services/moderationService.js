@@ -124,7 +124,8 @@ export class ModerationService {
 
 
       
-      await guild.members.ban(user.id, { reason });
+      const seconds = Math.max(0, Math.min(7, Number(deleteDays) || 0)) * 24 * 60 * 60;
+      await guild.members.ban(user.id, { reason, deleteMessageSeconds: seconds });
 
       
       const caseId = await logModerationAction({
