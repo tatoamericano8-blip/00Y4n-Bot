@@ -14,9 +14,9 @@ const SUPERVISION = {
 };
 
 const SIGNOS = {
-  policia: /^(DV|SG|SV|DP|B|A|T|C)(\d+)\s*[-–|]/i,
-  bomberos: /^(F)(\d+)\s*[-–|]/i,
-  ems: /^(M)(\d+)\s*[-–|]/i
+  policia: /^(DV|SG|SV|DP|B|A|T|C)(\d+)/i,
+  bomberos: /^(F)(\d+)/i,
+  ems: /^(M)(\d+)/i
 };
 
 const NOMBRE_CORTO = {
@@ -66,9 +66,12 @@ export function puedeSupervisar(member, departamentoKey) {
 }
 
 export function signDeMiembro(member, departamentoKey) {
-  const nick = member?.displayName || member?.user?.username || '';
+  const nick = String(member?.nickname || member?.displayName || member?.user?.username || '')
+    .normalize('NFKC')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .trim();
   const re = SIGNOS[departamentoKey];
-  const m = re ? String(nick).match(re) : null;
+  const m = re ? nick.match(re) : null;
   if (!m) return '';
   return `${m[1].toUpperCase()}${m[2]}`;
 }
@@ -228,22 +231,46 @@ export async function publicarTurno(client, embed) {
   return true;
 }
 
+async function completarSign(client, turno) {
+  if (!turno || turno.sign) return turno;
+  const guild = await client.guilds.fetch(GUILD_SP).catch(() => null);
+  const member = guild ? await guild.members.fetch(String(turno.userId)).catch(() => null) : null;
+  if (!member) return turno;
+  const sign = signDeMiembro(member, turno.departamento);
+  if (!sign) return turno;
+  turno.sign = sign;
+  if (!turno.rango) turno.rango = rangoDeMiembro(member, turno.departamento);
+  await turno.save();
+  return turno;
+}
+
+export async function hidratarSigns(client, turnos) {
+  for (const turno of turnos || []) {
+    await completarSign(client, turno);
+  }
+  return turnos;
+}
+
 export async function cerrarTurnosVencidos(client) {
-  const limite = new Date(Date.now() - TURNO_MAX_MS);
-  const vencidos = await TurnoPolicial.find({ guildId: GUILD_SP, abierta: true, entrada: { $lte: limite } });
-  for (const turno of vencidos) {
+  const abiertos = await TurnoPolicial.find({ guildId: GUILD_SP, abierta: true });
+  const limite = Date.now() - TURNO_MAX_MS;
+  let cerrados = 0;
+  for (const turno of abiertos) {
+    await completarSign(client, turno);
+    if (new Date(turno.entrada).getTime() > limite) continue;
     await cerrarTurno(turno, {
       resumen: 'Cierre automático: el turno superó las 6 horas sin registro de salida.',
       notas: '',
       cierre: 'automatico',
       cerradoPor: null
     });
+    cerrados += 1;
     await publicarTurno(
       client,
       embedTurno(turno, `${E.tiempo || ''} Turno cerrado automáticamente`, ROJO_CRITICO)
     );
   }
-  return vencidos.length;
+  return cerrados;
 }
 
 export function iniciarLimpiezaTurnos(client) {

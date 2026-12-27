@@ -16,7 +16,8 @@ import {
   publicarTurno,
   formatoDuracion,
   signDeMiembro,
-  rangoDeMiembro
+  rangoDeMiembro,
+  hidratarSigns
 } from '../../utils/gestorTurnos.js';
 
 async function soloSP(interaction) {
@@ -142,6 +143,7 @@ async function salir(interaction) {
 
 async function activos(interaction) {
   const lista = await turnosActivos();
+  await hidratarSigns(interaction.client, lista);
   const ahora = Date.now();
   const cuerpo = lista.length
     ? lista
@@ -164,6 +166,7 @@ async function ver(interaction) {
   const objetivo = interaction.options.getUser('oficial') || interaction.user;
   const miembro = await interaction.guild.members.fetch(objetivo.id).catch(() => null);
   const data = await resumenOficial(objetivo.id);
+  if (data.abierto) await hidratarSigns(interaction.client, [data.abierto]);
   const depKey =
     departamentoDe(miembro)?.key || data.abierto?.departamento || data.recientes[0]?.departamento || null;
   if (objetivo.id !== interaction.user.id && !puedeSupervisar(interaction.member, depKey)) {

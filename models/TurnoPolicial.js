@@ -5,6 +5,7 @@ const turnoPolicialSchema = new mongoose.Schema(
     guildId: { type: String, required: true, index: true },
     userId: { type: String, required: true, index: true },
     departamento: { type: String, default: 'policia' },
+    sign: { type: String, default: '' },
     rango: { type: String, default: 'Policía' },
     sesion: { type: String, default: '' },
     resumen: { type: String, default: '' },
