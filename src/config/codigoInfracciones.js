@@ -95,7 +95,7 @@ export function formatRazonChoiceName(inf) {
 
 /** Filtra el catálogo para autocomplete (máx 25 resultados Discord). */
 export function buscarInfracciones(query) {
-  const q = String(query || '').trim().toLowerCase();
+  const q = String(query || '').trim().toLowerCase().replace(/^[§$]\s*/, '');
   const list = CATALOGO_INFRACCIONES;
   if (!q) return list.slice(0, 25);
   return list
@@ -108,26 +108,58 @@ export function buscarInfracciones(query) {
 
 export function parseMontoFromRazon(razon) {
   if (!razon || typeof razon !== 'string') return 0;
-  const m = razon.match(/\[\$\s*([\d.]+)\]/);
+  const bracket = razon.match(/\[\s*\$\s*([\d.\s]+)\s*\]/);
+  const cola = razon.match(/(?:—|–|-)\s*\$\s*([\d.\s]+)\s*$/);
+  const m = bracket || cola;
   if (!m) return 0;
-  return Math.max(0, Math.round(Number(String(m[1]).replace(/\./g, ''))));
+  const n = Number(String(m[1]).replace(/[.\s]/g, ''));
+  return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
 }
 
 export function sumarMontosRazones(razones) {
   return (razones || []).reduce((acc, r) => acc + parseMontoFromRazon(r), 0);
 }
 
-/** Acepta el valor interno, el texto de la lista, o el código al inicio (§124 / 124). */
+function normalizarRazon(s) {
+  return String(s)
+    .normalize('NFKC')
+    .replace(/\u00a0/g, ' ')
+    .replace(/[–—−]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function sinPrecio(s) {
+  return normalizarRazon(s)
+    .replace(/\[\s*\$\s*[\d.\s]+\s*\]\s*$/, '')
+    .replace(/-\s*\$\s*[\d.\s]+\s*$/, '')
+    .trim();
+}
+
+/**
+ * Acepta el valor interno, el texto de la lista (aunque el § llegue como $)
+ * o el código solo. Si hay más texto, tiene que ser el nombre de esa infracción.
+ */
 export function infraccionDesdeTexto(value) {
-  if (!value) return null;
-  const raw = String(value).trim();
-  const exacta = CATALOGO_INFRACCIONES.find(
-    (inf) => formatRazonValue(inf) === raw || formatRazonChoiceName(inf) === raw
-  );
+  if (value == null || value === '') return null;
+  const raw = normalizarRazon(value);
+  if (!raw) return null;
+
+  const exacta = CATALOGO_INFRACCIONES.find((inf) => {
+    return raw === normalizarRazon(formatRazonValue(inf)) || raw === normalizarRazon(formatRazonChoiceName(inf));
+  });
   if (exacta) return exacta;
-  const code = raw.match(/^(?:§\s*)?(\d{3})\b/);
+
+  const code = raw.match(/^[§$]?\s*(\d{3})(?!\d)/);
   if (!code) return null;
-  return CATALOGO_INFRACCIONES.find((inf) => inf.codigo === `§${code[1]}`) || null;
+  const inf = CATALOGO_INFRACCIONES.find((item) => item.codigo === `§${code[1]}`);
+  if (!inf) return null;
+
+  const resto = sinPrecio(raw.slice(code[0].length)).replace(/^[-:]\s*/, '').trim().toLowerCase();
+  if (!resto) return inf;
+  const oficial = normalizarRazon(inf.nombre).toLowerCase();
+  if (oficial === resto || oficial.startsWith(resto) || resto.startsWith(oficial)) return inf;
+  return null;
 }
 
 /** Valida que el texto corresponda a una infracción del catálogo. */
