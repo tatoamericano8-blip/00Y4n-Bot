@@ -117,9 +117,26 @@ export function sumarMontosRazones(razones) {
   return (razones || []).reduce((acc, r) => acc + parseMontoFromRazon(r), 0);
 }
 
-/** Valida que el value venga del catálogo (evita texto libre inventado). */
+/** Acepta el valor interno, el texto de la lista, o el código al inicio (§124 / 124). */
+export function infraccionDesdeTexto(value) {
+  if (!value) return null;
+  const raw = String(value).trim();
+  const exacta = CATALOGO_INFRACCIONES.find(
+    (inf) => formatRazonValue(inf) === raw || formatRazonChoiceName(inf) === raw
+  );
+  if (exacta) return exacta;
+  const code = raw.match(/^(?:§\s*)?(\d{3})\b/);
+  if (!code) return null;
+  return CATALOGO_INFRACCIONES.find((inf) => inf.codigo === `§${code[1]}`) || null;
+}
+
+/** Valida que el texto corresponda a una infracción del catálogo. */
 export function esRazonValida(value) {
-  if (!value) return false;
-  return CATALOGO_INFRACCIONES.some((inf) => formatRazonValue(inf) === value);
+  return Boolean(infraccionDesdeTexto(value));
+}
+
+export function canonRazon(value) {
+  const inf = infraccionDesdeTexto(value);
+  return inf ? formatRazonValue(inf) : null;
 }
 

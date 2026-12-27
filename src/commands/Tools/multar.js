@@ -6,7 +6,8 @@ import {
   formatRazonChoiceName,
   formatRazonValue,
   sumarMontosRazones,
-  esRazonValida
+  esRazonValida,
+  canonRazon
 } from '../../config/codigoInfracciones.js';
 import { PRIMARIO } from '../../utils/colores.js';
 
@@ -90,7 +91,9 @@ export default {
       interaction.options.getString('razon'),
       interaction.options.getString('razon_2'),
       interaction.options.getString('razon_3')
-    ].filter(Boolean);
+    ]
+      .filter(Boolean)
+      .map((r) => canonRazon(r) || r);
 
     const invalidas = razonesRaw.filter((r) => !esRazonValida(r));
     if (invalidas.length) {
