@@ -1,7 +1,7 @@
 /**
  * Cooldown de comandos de sesión (anti-spam de pings/@everyone).
  * Alcance: por servidor + por comando.
- * Bypass: rol Equipo de Propietarios.
+ * Bypass: rol Equipo de Propietarios, o un staff eximido con /sacar-cooldown.
  */
 import { MessageFlags } from 'discord.js';
 
@@ -10,13 +10,33 @@ export const COOLDOWN_SESIONES_MS = 30 * 60 * 1000; // 30 minutos
 
 /** @type {Map<string, number>} key guildId:commandName -> timestamp ms hasta cuándo está bloqueado */
 const cooldowns = new Map();
+/** key guildId:userId:commandName -> puede saltarse el cooldown actual */
+const exentos = new Set();
 
 function key(guildId, commandName) {
   return `${guildId}:${commandName}`;
 }
 
+function keyExento(guildId, userId, commandName) {
+  return `${guildId}:${userId}:${commandName}`;
+}
+
+function idMiembro(member) {
+  return member?.id || member?.user?.id || null;
+}
+
 export function esEquipoPropietarios(member) {
   return Boolean(member?.roles?.cache?.has?.(ROLE_EQUIPO_PROPIETARIOS));
+}
+
+export function eximirCooldownSesion(guildId, commandName, userId) {
+  exentos.add(keyExento(guildId, userId, commandName));
+}
+
+export function cooldownSesionActivo(guildId, commandName) {
+  const until = cooldowns.get(key(guildId, commandName)) || 0;
+  if (until <= Date.now()) return null;
+  return until;
 }
 
 /**
@@ -24,6 +44,8 @@ export function esEquipoPropietarios(member) {
  */
 export function checkCooldownSesion(guildId, commandName, member) {
   if (esEquipoPropietarios(member)) return { ok: true };
+  const userId = idMiembro(member);
+  if (userId && exentos.has(keyExento(guildId, userId, commandName))) return { ok: true };
 
   const k = key(guildId, commandName);
   const until = cooldowns.get(k) || 0;
@@ -34,9 +56,11 @@ export function checkCooldownSesion(guildId, commandName, member) {
   return { ok: true };
 }
 
-/** Activa el cooldown (no aplica a Equipo de Propietarios). */
+/** Activa el cooldown (no aplica a Equipo de Propietarios). Gasta la eximición de ese staff. */
 export function setCooldownSesion(guildId, commandName, member) {
   if (esEquipoPropietarios(member)) return;
+  const userId = idMiembro(member);
+  if (userId) exentos.delete(keyExento(guildId, userId, commandName));
   cooldowns.set(key(guildId, commandName), Date.now() + COOLDOWN_SESIONES_MS);
 }
 
