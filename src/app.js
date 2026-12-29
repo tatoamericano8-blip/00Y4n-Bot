@@ -22,6 +22,7 @@ import { lanzarOportunidadEconomica } from './utils/gestorOportunidades.js';
 import { procesarCiudadanoDelDia } from './utils/ciudadanoDelDia.js';
 import { avisarAltoComando } from './utils/alertaHC.js';
 import { startBolsaTicker } from './utils/gestorBolsa.js';
+import { startLoteTicker } from './utils/gestorLote.js';
 import { iniciarLimpiezaTurnos } from './utils/gestorTurnos.js';
 import { iniciarEntrenadorStaff } from './utils/entrenadorStaff.js';
 import { E } from './config/emojis.js';
@@ -169,6 +170,12 @@ class TitanBot extends Client {
         startupLog('✅ 00Y4n Bolsa de Valores iniciada (precios cada 5 min).');
       } catch (e) {
         logger.error('[bolsa] No se pudo iniciar ticker:', e);
+      }
+      try {
+        startLoteTicker();
+        startupLog('✅ Lote de usados iniciado (carteles cada 5 min).');
+      } catch (e) {
+        logger.error('[lote] No se pudo iniciar ticker:', e);
       }
       try {
         iniciarLimpiezaTurnos(this);
