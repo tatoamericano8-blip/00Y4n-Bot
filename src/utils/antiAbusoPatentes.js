@@ -34,13 +34,16 @@ export function contienePalabraBloqueada(...campos) {
 }
 
 export function patenteValida(patente) {
-  const p = String(patente || '').toUpperCase().trim();
-  if (p.length < 3 || p.length > 8) return { ok: false, motivo: 'La matrícula debe tener entre 3 y 8 caracteres.' };
-  if (!/^[A-Z0-9]+$/.test(p)) {
-    return { ok: false, motivo: 'La matrícula solo puede tener letras y números (sin espacios ni símbolos).' };
+  const p = String(patente || '')
+    .normalize('NFKC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toUpperCase();
+  if (p.length < 2 || p.length > 20) {
+    return { ok: false, motivo: 'La matrícula tiene que tener entre 2 y 20 caracteres. Puede ser letras, números o una palabra.' };
   }
-  if (/^(.)\1{4,}$/.test(p)) {
-    return { ok: false, motivo: 'La matrícula no puede ser una secuencia repetida (ej: AAAAAA).' };
+  if (!/^[\p{L}\p{N} -]+$/u.test(p)) {
+    return { ok: false, motivo: 'La matrícula puede llevar letras, números o una palabra. Sin símbolos.' };
   }
   return { ok: true, patente: p };
 }

@@ -103,7 +103,7 @@ export default {
           .setDescription(
             `${E.acoraflotante}\u2503 __**Cómo Unirse a una Sesión**__\n\n` +
             `${E.auto} **Si jugás en PC**\n` +
-            `1. Registra tu vehículo con \`/matricula_swfl registrar\` (patente de 6-7 caracteres).\n` +
+            `1. Registra tu vehículo con \`/matricula_swfl registrar\` (la patente puede ser letras, números o una palabra).\n` +
             `2. Esperá a que el host lance la sesión y reaccioná al mensaje de inicio.\n` +
             `3. Cuando se publique el link, hacé clic y unite.\n\n` +
             `${E.auto} **Si jugás en Consola**\n` +

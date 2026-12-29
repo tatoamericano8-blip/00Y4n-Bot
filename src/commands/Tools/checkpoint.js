@@ -50,9 +50,18 @@ function textoTier(n) {
   return 'sin tier';
 }
 
+function normPatente(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
 function autoDeLista(autos, patente) {
-  const q = String(patente || '').trim().toLowerCase();
-  return autos.find((v) => String(v.patente).toLowerCase() === q) || null;
+  const q = normPatente(patente);
+  if (!q) return null;
+  return autos.find((v) => normPatente(v.patente) === q) || null;
 }
 
 export default {
