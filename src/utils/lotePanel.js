@@ -14,7 +14,7 @@ export async function buildLotePisoPayload(page) {
     .setColor(PRIMARIO)
     .setTitle(`${E.auto || ''} Lote 00Y4n`)
     .setDescription(
-      `Ocho usados en la fila de US 41. El cartel baja si se queda y sube si preguntan.\n` +
+      `${cars.length} usados en la fila de US 41. El cartel baja si se queda y sube si preguntan.\n` +
         `Página **${p + 1}/${total}** · papeles ${formatPlata(PAPELES)} en cada compra.`
     )
     .setImage(`attachment://lote_p${p + 1}.png`)

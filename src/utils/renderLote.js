@@ -42,19 +42,79 @@ function clara(hex) {
   return hex === '#f4f1ea' || hex === '#c5c8cc' || hex === '#c2b49a' || hex === '#8d9399';
 }
 
+function formaDe(clase) {
+  const c = String(clase || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase();
+  if (c.includes('pick')) return 'pickup';
+  if (c.includes('coup')) return 'coupe';
+  if (c.includes('suv')) return 'suv';
+  if (c.includes('van')) return 'van';
+  if (c.includes('hatch')) return 'hatch';
+  return 'sedan';
+}
+
+function rueda(cx, cy) {
+  return `
+    <circle cx="${cx}" cy="${cy}" r="8" fill="#1b2127"/>
+    <circle cx="${cx}" cy="${cy}" r="5" fill="#6a737c"/>
+    <circle cx="${cx}" cy="${cy}" r="1.7" fill="#e7edf1"/>
+    <path d="M${cx} ${cy - 4.6} v9.2 M${cx - 4.6} ${cy} h9.2" stroke="#d5dde3" stroke-width="0.7"/>`;
+}
+
+function lamparas() {
+  return `
+    <rect x="4" y="30" width="5" height="4" rx="1" fill="#e25b4a"/>
+    <rect x="91" y="29" width="6" height="4.5" rx="1" fill="#f3e7b2"/>
+    <rect x="91" y="34.5" width="6" height="2" rx="0.6" fill="#d7dee4"/>`;
+}
+
+function logoAuto(forma, tinta) {
+  const cuerpo = {
+    sedan: 'M8 40c2 0 5-7 12-9h12l8-13h16l12 11h18c5 0 8 3 8 8v5H8V40z',
+    coupe: 'M6 42c2 0 6-6 14-8h10l14-16h12l16 12h16c6 0 8 4 8 8v6H6V42z',
+    pickup: 'M6 34h28v12H6z M34 28l8-12h16l8 12v18H34z M66 32h28c4 0 6 3 6 6v8H66V32z',
+    suv: 'M8 42V30c0-2 2-4 6-5h10l8-10h22l8 10h18c6 0 8 3 8 7v10H8z',
+    van: 'M6 42V22c0-3 2-5 6-5h62c8 0 14 4 18 10l6 8v7H6z',
+    hatch: 'M8 42c2 0 4-8 10-10h14l10-14h20l8 8c8 2 14 6 16 12v4H8V42z'
+  };
+  const vidrio = {
+    sedan: 'M40 30l7-11h14l10 11H40z',
+    coupe: 'M36 33l12-14h12l12 14H36z',
+    pickup: 'M40 27l6-9h12l6 9H40z',
+    suv: 'M32 24l6-8h20l6 8H32z',
+    van: 'M16 22h18v12H16z M38 22h16v12H38z M58 23l8 8v3H58z',
+    hatch: 'M36 31l8-12h16l8 12H36z'
+  };
+  const extra = {
+    sedan: '<path d="M58 20 v22" stroke="#1a2330" stroke-opacity="0.28" stroke-width="1.2"/>',
+    coupe: '<path d="M62 18 v26" stroke="#1a2330" stroke-opacity="0.28" stroke-width="1.2"/>',
+    pickup: '<path d="M34 28 v18 M66 32 v14" stroke="#1a2330" stroke-opacity="0.28" stroke-width="1.1"/>',
+    suv: '<path d="M8 26 h72" stroke="#1a2330" stroke-opacity="0.35" stroke-width="1.4" fill="none"/><path d="M52 16 v26" stroke="#1a2330" stroke-opacity="0.28" stroke-width="1.2"/>',
+    van: '<path d="M6 34 h92" stroke="#1a2330" stroke-opacity="0.22" stroke-width="1"/>',
+    hatch: '<path d="M52 20 v22" stroke="#1a2330" stroke-opacity="0.28" stroke-width="1.2"/>'
+  };
+  const cuerpoD = cuerpo[forma] || cuerpo.sedan;
+  const vidrioD = vidrio[forma] || vidrio.sedan;
+  return `
+    <ellipse cx="52" cy="56" rx="40" ry="3.2" fill="#1a2330" opacity="0.16"/>
+    <path d="${cuerpoD}" fill="${tinta}"/>
+    <path d="${vidrioD}" fill="#c5d0d8"/>
+    ${extra[forma] || ''}
+    <path d="M18 36 h7 v2 h-5 z" fill="${tinta}" opacity="0.65"/>
+    ${lamparas()}
+    ${rueda(28, 48)}
+    ${rueda(78, 48)}`;
+}
+
 function ficha(car, x, y) {
   const pintura = PINTURA[car.color] || '#8d9399';
-  const tinta = clara(pintura) ? '#1a2330' : '#f7f4ee';
+  const tinta = clara(pintura) ? '#1a2330' : '#f4f7f8';
   return `
     <rect x="${x}" y="${y}" width="108" height="86" rx="16" fill="${pintura}"/>
-    <text x="${x + 54}" y="${y + 20}" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="${tinta}">${esc(car.anio)}</text>
-    <g transform="translate(${x + 14} ${y + 34})">
-      <path d="M6 24c2 0 6-8 16-12h18c6-6 16-6 22 0h14c6 0 10 4 10 10v8H6V24z" fill="${tinta}"/>
-      <path d="M26 13h12c4-5 12-5 16 0H26z" fill="#d5dde4"/>
-      <circle cx="22" cy="30" r="7" fill="#1a2330"/>
-      <circle cx="64" cy="30" r="7" fill="#1a2330"/>
-      <circle cx="22" cy="30" r="2.4" fill="${pintura}"/>
-      <circle cx="64" cy="30" r="2.4" fill="${pintura}"/>
+    <g transform="translate(${x + 4} ${y + 12})">
+      ${logoAuto(formaDe(car.clase), tinta)}
     </g>`;
 }
 
