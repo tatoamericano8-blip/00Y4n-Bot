@@ -9,6 +9,7 @@ const ROLE_STAFF_APRENDIZ = '1525910197934100510';
 const ROLE_BAJO_COMANDO = '1528870664612614184';
 const RANGO_DB = 'Staff Aprendiz';
 const CHANNEL_LOGS = '1505015805891579934';
+const CHANNEL_AJUSTES = '1533129012694749385';
 
 export default {
     data: new SlashCommandBuilder()
@@ -94,8 +95,14 @@ export default {
                 .setThumbnail(targetUser.displayAvatarURL())
                 .setTimestamp();
 
-            const logsChannel = interaction.guild.channels.cache.get(CHANNEL_LOGS);
-            if (logsChannel) await logsChannel.send({ embeds: [embedLog] });
+            const logsChannel =
+                interaction.guild.channels.cache.get(CHANNEL_LOGS) ||
+                (await interaction.guild.channels.fetch(CHANNEL_LOGS).catch(() => null));
+            const ajustesChannel =
+                interaction.guild.channels.cache.get(CHANNEL_AJUSTES) ||
+                (await interaction.guild.channels.fetch(CHANNEL_AJUSTES).catch(() => null));
+            if (logsChannel) await logsChannel.send({ embeds: [embedLog] }).catch(() => null);
+            if (ajustesChannel) await ajustesChannel.send({ embeds: [embedLog] }).catch(() => null);
 
             await interaction.editReply({
                 content:
