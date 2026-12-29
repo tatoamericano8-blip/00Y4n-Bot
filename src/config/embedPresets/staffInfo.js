@@ -111,14 +111,14 @@ export default {
     const formatosA = embed(
       'Formatos — acceso anticipado y liberación',
       [
-        `Se mandan en el juego con \`bannersay green\`. No se pasa al siguiente hasta terminar el checkpoint en la tabla y el recorrido de vehículos baneados.`,
+        `Se mandan en el juego con \`bannersay green\`. En Discord el miembro hace \`/checkpoint hacer\` con su patente y no sale hasta que el host lo vea en \`/checkpoint lista\`. El recorrido de vehículos baneados se hace antes del siguiente aviso.`,
         `En los corchetes se pone el dato real de esa sesión.`,
         '',
         `**Acceso anticipado** — después de \`/fastpass_swfl\`.`,
         linea('Bienvenidos, Acceso Anticipado. Estacionen y esperen las indicaciones del staff.'),
         `**Liberación.**`,
         linea('Estacionen. Estas son las reglas de la sesión de hoy. El límite es [60 / 65 / 70 / 75 / 80 / 85] MPH. Peacetime: [Estricto / Normal / Desactivado]. Servicios de emergencia: [Activos / Inactivos]. Lean la información de roleplay antes de jugar. Las normas se cumplen toda la sesión.'),
-        linea('El staff va a recorrer los vehículos baneados y va a hacer el checkpoint. Revisen las normas de la sesión y la lista de vehículos.'),
+        linea('Antes de salir, hagan /checkpoint en Discord con la patente del auto que van a usar. Sin eso, el host los hace volver.'),
         linea('Acceso Anticipado, boosters, staff fuera de servicio y Servicios Públicos ya pueden empezar.'),
         linea('Ya pueden salir del concesionario con orden. Buena sesión.'),
         linea('Sigan lo que se anunció. Si no, se los puede sacar de la sesión. El vehículo se spawnea en la casa o en el concesionario.')
@@ -130,7 +130,7 @@ export default {
       [
         `El reingreso sale cada quince minutos, según las reacciones de \`/reingreso\`. No se pasa el link por privado.`,
         '',
-        linea('Bienvenidos al reingreso. Cuando terminen el checkpoint pueden avanzar. El vehículo tiene que estar registrado.'),
+        linea('Bienvenidos al reingreso. Hagan /checkpoint con la patente del vehículo y esperen al host. Sin matrícula no se pasa.'),
         linea('El host verifica el checkpoint antes de que salgan. Si salen sin hacerlo, los puede hacer volver.'),
         linea('Límite: [60 / 65 / 70 / 75 / 80 / 85] MPH. Peacetime: [Estricto / Normal / Desactivado]. Servicios de emergencia: [Activos / Inactivos].'),
         '',

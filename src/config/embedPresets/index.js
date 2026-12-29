@@ -7,6 +7,7 @@ import guiaRoleplay from './guiaRoleplay.js';
 import guiaCarmeet from './guiaCarmeet.js';
 import chatRoleplay from './chatRoleplay.js';
 import staffInfo from './staffInfo.js';
+import checkpoint from './checkpoint.js';
 import altoComandoInfo from './altoComandoInfo.js';
 import serviciosPublicosInfo from './serviciosPublicosInfo.js';
 import serviciosPublicosSoporte from './serviciosPublicosSoporte.js';
@@ -36,6 +37,7 @@ export const EMBED_PRESETS = [
   chatRoleplay,
 
   staffInfo,
+  checkpoint,
   altoComandoInfo,
   serviciosPublicosInfo,
   serviciosPublicosSoporte,
