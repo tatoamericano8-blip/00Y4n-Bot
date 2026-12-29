@@ -8,6 +8,8 @@ import Vehiculo from '../../../models/Vehiculo.js';
 import Sesion from '../../../models/Session.js';
 import Checkpoint from '../../../models/Checkpoint.js';
 import { clasificarVehiculoSesion } from '../../utils/clasificarVehiculoSesion.js';
+import { BOOSTER_ROLES } from '../../utils/gestorTiersBooster.js';
+import PermisoMatriculaExtra from '../../../models/PermisoMatriculaExtra.js';
 import { E } from '../../config/emojis.js';
 import { PRIMARIO } from '../../utils/colores.js';
 
@@ -25,6 +27,29 @@ async function sesionActiva(guildId) {
   return Sesion.findOne({ guildId, estado: 'activa' }).sort({ fechaLanzamiento: -1, fechaInicio: -1 });
 }
 
+function tierDelVehiculo(aviso) {
+  if (aviso === 'restringido') return 2;
+  if (aviso === 'baneado') return 1;
+  return 0;
+}
+
+async function tierDelMiembro(member) {
+  if (member?.roles?.cache?.has(BOOSTER_ROLES.tier2)) return 2;
+  if (member?.roles?.cache?.has(BOOSTER_ROLES.tier1)) return 1;
+  const doc = await PermisoMatriculaExtra.findOne({
+    guildId: member.guild.id,
+    userId: member.id
+  }).lean();
+  const n = Number(doc?.boosterTier);
+  return n === 1 || n === 2 ? n : 0;
+}
+
+function textoTier(n) {
+  if (n === 2) return 'Tier 2';
+  if (n === 1) return 'Tier 1';
+  return 'sin tier';
+}
+
 function autoDeLista(autos, patente) {
   const q = String(patente || '').trim().toLowerCase();
   return autos.find((v) => String(v.patente).toLowerCase() === q) || null;
@@ -37,7 +62,7 @@ export default {
     .addSubcommand((s) =>
       s
         .setName('hacer')
-        .setDescription('Confirmá la patente con la que vas a salir del concesionario.')
+        .setDescription('Confirmá la patente con la que vas a salir del spawn.')
         .addStringOption((o) =>
           o
             .setName('patente')
@@ -102,7 +127,7 @@ async function hacer(interaction) {
   if (!sesion) {
     return interaction.reply({
       content:
-        `${E.cruz || '❌'} No hay una sesión liberada. El checkpoint se hace después de que el host abra la sesión, antes de salir del concesionario.`,
+        `${E.cruz || '❌'} No hay una sesión liberada. El checkpoint se hace después de que el host abra la sesión, antes de salir del spawn.`,
       flags: MessageFlags.Ephemeral
     });
   }
@@ -133,6 +158,18 @@ async function hacer(interaction) {
     });
   }
 
+  const tierMiembro = await tierDelMiembro(interaction.member);
+  const tierAuto = tierDelVehiculo(aviso);
+  if (tierAuto > tierMiembro) {
+    const falta = tierMiembro === 0
+      ? 'No tenés tier. El checkpoint solo pasa con un vehículo **sin tier**, y el tuneo tiene que ser el de un auto normal.'
+      : `Tenés **${textoTier(tierMiembro)}**. Ese vehículo es **${textoTier(tierAuto)}** y no te corresponde.`;
+    return interaction.reply({
+      content: `${E.cruz || '❌'} ${falta}`,
+      flags: MessageFlags.Ephemeral
+    });
+  }
+
   await Checkpoint.findOneAndUpdate(
     { guildId: interaction.guildId, sesionId: sesion.idInicio, userId: interaction.user.id },
     {
@@ -141,17 +178,20 @@ async function hacer(interaction) {
       modelo: auto.modelo,
       anio: auto.anio,
       color: auto.color,
-      aviso
+      aviso,
+      tierMiembro
     },
     { upsert: true, new: true }
   );
 
   const extra =
     aviso === 'baneado'
-      ? `\n${E.warn || '⚠️'} Este modelo está **baneado**. No salgas hasta que el host te autorice.`
+      ? `\n${E.warn || '⚠️'} Es un vehículo **Tier 1**. El host en el spawn confirma el tuneo y si te deja usarlo en esta sesión.`
       : aviso === 'restringido'
-        ? `\n${E.warn || '⚠️'} Este modelo está **restringido**. No salgas hasta que el host confirme que podés usarlo.`
-        : '';
+        ? `\n${E.warn || '⚠️'} Es un vehículo **Tier 2**. El host en el spawn confirma que el tuneo sea el de ese tier.`
+        : tierMiembro === 0
+          ? `\n${E.dot || '•'} Sin tier: el host revisa en el spawn que el tuneo no sea de un auto con tier.`
+          : `\n${E.dot || '•'} ${textoTier(tierMiembro)}. El host revisa en el spawn que el tuneo corresponda.`;
 
   const tipo = sesion.tipo === 'meet' ? 'Carmeet' : 'Roleplay';
   return interaction.reply({
@@ -166,7 +206,7 @@ async function hacer(interaction) {
             `${E.dot || '•'} **Patente:** \`${auto.patente}\``,
             `${E.dot || '•'} **Sesión:** ${tipo}`,
             '',
-            `Quedate estacionado. El host compara esto con el juego antes de dejarte salir.${extra}`
+            `Quedate en el spawn. El host compara la patente, el tier y el tuneo con lo que ve en el juego.${extra}`
           ].join('\n')
         )
         .setFooter({ text: 'Southwest Florida Comunidad 00Y4n' })
@@ -192,7 +232,7 @@ async function lista(interaction) {
         .map((r) => {
           const marca =
             r.aviso === 'baneado' ? ' · baneado' : r.aviso === 'restringido' ? ' · restringido' : '';
-          return `${E.dot || '•'} <@${r.userId}> — \`${r.patente}\` ${r.marca} ${r.modelo}${marca}`;
+          return `${E.dot || '•'} <@${r.userId}> — \`${r.patente}\` ${r.marca} ${r.modelo} · ${textoTier(r.tierMiembro)}${marca}`;
         })
         .join('\n')
     : 'Nadie hizo el checkpoint todavía.';
@@ -231,7 +271,7 @@ async function ver(interaction) {
   }
   return interaction.reply({
     content:
-      `<@${usuario.id}> — \`${row.patente}\` · ${row.marca} ${row.modelo} · ${row.color}` +
+      `<@${usuario.id}> — \`${row.patente}\` · ${row.marca} ${row.modelo} · ${row.color} · ${textoTier(row.tierMiembro)}` +
       (row.aviso ? ` · **${row.aviso}**` : ''),
     flags: MessageFlags.Ephemeral
   });

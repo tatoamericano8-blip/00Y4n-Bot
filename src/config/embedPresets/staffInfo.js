@@ -118,10 +118,10 @@ export default {
         linea('Bienvenidos, Acceso Anticipado. Estacionen y esperen las indicaciones del staff.'),
         `**Liberación.**`,
         linea('Estacionen. Estas son las reglas de la sesión de hoy. El límite es [60 / 65 / 70 / 75 / 80 / 85] MPH. Peacetime: [Estricto / Normal / Desactivado]. Servicios de emergencia: [Activos / Inactivos]. Lean la información de roleplay antes de jugar. Las normas se cumplen toda la sesión.'),
-        linea('Antes de salir, hagan /checkpoint en Discord con la patente del auto que van a usar. Sin eso, el host los hace volver.'),
+        linea('Antes de salir del spawn, hagan /checkpoint en Discord con la patente del auto. Tiene que corresponder a su tier y al tuneo. Sin eso, el host los hace volver.'),
         linea('Acceso Anticipado, boosters, staff fuera de servicio y Servicios Públicos ya pueden empezar.'),
-        linea('Ya pueden salir del concesionario con orden. Buena sesión.'),
-        linea('Sigan lo que se anunció. Si no, se los puede sacar de la sesión. El vehículo se spawnea en la casa o en el concesionario.')
+        linea('Ya pueden salir del spawn con orden. Buena sesión.'),
+        linea('Sigan lo que se anunció. Si no, se los puede sacar de la sesión. El vehículo se saca en el spawn.')
       ].join('\n')
     );
 
@@ -131,7 +131,7 @@ export default {
         `El reingreso sale cada quince minutos, según las reacciones de \`/reingreso\`. No se pasa el link por privado.`,
         '',
         linea('Bienvenidos al reingreso. Hagan /checkpoint con la patente del vehículo y esperen al host. Sin matrícula no se pasa.'),
-        linea('El host verifica el checkpoint antes de que salgan. Si salen sin hacerlo, los puede hacer volver.'),
+        linea('El host verifica en el spawn la patente, el tier y el tuneo. Si no corresponde, los hace volver.'),
         linea('Límite: [60 / 65 / 70 / 75 / 80 / 85] MPH. Peacetime: [Estricto / Normal / Desactivado]. Servicios de emergencia: [Activos / Inactivos].'),
         '',
         `**Cierre.** En Discord: \`Roleplay concluida.\` o \`Carmeet concluida.\` En el juego:`,

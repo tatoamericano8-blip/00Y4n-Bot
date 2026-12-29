@@ -16,11 +16,12 @@ export default {
       .setDescription(
         [
           `El checkpoint es el control de salida de cada sesión de **Roleplay** y de **Carmeet**.`,
-          `Sirve para que el auto del juego sea el mismo que está matriculado, y para que nadie arranque antes de que el host lo revise.`,
+          `Sirve para que el auto del juego sea el que está matriculado, con el tuneo que te corresponde, y para que nadie salga del spawn antes de que el host lo revise.`,
           '',
-          `${E.dot || '•'} Sin matrícula no hay checkpoint, y sin checkpoint no se sale del concesionario.`,
-          `${E.dot || '•'} El host lo compara con lo que ve en el juego. Si no coincide, te hace volver.`,
-          `${E.dot || '•'} Un vehículo que no se puede manejar no pasa. Uno baneado o restringido queda marcado y no sale hasta que el host lo autorice.`,
+          `${E.dot || '•'} Sin matrícula no hay checkpoint, y sin checkpoint no se sale del spawn.`,
+          `${E.dot || '•'} El vehículo tiene que cumplir tu tier. Sin tier, solo un auto sin tier y con tuneo normal. Tier 1 no usa un auto Tier 2.`,
+          `${E.dot || '•'} El host en el spawn mira la patente y el tuneo. Si no coincide, volvés.`,
+          `${E.dot || '•'} Un vehículo que no se puede manejar no pasa. Uno de tier más alto que el tuyo tampoco.`,
           `${E.dot || '•'} En el reingreso se vuelve a hacer. Cada sesión empieza de cero.`
         ].join('\n')
       )
@@ -32,9 +33,9 @@ export default {
       .setDescription(
         [
           `1. Matriculá el vehículo con \`/matricular registrar\` en <#1505615426305130657>.`,
-          `2. Cuando el host libere la sesión, entrá al servidor y estacioná.`,
+          `2. Cuando el host libere la sesión, entrá al servidor y quedate en el spawn.`,
           `3. En ese mismo canal usá \`/checkpoint hacer\` y elegí tu patente.`,
-          `4. Quedate ahí hasta que el host te confirme. Recién después se sale.`,
+          `4. El host revisa que el auto y el tuneo correspondan a tu tier. Recién ahí se sale del spawn.`,
           '',
           `Si cambiaste de auto antes de salir, hacé \`/checkpoint hacer\` de nuevo con la otra patente.`,
           `El staff revisa la tanda con \`/checkpoint lista\`.`

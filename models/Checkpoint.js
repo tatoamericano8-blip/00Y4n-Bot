@@ -10,7 +10,8 @@ const checkpointSchema = new mongoose.Schema(
     modelo: { type: String, default: '' },
     anio: { type: String, default: '' },
     color: { type: String, default: '' },
-    aviso: { type: String, default: '' }
+    aviso: { type: String, default: '' },
+    tierMiembro: { type: Number, default: 0 }
   },
   { timestamps: true }
 );
