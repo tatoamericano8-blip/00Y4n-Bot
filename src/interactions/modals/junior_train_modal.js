@@ -41,7 +41,7 @@ export default {
       const next = app.answers.length;
       const embed = new EmbedBuilder()
         .setColor(0x8ae6fa)
-        .setTitle(`🎓 Entrenamiento Junior Staff · Pregunta ${next + 1}/15`)
+        .setTitle(`🎓 Entrenamiento Junior Staff · Pregunta ${next + 1}/${PREGUNTAS_ENTRENAMIENTO_JUNIOR.length}`)
         .setDescription(PREGUNTAS_ENTRENAMIENTO_JUNIOR[next])
         .setFooter({ text: 'Respondé con claridad y de manera completa. Las preguntas se responden en orden.' });
       const row = new ActionRowBuilder().addComponents(
@@ -50,7 +50,7 @@ export default {
           .setLabel('Responder pregunta')
           .setStyle(ButtonStyle.Primary)
       );
-      return interaction.reply({ content: `Respuesta ${next}/15 guardada. Seguimos con la siguiente pregunta.`, embeds: [embed], components: [row] });
+      return interaction.reply({ content: `Respuesta ${next}/${PREGUNTAS_ENTRENAMIENTO_JUNIOR.length} guardada. Seguimos con la siguiente pregunta.`, embeds: [embed], components: [row] });
     }
 
     const reviewChannel = await client.channels.fetch(CANAL_EVALUACION_JUNIOR).catch(() => null);
@@ -80,7 +80,7 @@ export default {
         .setTimestamp();
       if (group === 0) {
         embed.setDescription(
-          `**Postulante:** <@!${app.userId}>\n**ID:** \`${app.userId}\`\n**Rango actual:** Staff Aprendiz\n**Sesión válida:** \`${app.stats.sessionId || '—'}\`\n**Duración:** ${app.stats.durationMin} minutos · **Pico de reacciones:** ${app.stats.reactionsPeak}\n**Respuestas:** 15/15`
+          `**Postulante:** <@!${app.userId}>\n**ID:** \`${app.userId}\`\n**Rango actual:** Staff Aprendiz\n**Sesión válida:** \`${app.stats.sessionId || '—'}\`\n**Duración:** ${app.stats.durationMin} minutos · **Pico de reacciones:** ${app.stats.reactionsPeak}\n**Respuestas:** ${PREGUNTAS_ENTRENAMIENTO_JUNIOR.length}/${PREGUNTAS_ENTRENAMIENTO_JUNIOR.length}`
         );
       }
       embeds.push(embed);
@@ -105,6 +105,6 @@ export default {
     app.reviewMessageId = msg.id;
     await app.save();
 
-    await interaction.reply({ content: '¡Completaste las 15 preguntas! Tu postulación fue enviada a Alto Comando para evaluación. Recibirás la decisión por MD.' });
+    await interaction.reply({ content: `¡Completaste las ${PREGUNTAS_ENTRENAMIENTO_JUNIOR.length} preguntas! Tu postulación fue enviada a Alto Comando para evaluación. Recibirás la decisión por MD.` });
   }
 };

@@ -15,7 +15,7 @@ export default {
       .setTitle(`${E.tilde || ''} Checkpoint`)
       .setDescription(
         [
-          `El checkpoint es el control de salida de cada sesión de **Roleplay** y de **Carmeet**.`,
+          `El checkpoint es el control de salida de cada **roleplay**. En un carmeet no se usa.`,
           `Sirve para que el auto del juego sea el que está matriculado, con el tuneo que te corresponde, y para que nadie salga del spawn antes de que el host lo revise.`,
           '',
           `${E.dot || '•'} Sin matrícula no hay checkpoint, y sin checkpoint no se sale del spawn.`,
@@ -34,7 +34,7 @@ export default {
         [
           `1. Matriculá el vehículo con \`/matricular registrar\` en <#1505615426305130657>.`,
           `2. Cuando el host libere la sesión, entrá al servidor y quedate en el spawn.`,
-          `3. En ese mismo canal usá \`/checkpoint hacer\` y elegí tu patente.`,
+          `3. En <#1587509366536413397> usá \`/checkpoint hacer\` y elegí tu patente.`,
           `4. El host revisa que el auto y el tuneo correspondan a tu tier. Recién ahí se sale del spawn.`,
           '',
           `Si cambiaste de auto antes de salir, hacé \`/checkpoint hacer\` de nuevo con la otra patente.`,

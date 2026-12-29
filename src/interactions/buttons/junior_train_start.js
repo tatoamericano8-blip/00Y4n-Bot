@@ -106,6 +106,6 @@ export default {
       });
     }
 
-    return interaction.editReply({ content: 'Te envié por MD la primera pregunta. Respondé las 15 en orden para completar el entrenamiento.' });
+    return interaction.editReply({ content: `Te envié por MD la primera pregunta. Respondé las ${PREGUNTAS_ENTRENAMIENTO_JUNIOR.length} en orden para completar el entrenamiento.` });
   }
 };

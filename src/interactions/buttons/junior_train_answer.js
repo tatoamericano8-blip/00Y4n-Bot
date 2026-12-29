@@ -18,7 +18,7 @@ export default {
 
     const modal = new ModalBuilder()
       .setCustomId(`junior_train_modal:${applicationId}:${index}`)
-      .setTitle(`Respuesta ${index + 1}/15`);
+      .setTitle(`Respuesta ${index + 1}/${PREGUNTAS_ENTRENAMIENTO_JUNIOR.length}`);
     const input = new TextInputBuilder()
       .setCustomId('answer')
       .setLabel('Escribí tu respuesta')

@@ -17,7 +17,7 @@ import { procesarAlquileres } from '../utils/gestorAlquileres.js';
 import { ejecutarSorteo } from '../utils/gestorLoteria.js';
 import { procesarMultasVencidas } from '../utils/gestorMultas.js';
 import { enviarRecordatorioNoSession } from '../utils/recordatoriosSesiones.js';
-import { barrerNoVerificados } from '../utils/limpiarNoVerificado.js';
+import { revisarPlazoAprendices } from '../utils/plazoAprendiz.js';
 
 const ROLE_SUSPEND_SESIONES = '1533180544630788166';
 
@@ -146,6 +146,17 @@ export default {
           );
         });
         startupLog('✅ Sistema de alquileres de casas iniciado (cada 1h).');
+      }
+
+      if (!client._plazoAprendizCron) {
+        client._plazoAprendizCron = true;
+        const correrPlazo = () =>
+          revisarPlazoAprendices(client).catch((err) =>
+            logger.error('Error en el plazo de Staff Aprendiz:', err)
+          );
+        cron.schedule('25 * * * *', correrPlazo);
+        correrPlazo();
+        startupLog('✅ Plazo de 14 días para Staff Aprendiz iniciado (cada 1h + al arrancar).');
       }
 
       if (!client._multasWarrantCron) {

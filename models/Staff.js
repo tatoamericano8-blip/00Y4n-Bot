@@ -82,6 +82,7 @@ const staffSchema = new mongoose.Schema(
     ],
 
     ingreso: { type: Date, default: Date.now },
+    aprendizDesde: { type: Date, default: null },
     despido: {
       fecha: Date,
       motivo: String,

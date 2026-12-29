@@ -72,7 +72,8 @@ async function guardarRango(interaction, usuario, nombre) {
                 $set: {
                     rango: nombre,
                     estado: 'ACTIVO',
-                    'loa.activo': false
+                    'loa.activo': false,
+                    ...(nombre === 'Staff Aprendiz' ? { aprendizDesde: new Date() } : {})
                 },
                 $setOnInsert: {
                     guildId: interaction.guildId,

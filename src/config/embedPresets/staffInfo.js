@@ -111,7 +111,7 @@ export default {
     const formatosA = embed(
       'Formatos — acceso anticipado y liberación',
       [
-        `Se mandan en el juego con \`bannersay green\`. En Discord el miembro hace \`/checkpoint hacer\` con su patente y no sale hasta que el host lo vea en \`/checkpoint lista\`. El recorrido de vehículos baneados se hace antes del siguiente aviso.`,
+        `Se mandan en el juego con \`bannersay green\`. En un roleplay, el miembro hace \`/checkpoint hacer\` en <#1587509366536413397> con su patente y no sale del spawn hasta que el host lo vea en \`/checkpoint lista\`. En un carmeet no hay checkpoint. El recorrido de vehículos baneados se hace antes del siguiente aviso.`,
         `En los corchetes se pone el dato real de esa sesión.`,
         '',
         `**Acceso anticipado** — después de \`/fastpass_swfl\`.`,

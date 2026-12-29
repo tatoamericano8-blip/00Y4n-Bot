@@ -13,7 +13,7 @@ import PermisoMatriculaExtra from '../../../models/PermisoMatriculaExtra.js';
 import { E } from '../../config/emojis.js';
 import { PRIMARIO } from '../../utils/colores.js';
 
-const CANAL_COMANDOS = '1505615426305130657';
+const CANAL_CHECKPOINT = '1587509366536413397';
 const ROL_STAFF = '1512120103771050005';
 
 function esStaff(member) {
@@ -24,7 +24,7 @@ function esStaff(member) {
 }
 
 async function sesionActiva(guildId) {
-  return Sesion.findOne({ guildId, estado: 'activa' }).sort({ fechaLanzamiento: -1, fechaInicio: -1 });
+  return Sesion.findOne({ guildId, estado: 'activa', tipo: 'rp' }).sort({ fechaLanzamiento: -1, fechaInicio: -1 });
 }
 
 function tierDelVehiculo(aviso) {
@@ -58,7 +58,7 @@ function autoDeLista(autos, patente) {
 export default {
   data: new SlashCommandBuilder()
     .setName('checkpoint')
-    .setDescription('Control de salida de la sesión: el vehículo con el que vas a rolear.')
+    .setDescription('Control de salida del roleplay: el vehículo con el que vas a rolear.')
     .addSubcommand((s) =>
       s
         .setName('hacer')
@@ -116,9 +116,9 @@ export default {
 };
 
 async function hacer(interaction) {
-  if (interaction.channelId !== CANAL_COMANDOS) {
+  if (interaction.channelId !== CANAL_CHECKPOINT) {
     return interaction.reply({
-      content: `${E.cruz || '❌'} El checkpoint se hace en <#${CANAL_COMANDOS}>.`,
+      content: `${E.cruz || '❌'} El checkpoint se hace en <#${CANAL_CHECKPOINT}>. Es solo para roleplay.`,
       flags: MessageFlags.Ephemeral
     });
   }
@@ -127,7 +127,7 @@ async function hacer(interaction) {
   if (!sesion) {
     return interaction.reply({
       content:
-        `${E.cruz || '❌'} No hay una sesión liberada. El checkpoint se hace después de que el host abra la sesión, antes de salir del spawn.`,
+        `${E.cruz || '❌'} No hay un roleplay liberado. El checkpoint no se usa en carmeets. Se hace después de que el host abra el roleplay, antes de salir del spawn.`,
       flags: MessageFlags.Ephemeral
     });
   }
@@ -193,7 +193,7 @@ async function hacer(interaction) {
           ? `\n${E.dot || '•'} Sin tier: el host revisa en el spawn que el tuneo no sea de un auto con tier.`
           : `\n${E.dot || '•'} ${textoTier(tierMiembro)}. El host revisa en el spawn que el tuneo corresponda.`;
 
-  const tipo = sesion.tipo === 'meet' ? 'Carmeet' : 'Roleplay';
+  const tipo = 'Roleplay';
   return interaction.reply({
     embeds: [
       new EmbedBuilder()
@@ -218,14 +218,14 @@ async function lista(interaction) {
   const sesion = await sesionActiva(interaction.guildId);
   if (!sesion) {
     return interaction.reply({
-      content: `${E.cruz || '❌'} No hay una sesión activa para revisar.`,
+      content: `${E.cruz || '❌'} No hay un roleplay activo. El checkpoint no se usa en carmeets.`,
       flags: MessageFlags.Ephemeral
     });
   }
   const rows = await Checkpoint.find({ guildId: interaction.guildId, sesionId: sesion.idInicio })
     .sort({ updatedAt: 1 })
     .lean();
-  const tipo = sesion.tipo === 'meet' ? 'Carmeet' : 'Roleplay';
+  const tipo = 'Roleplay';
   const cuerpo = rows.length
     ? rows
         .slice(0, 30)
@@ -254,7 +254,7 @@ async function ver(interaction) {
   const usuario = interaction.options.getUser('usuario');
   if (!sesion) {
     return interaction.reply({
-      content: `${E.cruz || '❌'} No hay una sesión activa.`,
+      content: `${E.cruz || '❌'} No hay un roleplay activo.`,
       flags: MessageFlags.Ephemeral
     });
   }
@@ -282,7 +282,7 @@ async function quitar(interaction) {
   const usuario = interaction.options.getUser('usuario');
   if (!sesion) {
     return interaction.reply({
-      content: `${E.cruz || '❌'} No hay una sesión activa.`,
+      content: `${E.cruz || '❌'} No hay un roleplay activo.`,
       flags: MessageFlags.Ephemeral
     });
   }

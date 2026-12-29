@@ -29,7 +29,11 @@ export default {
           '• Haber hosteado al menos una sesión cerrada de más de **90 minutos**.',
           '• Esa sesión debe haber alcanzado más de **12 reacciones**.',
           '',
-          'Al aceptar, recibirás por MD un cuestionario de 15 preguntas. Respondé cada una en orden. Al finalizar, tus respuestas se enviarán al canal de evaluación para que Alto Comando las revise.',
+          'Al aceptar, recibirás por MD el cuestionario. Respondé cada pregunta en orden. Al finalizar, tus respuestas se enviarán al canal de evaluación para que Alto Comando las revise.',
+          '',
+          'Una de las preguntas es el checkpoint del roleplay: para qué sirve, el canal donde se hace y cómo se revisa la patente, el tier y el tuneo.',
+          '',
+          'Tenés **14 días** desde que entraste como Staff Aprendiz. En ese plazo tenés que cumplir la cuota de **70 puntos** y terminar esta evaluación. Si se vencen y seguís siendo Aprendiz, el bot te saca del staff.',
           '',
           'La aprobación no es automática: el ascenso depende de la evaluación de tus respuestas.'
         ].join('\n')

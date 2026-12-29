@@ -65,6 +65,7 @@ export default {
                 staffData.estado = 'ACTIVO';
                 staffData.rango = RANGO_DB;
                 staffData.ingreso = new Date();
+                staffData.aprendizDesde = new Date();
                 staffData.cuotas.sesionesMeta = 3;
                 staffData.despido = undefined;
                 await staffData.save();
@@ -74,7 +75,8 @@ export default {
                     guildId: interaction.guildId,
                     rango: RANGO_DB,
                     estado: 'ACTIVO',
-                    cuotas: { sesionesMeta: 3, horasMeta: 3 }
+                    cuotas: { sesionesMeta: 3, horasMeta: 3 },
+                    aprendizDesde: new Date()
                 });
             }
 

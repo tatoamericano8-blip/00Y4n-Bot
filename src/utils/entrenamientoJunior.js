@@ -12,6 +12,7 @@ export const PREGUNTAS_ENTRENAMIENTO_JUNIOR = [
   'El host no responde y la sesión se desordena. ¿Qué hacés vos como staff de apoyo?',
   'Un jugador hace FRP leve (ej. choca a propósito una vez). ¿Cómo lo manejás en el momento?',
   'Ves a alguien usando un vehículo restringido (Tier / Hyper / moto, etc.) sin boost ni permiso del host. ¿Cómo confirmás que no puede usarlo? ¿Qué le decís y qué sanción aplicás? ¿Cuándo lo resolvés vos y cuándo lo escalás?',
+  'En un roleplay, antes de salir del spawn, ¿qué controla el checkpoint, en qué canal se hace y qué tiene que coincidir (patente, tier y tuneo)? ¿Qué hacés si no tiene tier y usa un auto con tier?',
   'Un booster con permiso válido usa un restringido, y otro sin boost usa el mismo tipo de auto. ¿Cómo tratás cada caso sin parecer arbitrario?',
   '¿Por qué es importante controlar vehículos restringidos en las sesiones de RP?',
   'Un miembro se queja de una multa o un arresto. ¿Dónde revisás la información y qué no debés prometer?',
