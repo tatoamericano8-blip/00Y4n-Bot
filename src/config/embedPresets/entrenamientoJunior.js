@@ -31,6 +31,8 @@ export default {
           '',
           'Al aceptar, recibirás por MD la primera pregunta. Se responde escribiendo en ese chat, sin botones ni ventanas. Si la respuesta cierra, el bot manda sola la siguiente. Al final, Alto Comando revisa todo.',
           '',
+          'La información está en el handbook: https://00y4ninformacion.grok.me/handbook',
+          '',
           'Una de las preguntas es el checkpoint del roleplay: para qué sirve, el canal donde se hace y cómo se revisa la patente, el tier y el tuneo.',
           '',
           'Tenés **14 días** desde que entraste como Staff Aprendiz. En ese plazo tenés que cumplir la cuota de **70 puntos** y terminar esta evaluación. Si se vencen y seguís siendo Aprendiz, el bot te saca del staff.',

@@ -9,7 +9,7 @@ export const ROL_ALTO_COMANDO = '1528870731629465752';
 export const CANAL_EVALUACION_JUNIOR = '1532865290529145043';
 export const CUESTIONARIO_TEXTO = 2;
 
-const COLOR = 0x8ae6fa;
+const HANDBOOK = 'https://00y4ninformacion.grok.me/handbook';
 
 /** Cuestionario anterior. Sigue sirviendo si alguien lo dejó a medias con el botón. */
 export const PREGUNTAS_V1 = [
@@ -195,7 +195,7 @@ export function embedPregunta(indice) {
   return new EmbedBuilder()
     .setColor(COLOR)
     .setTitle(`Entrenamiento Junior Staff · ${indice + 1}/${PREGUNTAS.length}`)
-    .setDescription(pregunta.texto)
+    .setDescription(`${pregunta.texto}\n\n[Handbook](${HANDBOOK})`)
     .setFooter({ text: 'Respondé escribiendo en este chat. Si cierra, llega la siguiente.' });
 }
 
@@ -203,7 +203,7 @@ function embedIncorrecta(pista) {
   return new EmbedBuilder()
     .setColor(0xc94b55)
     .setTitle('Esa respuesta no cierra')
-    .setDescription(`${pista}\n\nEscribí de nuevo, en este mismo chat.`)
+    .setDescription(`${pista}\n\nEscribí de nuevo, en este mismo chat.\n\n[Handbook](${HANDBOOK})`)
     .setFooter({ text: 'Formación interna · 00Y4n' });
 }
 
