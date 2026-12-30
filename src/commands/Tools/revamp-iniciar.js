@@ -77,8 +77,9 @@ export default {
 
     return interaction.editReply(
       [
-        `${E.tilde || '✅'} Se bloqueó la **vista** de **${bloqueados}** de ${CANALES_REVAMP.length} canales.`,
+        `${E.tilde || '✅'} Se bloqueó **solo la vista** de **${bloqueados}** de ${CANALES_REVAMP.length} canales.`,
         'No se eliminó ninguno.',
+        'No se sacó ningún rol y no se cambió ningún otro permiso.',
         'Quien tenga **Administrador** sigue viéndolos: Discord no permite ocultarle un canal.',
         'Para devolver la vista: `/revamp-terminar`.',
         textoFallas(fallos, ausentes)

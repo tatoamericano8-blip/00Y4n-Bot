@@ -1,8 +1,7 @@
 import {
   ChannelType,
   OverwriteType,
-  PermissionFlagsBits,
-  PermissionsBitField
+  PermissionFlagsBits
 } from 'discord.js';
 
 const VER = PermissionFlagsBits.ViewChannel;
@@ -62,77 +61,48 @@ export const CANALES_REVAMP = [
 const RAZON_BLOQUEO = 'Revamp 00Y4n: bloquear la vista. El canal no se elimina.';
 const RAZON_RESTAURAR = 'Revamp 00Y4n: devolver la vista de los canales.';
 
-function negarVista(allow, deny) {
-  const permitido = new PermissionsBitField(allow);
-  const denegado = new PermissionsBitField(deny);
-  permitido.remove(VER);
-  denegado.add(VER);
-  return { allow: permitido.bitfield, deny: denegado.bitfield };
+function estadoVista(ow) {
+  if (!ow) return 'neutral';
+  if (ow.allow?.has?.(VER) || (ow.allow?.bitfield & VER) === VER) return 'allow';
+  if (ow.deny?.has?.(VER) || (ow.deny?.bitfield & VER) === VER) return 'deny';
+  return 'neutral';
 }
 
-function permitirVista(allow, deny) {
-  const permitido = new PermissionsBitField(allow);
-  const denegado = new PermissionsBitField(deny);
-  permitido.add(VER);
-  denegado.remove(VER);
-  return { allow: permitido.bitfield, deny: denegado.bitfield };
-}
-
-export function serializarOverwrites(channel) {
-  return [...channel.permissionOverwrites.cache.values()].map((ow) => ({
-    id: ow.id,
-    type: ow.type,
-    allow: ow.allow.bitfield.toString(),
-    deny: ow.deny.bitfield.toString()
-  }));
-}
-
-/** Niega Ver canal a quien lo ve. El bot conserva la vista para poder devolverla. */
-export function overwritesBloqueados(channel, guild, botId) {
-  const mapa = new Map();
-  for (const ow of channel.permissionOverwrites.cache.values()) {
-    mapa.set(ow.id, {
-      id: ow.id,
-      type: ow.type,
-      allow: ow.allow.bitfield,
-      deny: ow.deny.bitfield
+/** Solo los que hoy pueden ver. No incluye roles que ya no ven, ni administradores. */
+export function objetivosDeVista(channel, guild) {
+  const objetivos = new Map();
+  const sumar = (id, type, ow) => {
+    if (!id || objetivos.has(id)) return;
+    objetivos.set(id, {
+      id,
+      type,
+      existia: Boolean(ow),
+      vista: estadoVista(ow)
     });
-  }
-
-  const negarRol = (id) => {
-    const prev = mapa.get(id) || { id, type: OverwriteType.Role, allow: 0n, deny: 0n };
-    const bits = negarVista(prev.allow, prev.deny);
-    mapa.set(id, { id, type: OverwriteType.Role, allow: bits.allow, deny: bits.deny });
   };
 
-  negarRol(guild.id);
+  const everyoneOw = channel.permissionOverwrites.cache.get(guild.id);
+  if (estadoVista(everyoneOw) !== 'deny') {
+    sumar(guild.id, OverwriteType.Role, everyoneOw);
+  }
+
   for (const role of guild.roles.cache.values()) {
     if (role.id === guild.id) continue;
-    const prev = mapa.get(role.id);
-    const ve =
-      role.permissions.has(VER) ||
-      role.permissions.has(PermissionFlagsBits.Administrator) ||
-      (prev && new PermissionsBitField(prev.allow).has(VER));
-    if (ve) negarRol(role.id);
+    if (role.permissions?.has?.(PermissionFlagsBits.Administrator)) continue;
+    const ow = channel.permissionOverwrites.cache.get(role.id);
+    if (estadoVista(ow) === 'deny') continue;
+    const elRolDaVista = Boolean(role.permissions?.has?.(VER));
+    const elCanalDaVista = estadoVista(ow) === 'allow';
+    if (elRolDaVista || elCanalDaVista) sumar(role.id, OverwriteType.Role, ow);
   }
 
-  for (const [id, ow] of [...mapa.entries()]) {
-    if (ow.type !== OverwriteType.Member || id === botId) continue;
-    if (!new PermissionsBitField(ow.allow).has(VER)) continue;
-    const bits = negarVista(ow.allow, ow.deny);
-    mapa.set(id, { id, type: OverwriteType.Member, allow: bits.allow, deny: bits.deny });
+  for (const ow of channel.permissionOverwrites.cache.values()) {
+    if (ow.type !== OverwriteType.Member) continue;
+    if (estadoVista(ow) !== 'allow') continue;
+    sumar(ow.id, OverwriteType.Member, ow);
   }
 
-  const bot = mapa.get(botId) || { id: botId, type: OverwriteType.Member, allow: 0n, deny: 0n };
-  const botBits = permitirVista(bot.allow, bot.deny);
-  mapa.set(botId, {
-    id: botId,
-    type: OverwriteType.Member,
-    allow: botBits.allow,
-    deny: botBits.deny
-  });
-
-  return [...mapa.values()];
+  return [...objetivos.values()];
 }
 
 function pausa(ms) {
@@ -150,7 +120,7 @@ export async function prepararCanales(guild) {
 
   for (const id of CANALES_REVAMP) {
     const canal = await canalDe(guild, id);
-    if (!canal || typeof canal.permissionOverwrites?.set !== 'function') {
+    if (!canal?.permissionOverwrites?.edit) {
       ausentes.push(id);
       continue;
     }
@@ -159,7 +129,7 @@ export async function prepararCanales(guild) {
       channelId: canal.id,
       nombre: canal.name || id,
       categoria: canal.type === ChannelType.GuildCategory,
-      overwrites: serializarOverwrites(canal)
+      cambios: objetivosDeVista(canal, guild)
     });
   }
 
@@ -171,11 +141,36 @@ export function datosGuardados(preparados) {
     channelId: item.channelId,
     nombre: item.nombre,
     categoria: item.categoria,
-    overwrites: item.overwrites
+    cambios: item.cambios
   }));
 }
 
-export async function aplicarBloqueo(guild, botId, preparados) {
+async function negarSoloVista(canal, cambio) {
+  await canal.permissionOverwrites.edit(
+    cambio.id,
+    { ViewChannel: false },
+    { type: cambio.type, reason: RAZON_BLOQUEO }
+  );
+}
+
+async function devolverSoloVista(canal, cambio) {
+  if (!cambio.existia) {
+    const ow = canal.permissionOverwrites.cache.get(cambio.id);
+    const soloLaVista = ow && ow.allow.bitfield === 0n && ow.deny.bitfield === VER;
+    if (soloLaVista) {
+      await canal.permissionOverwrites.delete(cambio.id, RAZON_RESTAURAR);
+      return;
+    }
+  }
+  const valor = cambio.vista === 'allow' ? true : cambio.vista === 'deny' ? false : null;
+  await canal.permissionOverwrites.edit(
+    cambio.id,
+    { ViewChannel: valor },
+    { type: cambio.type, reason: RAZON_RESTAURAR }
+  );
+}
+
+export async function aplicarBloqueo(_guild, _botId, preparados) {
   const ordenados = [
     ...preparados.filter((item) => !item.categoria),
     ...preparados.filter((item) => item.categoria)
@@ -185,13 +180,14 @@ export async function aplicarBloqueo(guild, botId, preparados) {
 
   for (const item of ordenados) {
     try {
-      const nuevos = overwritesBloqueados(item.canal, guild, botId);
-      await item.canal.permissionOverwrites.set(nuevos, RAZON_BLOQUEO);
+      for (const cambio of item.cambios || []) {
+        await negarSoloVista(item.canal, cambio);
+      }
       bloqueados += 1;
     } catch (error) {
       fallos.push(`${item.nombre}: ${error?.message || error}`);
     }
-    await pausa(350);
+    await pausa(250);
   }
 
   return { bloqueados, fallos };
@@ -204,25 +200,31 @@ export async function restaurarCanales(guild, guardados) {
 
   for (const item of lista) {
     const canal = await canalDe(guild, item.channelId);
-    if (!canal || typeof canal.permissionOverwrites?.set !== 'function') {
+    if (!canal?.permissionOverwrites?.edit) {
       fallos.push(`${item.nombre || item.channelId}: el canal ya no está`);
       continue;
     }
     try {
-      await canal.permissionOverwrites.set(
-        (item.overwrites || []).map((ow) => ({
-          id: ow.id,
-          type: ow.type,
-          allow: BigInt(ow.allow || '0'),
-          deny: BigInt(ow.deny || '0')
-        })),
-        RAZON_RESTAURAR
-      );
+      if (item.overwrites?.length && !item.cambios?.length) {
+        await canal.permissionOverwrites.set(
+          item.overwrites.map((ow) => ({
+            id: ow.id,
+            type: ow.type,
+            allow: BigInt(ow.allow || '0'),
+            deny: BigInt(ow.deny || '0')
+          })),
+          RAZON_RESTAURAR
+        );
+      } else {
+        for (const cambio of item.cambios || []) {
+          await devolverSoloVista(canal, cambio);
+        }
+      }
       devueltos += 1;
     } catch (error) {
       fallos.push(`${canal.name || item.channelId}: ${error?.message || error}`);
     }
-    await pausa(350);
+    await pausa(250);
   }
 
   return { devueltos, fallos };

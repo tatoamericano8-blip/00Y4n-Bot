@@ -48,7 +48,7 @@ export default {
     }
 
     return interaction.editReply(
-      `${E.tilde || '✅'} Se devolvió la vista de **${devueltos}** canales, como estaba antes del revamp. No se eliminó ninguno.${detalle}`
+      `${E.tilde || '✅'} Se devolvió **solo la vista** de **${devueltos}** canales. Los roles y el resto de permisos quedaron como estaban.${detalle}`
     );
   }
 };
