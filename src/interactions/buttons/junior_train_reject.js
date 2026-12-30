@@ -38,8 +38,14 @@ export default {
     }
 
     const original = interaction.message.embeds[0];
-    const edited = EmbedBuilder.from(original).setColor(0xe74c3c).setTitle('❌ Postulación a Junior Staff — RECHAZADA')
-      .setFooter({ text: `Rechazada por ${interaction.user.tag}` });
-    return interaction.editReply({ embeds: [edited], components: [] });
+    const embeds = interaction.message.embeds.map((embed, i) => {
+      const copia = EmbedBuilder.from(embed).setColor(0xe74c3c);
+      if (i === 0) {
+        copia.setTitle('Postulación a Junior Staff — RECHAZADA')
+          .setFooter({ text: `Rechazada por ${interaction.user.tag}` });
+      }
+      return copia;
+    });
+    return interaction.editReply({ embeds: embeds.length ? embeds : [EmbedBuilder.from(original)], components: [] });
   }
 };

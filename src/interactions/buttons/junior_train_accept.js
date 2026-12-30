@@ -46,9 +46,15 @@ export default {
       await member.send({ embeds: [dm] }).catch(() => null);
 
       const original = interaction.message.embeds[0];
-      const edited = EmbedBuilder.from(original).setColor(0x2ecc71).setTitle('✅ Postulación a Junior Staff — APROBADA')
-        .setFooter({ text: `Aprobada por ${interaction.user.tag}` });
-      await interaction.editReply({ embeds: [edited], components: [] });
+      const embeds = interaction.message.embeds.map((embed, i) => {
+        const copia = EmbedBuilder.from(embed).setColor(0x2ecc71);
+        if (i === 0) {
+          copia.setTitle('Postulación a Junior Staff — APROBADA')
+            .setFooter({ text: `Aprobada por ${interaction.user.tag}` });
+        }
+        return copia;
+      });
+      await interaction.editReply({ embeds: embeds.length ? embeds : [EmbedBuilder.from(original)], components: [] });
     } catch (error) {
       app.status = 'submitted';
       app.reviewerId = null;

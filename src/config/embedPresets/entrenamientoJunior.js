@@ -29,7 +29,7 @@ export default {
           '• Haber hosteado al menos una sesión cerrada de más de **90 minutos**.',
           '• Esa sesión debe haber alcanzado más de **12 reacciones**.',
           '',
-          'Al aceptar, recibirás por MD el cuestionario. Respondé cada pregunta en orden. Al finalizar, tus respuestas se enviarán al canal de evaluación para que Alto Comando las revise.',
+          'Al aceptar, recibirás por MD la primera pregunta. Se responde escribiendo en ese chat, sin botones ni ventanas. Si la respuesta cierra, el bot manda sola la siguiente. Al final, Alto Comando revisa todo.',
           '',
           'Una de las preguntas es el checkpoint del roleplay: para qué sirve, el canal donde se hace y cómo se revisa la patente, el tier y el tuneo.',
           '',

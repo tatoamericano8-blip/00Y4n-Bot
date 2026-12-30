@@ -8,6 +8,7 @@ import { procesarAntiMassPing } from '../utils/antiMassPing.js';
 import { intentarInicioPorTexto } from '../utils/inicioPorTexto.js';
 import { intentarCierrePorTexto } from '../utils/cierrePorTexto.js';
 import { intentarModeracionPorTexto } from '../utils/moderacionPrefijo.js';
+import { procesarRespuestaEntrenamiento } from '../utils/entrenamientoJunior.js';
 
 const BOOST_MSG_TYPES = new Set([
   MessageType.UserPremiumGuildSubscription,
@@ -32,8 +33,16 @@ export default {
         return;
       }
 
-      // Contar y procesar solo mensajes de usuarios en servidores (todos los canales)
-      if (message.author.bot || !message.guild) return;
+      if (message.author?.bot) return;
+
+      if (!message.guild) {
+        try {
+          await procesarRespuestaEntrenamiento(message);
+        } catch (e) {
+          logger.error('Error en la respuesta del entrenamiento Junior:', e);
+        }
+        return;
+      }
 
       try {
         if (await intentarInicioPorTexto(message)) return;

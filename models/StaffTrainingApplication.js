@@ -10,6 +10,7 @@ const schema = new mongoose.Schema({
     index: true
   },
   answers: { type: [String], default: [] },
+  cuestionario: { type: Number, default: 1 },
   stats: {
     sessionId: String,
     durationMin: Number,

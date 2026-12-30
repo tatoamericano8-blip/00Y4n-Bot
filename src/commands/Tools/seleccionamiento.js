@@ -13,6 +13,7 @@ const CHANNEL_LOGS = '1505015805891579934';
 const CHANNEL_AJUSTES = '1533129012694749385';
 const CANAL_CHECKPOINT = '1587509366536413397';
 const LINK_MANUAL = 'https://00y4ninformacion.grok.me/manual';
+const LINK_HANDBOOK = 'https://00y4ninformacion.grok.me/handbook';
 
 const CANALES_STAFF = [
     ['1513263651757359134', 'staff-info'],
@@ -147,12 +148,11 @@ export default {
                                 `**Cuota**\n` +
                                 `Cada bloque de 2 horas: host **23**, co-host **15**, supervisión **13**. Un ticket suma **7.5**. El mínimo es **70** y el tope de la semana es **100**.\n\n` +
                                 `**Evaluación**\n` +
-                                `Está en el canal de entrenamiento. Para empezarla tenés que haber cerrado una sesión de más de **90 minutos** con más de **12 reacciones**. El cuestionario llega por MD. Alto Comando lo revisa. No asciende solo.\n\n` +
+                                `Está en el canal de entrenamiento. Para empezarla tenés que haber cerrado una sesión de más de **90 minutos** con más de **12 reacciones**. El cuestionario llega por MD y se responde escribiendo ahí. Alto Comando lo revisa. No asciende solo.\n\n` +
                                 `**Canales**\n${canales}\n\n` +
                                 `**Manual**\n` +
-                                `[Manual de staff](${LINK_MANUAL})\n` +
-                                `${LINK_MANUAL}\n` +
-                                `Leelo antes de tomar una sesión. Ahí está cómo se hostea, cómo se modera y cómo se cierra.`
+                                `[Manual de staff](${LINK_MANUAL}) · [Handbook](${LINK_HANDBOOK})\n` +
+                                `Leelos antes de tomar una sesión. Ahí está cómo se hostea, cómo se modera y cómo se cierra.`
                             )
                             .setFooter({ text: 'Southwest Florida Comunidad 00Y4n' })
                     ]

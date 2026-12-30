@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import './utils/parcheColorEmbed.js';
 import './utils/parcheFooterEmbed.js';
-import { Client, Collection, GatewayIntentBits } from 'discord.js';
+import { Client, Collection, GatewayIntentBits, Partials } from 'discord.js';
 import { REST } from '@discordjs/rest';
 import express from 'express';
 import cron from 'node-cron';
@@ -35,6 +35,7 @@ class TitanBot extends Client {
       GatewayIntentBits.GuildMessages,
       GatewayIntentBits.GuildMessageReactions,
       GatewayIntentBits.MessageContent,
+      GatewayIntentBits.DirectMessages,
       GatewayIntentBits.GuildVoiceStates,
       GatewayIntentBits.GuildModeration,
       GatewayIntentBits.GuildPresences,
@@ -42,6 +43,7 @@ class TitanBot extends Client {
 
     super({
       intents,
+      partials: [Partials.Channel],
       rest: { timeout: 20000 },
       failIfNotExists: false,
     });
