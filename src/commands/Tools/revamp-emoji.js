@@ -150,11 +150,24 @@ export default {
       });
     }
 
-    enCurso.add(interaction.guildId);
-    const inicio = Date.now();
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    return ejecutarRevampEmoji(interaction, color, prefijo, nuevo);
+  }
+};
 
-    try {
+export async function ejecutarRevampEmoji(interaction, color, prefijo, nuevo) {
+  if (enCurso.has(interaction.guildId)) {
+    const content = 'Ya hay un revamp de emojis corriendo en este servidor. Esperá a que termine el lote.';
+    if (interaction.deferred || interaction.replied) return interaction.editReply({ content });
+    return interaction.reply({ content, flags: MessageFlags.Ephemeral });
+  }
+
+  enCurso.add(interaction.guildId);
+  const inicio = Date.now();
+  if (!interaction.deferred && !interaction.replied) {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  }
+
+  try {
       const lista = await interaction.guild.emojis.fetch().catch(() => null);
       const trabajos = [...(lista?.values() || [])]
         .filter((emoji) => emoji.name?.toLowerCase().startsWith(prefijo))
@@ -257,8 +270,8 @@ export default {
       if (errores.length) cierre.push(errores.slice(0, 10).join('\n'));
       await avisar(interaction, cierre.join('\n'));
       await interaction.editReply({ content: 'Terminó. El detalle está en el canal.' }).catch(() => null);
-    } finally {
-      enCurso.delete(interaction.guildId);
-    }
+  } finally {
+    enCurso.delete(interaction.guildId);
   }
-};
+}
+
