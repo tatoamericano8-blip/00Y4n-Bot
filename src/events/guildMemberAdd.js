@@ -11,6 +11,7 @@ import { PRIMARIO } from '../utils/colores.js';
 import { E } from '../config/emojis.js';
 import { buildBienvenidaSPEmbeds } from '../config/embedPresets/serviciosPublicosBienvenida.js';
 import { quitarNoVerificadoSiCiudadano } from '../utils/limpiarNoVerificado.js';
+import { aplicarVerificacionBloxlink } from '../utils/verificarBloxlink.js';
 
 /** Bienvenida personalizada 00Y4n (Southwest Florida) */
 const GUILD_00Y4N = '1451939725308067842';
@@ -33,6 +34,18 @@ export default {
         quitarNoVerificadoSiCiudadano(member).catch((error) => {
           logger.warn(`[no-verificado] ${member.id}: ${error.message}`);
         });
+
+        if (guild.id === GUILD_00Y4N && !user.bot) {
+          aplicarVerificacionBloxlink(member)
+            .then((resultado) => {
+              if (!resultado.ok && !['not_linked', 'bot'].includes(resultado.reason)) {
+                logger.warn(`[bloxlink-join] ${member.id}: ${resultado.reason}`);
+              }
+            })
+            .catch((error) => {
+              logger.warn(`[bloxlink-join] ${member.id}: ${error?.message || error}`);
+            });
+        }
 
         const config = await getGuildConfig(member.client, guild.id);
         const welcomeConfig = await getWelcomeConfig(member.client, guild.id);
@@ -63,7 +76,7 @@ export default {
                             .setTitle(`${E.saludo} __Bienvenido/a a Southwest Florida Comunidad 00Y4n ™__`)
                             .setDescription(
                                 `${E.dot} Bienvenido/a a **Southwest Florida Comunidad 00Y4n ™**.\n\n` +
-                                `Para convertirte en ciudadano y obtener acceso al servidor, verifica tu cuenta en <#1512614400413139045> (si te aparece #sin-acceso ya estas verificado) y lee las **Reglas** y las **Directrices** del servidor.\n\n` +
+                                `Si ya vinculaste Roblox en blox.link, recibís **Ciudadano** al entrar. Si no, verificá en <#1512614400413139045> y leé las **Reglas** y las **Directrices** del servidor.\n\n` +
                                 `-# ${E.flechareplica} **¿Necesitas ayuda?** Contacta a un miembro de __Alto Comando__ y te asistirán.`
                             )
                             .setImage(IMAGEN_BIENVENIDA)

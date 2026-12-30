@@ -24,14 +24,15 @@ export default {
         [
           E.logo + ' Bienvenido a **Southwest Florida 00Y4n**.',
           '',
-          E.dot + ' Para acceder al resto del servidor tenés que **vincular tu cuenta de Roblox** con Bloxlink y luego apretar el botón de abajo.',
+          'Para entrar, tu Discord tiene que estar vinculado a tu **usuario de Roblox** con Bloxlink.',
           '',
-          '**Pasos:**',
+          '**Pasos**',
           E.uno + '. Abrí [blox.link](https://blox.link) e iniciá sesión con Discord.',
-          E.dos + '. Entrá a **Verification**, seleccioná este servidor y vinculá tu Roblox (juego o código).',
+          E.dos + '. En **Verification**, elegí este servidor y vinculá tu Roblox.',
           E.tres + '. Volvé acá y apretá **Verificar con Bloxlink**.',
           '',
-          E.flechareplica + ' Si ya estás vinculado, el botón te da el rol **Ciudadano** al instante.'
+          E.flechareplica + ' Si ya estabas vinculado, el rol **Ciudadano** llega al entrar. El apodo queda con tu usuario de Roblox.',
+          E.dot + ' **Ayuda** explica los pasos en el servidor. Si la página no carga, usá el otro botón.'
         ].join('\n')
       )
       .setFooter({ text: '00Y4n · Verificación con Bloxlink' })
@@ -41,11 +42,15 @@ export default {
       new ButtonBuilder()
         .setCustomId('verificar_bloxlink_swfl')
         .setLabel('Verificar con Bloxlink')
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId('verificar_bloxlink_ayuda')
+        .setLabel('Ayuda')
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
-        .setLabel('Necesito ayuda')
+        .setLabel('Abrir blox.link')
         .setStyle(ButtonStyle.Link)
-        .setURL('https://blox.link/support')
+        .setURL('https://blox.link')
     );
 
     return { embeds: [embed], components: [row] };
