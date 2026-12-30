@@ -2,26 +2,54 @@ import { AttachmentBuilder, ChannelType, MessageFlags, SlashCommandBuilder } fro
 
 const ROL_ALTO_COMANDO = '1528870731629465752';
 
+function nombreDe(cosa) {
+  const nombre = cosa?.name;
+  return (typeof nombre === 'string' && nombre.trim() ? nombre : 'sin nombre').replace(/```/g, '\'\'\'');
+}
+
 function marcarCanal(canal) {
-  if (canal.isVoiceBased()) return canal.type === ChannelType.GuildStageVoice ? 'escenario' : 'voz';
-  if (canal.type === ChannelType.GuildAnnouncement) return 'anuncio';
-  if (canal.type === ChannelType.GuildForum) return 'foro';
-  if (canal.isTextBased()) return 'texto';
+  try {
+    if (typeof canal.isVoiceBased === 'function' && canal.isVoiceBased()) {
+      return canal.type === ChannelType.GuildStageVoice ? 'escenario' : 'voz';
+    }
+    if (canal.type === ChannelType.GuildAnnouncement) return 'anuncio';
+    if (canal.type === ChannelType.GuildForum || canal.type === ChannelType.GuildMedia) return 'foro';
+    if (typeof canal.isTextBased === 'function' && canal.isTextBased()) return 'texto';
+  } catch {
+    return 'otro';
+  }
   return 'otro';
 }
 
 function lineaCanal(canal) {
-  return `  [${marcarCanal(canal)}] ${canal.name} | ${canal.id}`;
+  return `  [${marcarCanal(canal)}] ${nombreDe(canal)} | ${canal.id}`;
+}
+
+function ordenar(lista) {
+  return lista.sort((a, b) => {
+    const pa = Number(a.rawPosition) || 0;
+    const pb = Number(b.rawPosition) || 0;
+    return pa - pb || nombreDe(a).localeCompare(nombreDe(b), 'es');
+  });
+}
+
+function canalesUtiles(coleccion) {
+  return [...coleccion.values()].filter((canal) => {
+    if (!canal || typeof canal.id !== 'string') return false;
+    if (typeof canal.isThread === 'function' && canal.isThread()) return false;
+    return true;
+  });
 }
 
 function armarCanales(guild, canales) {
-  const lista = [...canales.values()].filter((canal) => !canal.isThread());
-  const sueltos = lista
-    .filter((canal) => !canal.parentId && canal.type !== ChannelType.GuildCategory)
-    .sort((a, b) => a.rawPosition - b.rawPosition || a.name.localeCompare(b.name, 'es'));
-  const categorias = lista
-    .filter((canal) => canal.type === ChannelType.GuildCategory)
-    .sort((a, b) => a.rawPosition - b.rawPosition || a.name.localeCompare(b.name, 'es'));
+  const lista = canalesUtiles(canales);
+  const idsCategoria = new Set(
+    lista.filter((canal) => canal.type === ChannelType.GuildCategory).map((canal) => canal.id)
+  );
+  const sueltos = ordenar(
+    lista.filter((canal) => canal.type !== ChannelType.GuildCategory && (!canal.parentId || !idsCategoria.has(canal.parentId)))
+  );
+  const categorias = ordenar(lista.filter((canal) => canal.type === ChannelType.GuildCategory));
 
   const lineas = [];
   if (sueltos.length) {
@@ -31,10 +59,8 @@ function armarCanales(guild, canales) {
   }
 
   for (const categoria of categorias) {
-    lineas.push(`[categoría] ${categoria.name} | ${categoria.id}`);
-    const hijos = lista
-      .filter((canal) => canal.parentId === categoria.id)
-      .sort((a, b) => a.rawPosition - b.rawPosition || a.name.localeCompare(b.name, 'es'));
+    lineas.push(`[categoría] ${nombreDe(categoria)} | ${categoria.id}`);
+    const hijos = ordenar(lista.filter((canal) => canal.parentId === categoria.id));
     lineas.push(...hijos.map(lineaCanal));
     lineas.push('');
   }
@@ -43,13 +69,51 @@ function armarCanales(guild, canales) {
   return {
     total: canalesContados,
     contenido: [
-      `LISTA DE CANALES — ${guild.name}`,
+      `LISTA DE CANALES — ${nombreDe(guild)}`,
       `Canales: ${canalesContados} · Categorías: ${categorias.length}`,
       'Formato: [tipo] nombre | id',
       '',
       ...lineas
     ].join('\n').trimEnd() + '\n'
   };
+}
+
+function partir(texto, max) {
+  const lineas = texto.split('\n');
+  const trozos = [];
+  let actual = '';
+  for (const linea of lineas) {
+    const pieza = linea.length > max ? linea.slice(0, max) : linea;
+    if (actual && actual.length + pieza.length + 1 > max) {
+      trozos.push(actual);
+      actual = pieza;
+    } else {
+      actual = actual ? `${actual}\n${pieza}` : pieza;
+    }
+  }
+  if (actual) trozos.push(actual);
+  return trozos.length ? trozos : [''];
+}
+
+async function responder(interaction, resumen, contenido, archivoNombre) {
+  const archivo = new AttachmentBuilder(Buffer.from(contenido, 'utf8'), { name: archivoNombre });
+  try {
+    await interaction.editReply({ content: resumen, files: [archivo] });
+    return;
+  } catch (error) {
+    console.error('[lista-roles] No se pudo adjuntar el archivo:', error);
+  }
+
+  const trozos = partir(contenido, 1700);
+  await interaction.editReply({
+    content: `${resumen}\n\`\`\`\n${trozos[0]}\n\`\`\``
+  });
+  for (const trozo of trozos.slice(1)) {
+    await interaction.followUp({
+      content: `\`\`\`\n${trozo}\n\`\`\``,
+      flags: MessageFlags.Ephemeral
+    });
+  }
 }
 
 export default {
@@ -76,42 +140,48 @@ export default {
 
     try {
       if (sub === 'canales') {
-        const canales = await interaction.guild.channels.fetch();
+        let canales = interaction.guild.channels.cache;
+        try {
+          const frescos = await interaction.guild.channels.fetch();
+          if (frescos?.size) canales = frescos;
+        } catch (error) {
+          console.error('[lista-roles] channels.fetch:', error);
+        }
         const { total, contenido } = armarCanales(interaction.guild, canales);
-        const archivo = new AttachmentBuilder(Buffer.from(contenido, 'utf8'), {
-          name: 'lista-canales-00Y4n.txt',
-          description: 'Canales de texto, de voz y categorías, con sus IDs.'
-        });
-        return interaction.editReply({
-          content: `Lista de canales generada. **${total}** canales, con categorías.\nFormato: \`[tipo] nombre | id\``,
-          files: [archivo]
-        });
+        return responder(
+          interaction,
+          `Lista de canales generada. **${total}** canales, con categorías.\nFormato: \`[tipo] nombre | id\``,
+          contenido,
+          'lista-canales-00Y4n.txt'
+        );
       }
 
-      const roles = await interaction.guild.roles.fetch();
-      const lista = roles
-        .sort((a, b) => b.position - a.position || a.name.localeCompare(b.name, 'es'))
-        .map((role) => {
-          const nombre = role.id === interaction.guild.id ? '@everyone' : role.name;
-          return `${nombre} | ${role.id}`;
-        });
+      let roles = interaction.guild.roles.cache;
+      try {
+        const frescos = await interaction.guild.roles.fetch();
+        if (frescos?.size) roles = frescos;
+      } catch (error) {
+        console.error('[lista-roles] roles.fetch:', error);
+      }
+      const lista = [...roles.values()]
+        .filter((role) => role && typeof role.id === 'string')
+        .sort((a, b) => (Number(b.position) || 0) - (Number(a.position) || 0) || nombreDe(a).localeCompare(nombreDe(b), 'es'));
       const contenido = [
-        `LISTA COMPLETA DE ROLES — ${interaction.guild.name}`,
+        `LISTA COMPLETA DE ROLES — ${nombreDe(interaction.guild)}`,
         `Total: ${lista.length} roles`,
         '',
-        ...lista
+        ...lista.map((role) => `${role.id === interaction.guild.id ? '@everyone' : nombreDe(role)} | ${role.id}`)
       ].join('\n');
-      const archivo = new AttachmentBuilder(Buffer.from(contenido, 'utf8'), {
-        name: 'lista-roles-00Y4n.txt',
-        description: 'Todos los roles del servidor con sus IDs.'
-      });
-      return interaction.editReply({
-        content: `Lista de roles generada. **${lista.length}** roles.\nFormato: \`Nombre del rol | ID\``,
-        files: [archivo]
-      });
+      return responder(
+        interaction,
+        `Lista de roles generada. **${lista.length}** roles.\nFormato: \`Nombre del rol | ID\``,
+        contenido,
+        'lista-roles-00Y4n.txt'
+      );
     } catch (error) {
       console.error('[lista-roles] Error:', error);
-      return interaction.editReply('No se pudo generar la lista. Revisá que el bot pueda ver los canales y los roles, e intentá de nuevo.');
+      const detalle = String(error?.message || error).slice(0, 300);
+      return interaction.editReply(`No se pudo generar la lista. No es un permiso.\n\`${detalle}\``);
     }
   }
 };
