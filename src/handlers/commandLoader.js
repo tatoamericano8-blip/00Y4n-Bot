@@ -278,31 +278,13 @@ export async function registerCommands(client, guildId) {
             
             try {
                 logger.info(`Registering ${commandsToRegister.length} new commands...`);
-                
                 await guild.commands.set(commandsToRegister);
-                
                 logger.info(`Successfully registered ${commandsToRegister.length} guild commands`);
-                
-                const registeredCommands = await guild.commands.fetch();
-                if (registeredCommands.size !== commandsToRegister.length) {
-                    logger.warn(`Warning: Expected ${commandsToRegister.length} commands, but Discord reports ${registeredCommands.size} registered`);
-                } else {
-                    logger.info(`Verification passed: ${registeredCommands.size} commands successfully registered`);
-                }
-                
             } catch (error) {
-                logger.error('Failed to register commands:', error);
-                
-                if (existingCommands.size > 0) {
-                    logger.info('Attempting to restore previous commands due to registration failure...');
-                    try {
-                        await guild.commands.set(existingCommands.map(cmd => cmd));
-                        logger.info('Successfully restored previous commands');
-                    } catch (restoreError) {
-                        logger.error('Failed to restore previous commands:', restoreError);
-                    }
-                }
-                
+                const detalle = error?.rawError
+                    ? JSON.stringify(error.rawError).slice(0, 1500)
+                    : (error?.message || String(error));
+                logger.error('Failed to register commands: ' + detalle);
                 throw error;
             }
         } else {

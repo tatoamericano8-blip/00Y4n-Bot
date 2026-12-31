@@ -45,8 +45,7 @@ async function aplicarCambioCuota(interaction, signo) {
     if (sinTiempo && sinSesiones) {
       return interaction.editReply({
         content:
-          E.cruz + ' Debes especificar al menos un valor.
-' +
+          E.cruz + ' Debes especificar al menos un valor.\n' +
           'Ejemplo: `puntos: 7` · `sesiones_organizadas: 1` · tiempo `horas: 2` + `minutos: 41`'
       });
     }
@@ -61,8 +60,7 @@ async function aplicarCambioCuota(interaction, signo) {
     ) {
       return interaction.editReply({
         content:
-          E.cruz + ' El valor debe ser mayor a **0**.
-' +
+          E.cruz + ' El valor debe ser mayor a **0**.\n' +
           'Ejemplo: `puntos: 7` o `horas: 3` y `minutos: 56`.'
       });
     }
