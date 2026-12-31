@@ -7,7 +7,7 @@ const FOOTER = 'Southwest Florida Comunidad 00Y4n';
 
 export default {
   id: 'cuota_requisitos',
-  label: 'Cuota · Requisitos',
+  label: 'Cuota Requisitos',
   description: 'Cuota semanal de cada rango',
 
   build() {

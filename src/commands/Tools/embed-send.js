@@ -67,26 +67,8 @@ export default {
         .setName('preset')
         .setDescription('Qué embed publicar')
         .setRequired(true)
-        .setAutocomplete(true)
+        .addChoices(...listPresetChoices())
     ),
-
-  async autocomplete(interaction) {
-    const q = String(interaction.options.getFocused() || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-    const all = listPresetChoices();
-    const filtrados = q
-      ? all.filter((c) => {
-          const nombre = `${c.name} ${c.value}`
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
-          return nombre.includes(q);
-        })
-      : all;
-    return interaction.respond(filtrados.slice(0, 25)).catch(() => null);
-  },
 
   async execute(interaction) {
     if (!puedeUsarEmbedSend(interaction.member)) {

@@ -62,8 +62,15 @@ export function getPreset(id) {
 }
 
 export function listPresetChoices() {
-  return EMBED_PRESETS.map((p) => ({
-    name: p.label.slice(0, 100),
-    value: p.id
-  }));
+  // Discord acepta 25 opciones. El mapa queda fuera del menú para que entre la cuota.
+  const fueraDelMenu = new Set(['mapa_roleplay_especial']);
+  const todos = EMBED_PRESETS
+    .filter((p) => !fueraDelMenu.has(p.id))
+    .map((p) => ({
+      name: String(p.label || p.id).slice(0, 100),
+      value: p.id
+    }));
+  const cuota = todos.filter((c) => c.value === 'cuota_requisitos');
+  const resto = todos.filter((c) => c.value !== 'cuota_requisitos');
+  return [...cuota, ...resto].slice(0, 25);
 }
