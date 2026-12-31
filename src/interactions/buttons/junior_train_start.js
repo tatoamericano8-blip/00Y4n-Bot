@@ -52,16 +52,22 @@ export default {
       });
     }
 
-    const existing = await StaffTrainingApplication.findOne({
+    const pendiente = await StaffTrainingApplication.findOne({
       guildId: interaction.guildId,
       userId: interaction.user.id,
-      status: { $in: ['in_progress', 'submitted', 'processing_accept', 'processing_reject'] }
+      status: { $in: ['submitted', 'processing_accept', 'processing_reject'] }
     });
-    if (existing) {
-      return interaction.editReply({ content: existing.status === 'submitted'
-        ? 'Ya tenés una postulación pendiente de evaluación.'
-        : 'Ya tenés un entrenamiento iniciado o en proceso.' });
+    if (pendiente) {
+      return interaction.editReply({
+        content: 'Ya enviaste el entrenamiento. Alto Comando lo está revisando. Si lo rechazan, vas a poder hacerlo de nuevo.'
+      });
     }
+
+    const viejo = await StaffTrainingApplication.deleteMany({
+      guildId: interaction.guildId,
+      userId: interaction.user.id,
+      status: 'in_progress'
+    });
 
     const channel = await interaction.guild.channels.fetch(CANAL_EVALUACION_JUNIOR).catch(() => null);
     if (!channel?.isTextBased()) {
@@ -91,8 +97,11 @@ export default {
       });
     }
 
+    const reinicio = viejo.deletedCount > 0;
     return interaction.editReply({
-      content: `Te envié por MD la primera de ${PREGUNTAS.length} preguntas. Respondé escribiendo en ese chat. Si la respuesta cierra, llega sola la siguiente.`
+      content: reinicio
+        ? `Cancelé el intento que había quedado en curso y te envié de nuevo la primera de ${PREGUNTAS.length} preguntas por MD. Respondé escribiendo en ese chat.`
+        : `Te envié por MD la primera de ${PREGUNTAS.length} preguntas. Respondé escribiendo en ese chat. Si la respuesta cierra, llega sola la siguiente.`
     });
   }
 };
