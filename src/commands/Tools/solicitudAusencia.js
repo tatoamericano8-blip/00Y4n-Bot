@@ -6,16 +6,10 @@ import {
   ButtonStyle,
   MessageFlags
 } from 'discord.js';
+import { resolverFechasLoa, textoFecha, isoFecha } from '../../utils/gestorLoa.js';
 
 const ROLE_STAFF = '1512120103771050005';
 const CHANNEL_LOA = '1505015938544701490';
-
-function normalizarFechaId(str) {
-  return String(str || '')
-    .trim()
-    .replace(/\s+/g, '')
-    .replace(/\//g, '-');
-}
 
 export default {
   data: new SlashCommandBuilder()
@@ -24,13 +18,13 @@ export default {
     .addStringOption(opt =>
       opt
         .setName('inicio')
-        .setDescription('Fecha de inicio (ej. 02/09 o 02-09).')
+        .setDescription('Fecha de inicio, día/mes (ej. 31/12).')
         .setRequired(true)
     )
     .addStringOption(opt =>
       opt
         .setName('fin')
-        .setDescription('Fecha de regreso (ej. 12/09 o 12-09).')
+        .setDescription('Fecha de fin, día/mes (ej. 15/01). La LOA termina ese día.')
         .setRequired(true)
     )
     .addStringOption(opt =>
@@ -68,6 +62,14 @@ export default {
         });
       }
 
+      const rango = resolverFechasLoa(fechaInicio, fechaFin);
+      if (!rango.ok) {
+        return interaction.reply({
+          content: rango.error,
+          flags: MessageFlags.Ephemeral
+        });
+      }
+
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
       let loaChannel =
@@ -100,18 +102,16 @@ export default {
         .setThumbnail(interaction.user.displayAvatarURL({ size: 256 }))
         .setDescription(
           `> **Solicitante:** <@${interaction.user.id}> (\`${interaction.user.id}\`)\n` +
-            `> **Inicio:** \`${fechaInicio}\` | **Fin:** \`${fechaFin}\`\n` +
+            `> **Inicio:** \`${textoFecha(rango.inicio)}\` | **Fin:** \`${textoFecha(rango.fin)}\`\n` +
             `> **Motivo:** ${motivo}\n\n` +
             `*Un miembro de Alto Comando debe revisar esta solicitud.*`
         )
         .setFooter({ text: '00Y4n Comunidad SWFL \u00b7 Sistema de Ausencias' })
         .setTimestamp();
 
-      const inicioId = normalizarFechaId(fechaInicio);
-      const finId = normalizarFechaId(fechaFin);
       const botones = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setCustomId(`loa_approve:${interaction.user.id}:${inicioId}:${finId}`)
+          .setCustomId(`loa_approve:${interaction.user.id}:${isoFecha(rango.inicio)}:${isoFecha(rango.fin)}`)
           .setLabel('Aprobar LOA')
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()

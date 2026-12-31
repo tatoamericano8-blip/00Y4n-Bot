@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import mongoose from 'mongoose';
-import { parseFechaFlexible } from '../../utils/gestorLoa.js';
+import { parseFechaFlexible, resolverFechasLoa } from '../../utils/gestorLoa.js';
 import { E } from '../../config/emojis.js';
 
 const ROLE_LOA = '1532459272690991318';
@@ -70,8 +70,18 @@ export default {
 
       const inicioArg = args?.[1] || null;
       const finArg = args?.[2] || null;
-      const inicioParsed = parseFechaFlexible(inicioArg) || new Date();
-      const finParsed = parseFechaFlexible(finArg);
+      const rango = resolverFechasLoa(inicioArg, finArg);
+      const inicioParsed = rango.ok
+        ? rango.inicio
+        : parseFechaFlexible(inicioArg, { finDelDia: false }) || new Date();
+      const finParsed = rango.ok ? rango.fin : parseFechaFlexible(finArg, { finDelDia: true });
+
+      if (!finParsed) {
+        return interaction.followUp({
+          content: E.cruz + ' No pude leer la fecha de fin. Pedile que vuelva a enviar la solicitud con día/mes, por ejemplo `15/01`.',
+          ephemeral: true
+        });
+      }
 
       if (Staff) {
         await Staff.findOneAndUpdate(
