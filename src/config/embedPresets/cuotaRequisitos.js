@@ -21,7 +21,7 @@ export default {
       .setTitle(`${E.aestrellas || ''} Southwest Florida 00Y4n — Requisitos de cuota`)
       .setDescription(
         [
-          `${E.dot || '•'} Para que el staff se mantenga activo, cada rango tiene una cuota semanal. Se aprueba con **una** de las dos vías: las horas de host, **o** las horas de co-host. De Coordinador de Staff para arriba, la vía de co-host también pide supervisión.`,
+          `${E.dot || '•'} Para que el staff se mantenga activo, cada rango tiene una cuota semanal. Quedás **aprobado** con **una** de las dos vías: las horas de host, **o** las horas de co-host. De Coordinador de Staff para arriba, la vía de co-host también pide supervisión. Tickets y tiempo de servicio no aprueban.`,
           '',
           ...lineas,
           '',

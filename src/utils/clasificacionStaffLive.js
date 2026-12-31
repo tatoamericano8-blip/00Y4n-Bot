@@ -2,18 +2,11 @@ import { EmbedBuilder } from 'discord.js';
 import Staff from '../../models/Staff.js';
 import { getFromDb, setInDb, deleteFromDb } from './database.js';
 import { obtenerRangoDeUsuario } from './rangoStaff.js';
-import { formatearHoras } from './formatearTiempo.js';
-import { sesionesSemana } from './metasCuota.js';
-import { calcularScore } from './scoreCuota.js';
+import { sesionesSemana, horasActividad, textoHoras, textoRequisito } from './metasCuota.js';
+import { calcularScore, evaluarCumplimiento } from './scoreCuota.js';
 
 const KEY = (guildId) => `staff:clasificacion:live:${guildId}`;
 const TOP_MAX = 25;
-/** Muestra créditos decimales sin basura flotante */
-function fmtNum(n) {
-  const x = Number(n) || 0;
-  if (Number.isInteger(x)) return String(x);
-  return (Math.round(x * 100) / 100).toString();
-}
 const pendingTimers = new Map();
 const ROL_STAFF = '1512120103771050005';
 
@@ -83,59 +76,67 @@ export async function construirRankingSemanal(guild) {
 
   const enriquecidos = await Promise.all(
     listaActiva.map(async (staff) => {
-      const { rango } = await obtenerRangoDeUsuario(
+      const { rango, member } = await obtenerRangoDeUsuario(
         guild,
         staff.userId,
         staff.rango || 'Sin rango'
       );
       const cuotas = staff.cuotas || {};
-      const host = Number(cuotas.sesionesOrganizadas) || 0;
-      const cohost = Number(cuotas.sesionesCohost) || 0;
-      const sup = Number(cuotas.sesionesSupervisadas) || 0;
-      const tickets = Number(cuotas.ticketsCerrados) || 0;
-      const horas = Number(cuotas.horasServicio) || 0;
+      const horas = horasActividad(cuotas);
       const ses = sesionesSemana(cuotas);
+      const roleIds = member?.roles?.cache ? [...member.roles.cache.keys()] : [];
+      const evalC = evaluarCumplimiento(staff, rango, roleIds);
       const score = calcularScore(cuotas, rango);
       const enLoa = staff.estado === 'LOA' || staff.loa?.activo === true;
       const racha = Number(staff.rachaActual) || Number(staff.racha) || 0;
 
+      let estado = 'Pendiente';
+      if (evalC.cumplio === true) estado = 'Aprobado';
+      else if (evalC.enLoa) estado = 'Exento (LOA)';
+      else if (evalC.cuota?.entrenamiento) estado = 'Entrenamiento';
+      else if (evalC.cumplio === null) estado = 'Exento';
+
       return {
         userId: staff.userId,
         rango,
-        host,
-        cohost,
-        sup,
-        tickets,
         horas,
         ses,
         score,
+        estado,
+        requisito: textoRequisito(evalC.cuota),
         enLoa,
-        racha
+        racha,
+        aprobado: evalC.cumplio === true
       };
     })
   );
 
   enriquecidos.sort((a, b) => {
+    if (a.aprobado !== b.aprobado) return a.aprobado ? -1 : 1;
     if (b.score !== a.score) return b.score - a.score;
-    if (b.ses !== a.ses) return b.ses - a.ses;
-    if (b.tickets !== a.tickets) return b.tickets - a.tickets;
-    return b.horas - a.horas;
+    return b.horas.host - a.horas.host;
   });
 
   const top = enriquecidos.slice(0, TOP_MAX);
   const lineas = top.map((s, i) => {
-    const pos = String(i + 1).padStart(2, ' ');
     const loa = s.enLoa ? ' · LOA' : '';
     const rachaTxt = s.racha > 0 ? ` · Racha ${s.racha}` : '';
-    const cohostTxt = s.cohost > 0 ? ` · Co-H **${fmtNum(s.cohost)}**` : '';
+    const ajuste = s.horas.ajuste ? ` · Ajuste **${textoHoras(s.horas.ajuste)}**` : '';
     return (
-      `**${pos}.** <@${s.userId}>\n` +
-      `Score **${fmtNum(s.score)}** · Host **${fmtNum(s.host)}**${cohostTxt} · Sup **${fmtNum(s.sup)}** · Tickets **${fmtNum(s.tickets)}** · Tiempo **${formatearHoras(s.horas)}**\n` +
-      `${s.rango}${loa}${rachaTxt}`
+      `**${i + 1}.** <@${s.userId}>\n` +
+      `**${s.estado}** · Host **${textoHoras(s.horas.host)}** · Co-host **${textoHoras(s.horas.cohost)}** · Sup **${textoHoras(s.horas.supervision)}**${ajuste}\n` +
+      `${s.rango}${loa}${rachaTxt} · ${s.requisito}`
     );
   });
 
   const total = enriquecidos.length;
+  const pie =
+    `\n\n---\nOrden: **aprobados primero**, después por horas. Mostrando **${top.length}** de **${total}** staff activos.\n` +
+    `Tickets y tiempo de servicio no aprueban la cuota. Se actualiza al hostear, co-hostear, supervisar o cargar cuota.`;
+  let cuerpo = lineas.join('\n\n') || 'Sin actividad registrada esta semana.';
+  if (cuerpo.length + pie.length > 3900) {
+    cuerpo = cuerpo.slice(0, 3900 - pie.length) + '\n…';
+  }
   const banner = new EmbedBuilder()
     .setColor('#8ae6fa')
     .setImage('https://media.discordapp.net/attachments/1505017301089652898/1582480338037383259/Clasificacion_Staff_Navidad_1.png?ex=6b22e729&is=6b2195a9&hm=680b094499a72e34d2f7ebaf3a2c2e55938bd603304fb474f11d27884d66c306&format=webp&quality=lossless');
@@ -143,11 +144,7 @@ export async function construirRankingSemanal(guild) {
   const embed = new EmbedBuilder()
     .setColor('#8ae6fa')
     .setTitle('Clasificación semanal de Staff')
-    .setDescription(
-      (lineas.join('\n\n') || 'Sin actividad registrada esta semana.') +
-        `\n\n---\nOrden: **score semanal** · Mostrando **${top.length}** de **${total}** staff activos.\n` +
-        `Se actualiza al hostear, supervisar, cerrar tickets o cargar cuota.`
-    )
+    .setDescription(cuerpo + pie)
     .setThumbnail(guild.iconURL({ size: 128 }) || null)
     .setFooter({ text: 'Southwest Florida 00Y4n · Cuotas de la semana en curso' })
     .setTimestamp();

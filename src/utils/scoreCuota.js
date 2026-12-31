@@ -60,7 +60,7 @@ export function evaluarCumplimiento(staffData, rangoNombre = '', roleIds = []) {
   return {
     cumplio: ok,
     enLoa: false,
-    motivo: ok ? 'Cuota del rango cumplida' : `Falta la cuota de ${cuota.nombre}: ${textoRequisito(cuota)}`,
+    motivo: ok ? 'Aprobado' : `No aprobado. Pide ${textoRequisito(cuota)}`,
     puntos,
     meta: cuota.host,
     cuota

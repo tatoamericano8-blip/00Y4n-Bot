@@ -5,6 +5,7 @@ import { getFromDb } from '../../utils/database.js';
 import { obtenerRangoDeUsuario } from '../../utils/rangoStaff.js';
 import { formatearHoras } from '../../utils/formatearTiempo.js';
 import { obtenerMetasPorRango, calcularPuntosSemana, desglosePuntos, textoRequisito, textoHoras } from '../../utils/metasCuota.js';
+import { evaluarCumplimiento } from '../../utils/scoreCuota.js';
 import { E } from '../../config/emojis.js';
 
 const ROLE_HIGH_COMMAND = '1528870731629465752';
@@ -49,6 +50,12 @@ export default {
         );
         const roleIds = member?.roles?.cache ? [...member.roles.cache.keys()] : [];
         const metas = obtenerMetasPorRango(rango, roleIds);
+        const evalC = evaluarCumplimiento(staffData, rango, roleIds);
+        let estadoCuota = 'No aprobado';
+        if (evalC.enLoa) estadoCuota = 'Exento (LOA)';
+        else if (evalC.cuota?.exento) estadoCuota = 'Exento';
+        else if (evalC.cuota?.entrenamiento) estadoCuota = 'Entrenamiento';
+        else if (evalC.cumplio) estadoCuota = 'Aprobado';
 
         const listaStrikes =
             staffData.strikes
@@ -148,11 +155,11 @@ export default {
                 {
                     name: '📊 Cuota semanal',
                     value:
-                        `• Puntos: **${puntos}** (1 pt = 1 h)\n` +
-                        `• ${textoRequisito(metas)}\n` +
+                        `• Estado: **${estadoCuota}**\n` +
+                        `• Pide: ${textoRequisito(metas)}\n` +
                         `• Host ${textoHoras(desg.host)} · Co-host ${textoHoras(desg.cohost)}\n` +
-                        `• Sup ${textoHoras(desg.sup)} · Tickets ${desg.tkt}\n` +
-                        `• Tiempo: ${formatearHoras(cuotas.horasServicio || 0)}`,
+                        `• Sup ${textoHoras(desg.sup)} · Tickets ${desg.tkt} (no aprueban)\n` +
+                        `• Tiempo: ${formatearHoras(cuotas.horasServicio || 0)} · ${puntos} h`,
                     inline: true
                 },
                 {

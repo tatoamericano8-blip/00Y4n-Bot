@@ -4,7 +4,7 @@ import Sesion from '../../models/Session.js';
 import Staff from '../../models/Staff.js';
 import { E } from '../config/emojis.js';
 import { PRIMARIO, ROJO_CRITICO } from './colores.js';
-import { calcularPuntosSemana, obtenerMetasPorRango, horasActividad, textoRequisito, progresoCuota } from './metasCuota.js';
+import { obtenerMetasPorRango, horasActividad, textoRequisito, progresoCuota, textoHoras } from './metasCuota.js';
 import { huboFastPassDesde } from './gestorFastPass.js';
 import { cerrarSesionSinCuota } from './cierreSesionAutomatico.js';
 import { esLinkServidorRoblox } from './linkRoblox.js';
@@ -48,8 +48,7 @@ async function lineaCuota(client, guildId, userId) {
     const staff = await Staff.findOne({ guildId: String(guildId), userId: String(userId) }).lean();
     if (progresoCuota(staff?.cuotas || {}, cuota) >= 1) return '';
     const h = horasActividad(staff?.cuotas || {});
-    const pts = calcularPuntosSemana(staff?.cuotas || {});
-    return `\n${E.tiempo || ''} Cuota de **${cuota.nombre}:** ${textoRequisito(cuota)}.\nLlevás host ${h.host} h · co-host ${h.cohost} h · supervisión ${h.supervision} h (**${pts}** pts, 1 pt = 1 h).`;
+    return `\n${E.tiempo || ''} Cuota de **${cuota.nombre}:** todavía **no está aprobada**.\nPide ${textoRequisito(cuota)}.\nLlevás host ${textoHoras(h.host)} · co-host ${textoHoras(h.cohost)} · supervisión ${textoHoras(h.supervision)}.`;
   } catch {
     return '';
   }

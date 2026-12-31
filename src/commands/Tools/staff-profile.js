@@ -179,7 +179,8 @@ export default {
     if (evalC?.enLoa) estadoCuota = `${E.warn} Exento (LOA)`;
     else if (evalC?.cuota?.exento) estadoCuota = `${E.warn} Exento`;
     else if (evalC?.cuota?.entrenamiento) estadoCuota = `${E.tiempo} Entrenamiento`;
-    else if (evalC?.cumplio) estadoCuota = `${E.tilde} Meta cumplida`;
+    else if (evalC?.cumplio) estadoCuota = `${E.tilde} Aprobado`;
+    else estadoCuota = `${E.cruz || '❌'} No aprobado`;
 
     const racha = Number(staffData.rachaActual) || 0;
     const rachaMax = Number(staffData.rachaMaxima) || 0;

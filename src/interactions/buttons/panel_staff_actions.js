@@ -2,7 +2,7 @@ import Staff from '../../../models/Staff.js';
 import Sesion from '../../../models/Session.js';
 import { EmbedBuilder } from 'discord.js';
 import { rankingHostsSemana } from '../../utils/gestorHostScore.js';
-import { obtenerMetasPorRango, sesionesSemana } from '../../utils/metasCuota.js';
+import { textoRequisito, horasActividad, textoHoras } from '../../utils/metasCuota.js';
 import { evaluarCumplimiento } from '../../utils/scoreCuota.js';
 import { obtenerRangoDeUsuario } from '../../utils/rangoStaff.js';
 
@@ -59,14 +59,19 @@ async function handlePanelButton(interaction) {
         const incumplidores = [];
         for (const s of staffList) {
             if (s.loa?.activo || s.estado === 'LOA') continue;
-            const member = await interaction.guild.members.fetch(s.userId).catch(() => null);
-            const rango = member ? await obtenerRangoDeUsuario(member) : s.rango || 'Staff';
-            const metas = obtenerMetasPorRango(rango);
-            const sem = sesionesSemana(s);
-            const ev = evaluarCumplimiento({ staff: s, metas, sesionesSemana: sem });
-            if (ev && ev.cumple === false) {
-                incumplidores.push(`<@${s.userId}> \u00b7 ${rango} \u00b7 sesiones ${sem?.length ?? 0}/${metas?.sesiones ?? '?'}`);
-            }
+            const { rango, member } = await obtenerRangoDeUsuario(
+                interaction.guild,
+                s.userId,
+                s.rango || 'Staff'
+            );
+            const roleIds = member?.roles?.cache ? [...member.roles.cache.keys()] : [];
+            const ev = evaluarCumplimiento(s, rango, roleIds);
+            if (ev.cumplio !== false) continue;
+            const h = horasActividad(s.cuotas || {});
+            incumplidores.push(
+                `<@${s.userId}> · **No aprobado** · ${ev.cuota?.nombre || rango}\n` +
+                `Host ${textoHoras(h.host)} · Co-host ${textoHoras(h.cohost)} · Sup ${textoHoras(h.supervision)} · pide ${textoRequisito(ev.cuota)}`
+            );
         }
         if (!incumplidores.length) {
             return interaction.editReply({ content: 'No hay incumplidores de cuota esta semana (o la cuota est\u00e1 pausada).' });

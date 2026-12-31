@@ -205,9 +205,9 @@ function buildCuotas() {
         .setTitle(`${E.tilde || E.mitadestrella} Cuotas`)
         .setDescription(
           `-# \`/staff-perfil\` — **tu progreso semanal** (cuota, sesiones, tickets)\n\n` +
-            `**La cuota depende del rol.** 1 punto = 1 hora. 0.5 = 30 minutos.\n` +
-            `Se aprueba con las horas de host del rango, **o** las horas de co-host. De Coordinador para arriba, la vía de co-host también pide 1 hora de supervisión.\n` +
-            `Equipo de Propietarios está exento. Staff Aprendiz cumple terminando el entrenamiento. El progreso está en \`/staff-perfil\`.`
+            `**La cuota se aprueba por el rol.** 1 punto = 1 hora. 0.5 = 30 minutos.\n` +
+            `Quedás **aprobado** con las horas de host de tu rango, **o** con las horas de co-host. De Coordinador de Staff para arriba, la vía de co-host también pide 1 hora de supervisión.\n` +
+            `Tickets y tiempo de servicio no aprueban. Equipo de Propietarios está exento. Staff Aprendiz aprueba terminando el entrenamiento. El estado está en \`/staff-perfil\`.`
         )
         .setFooter({ text: 'Manual de Staff 00Y4n' })
     ]
