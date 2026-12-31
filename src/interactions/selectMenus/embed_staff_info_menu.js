@@ -205,8 +205,9 @@ function buildCuotas() {
         .setTitle(`${E.tilde || E.mitadestrella} Cuotas`)
         .setDescription(
           `-# \`/staff-perfil\` — **tu progreso semanal** (cuota, sesiones, tickets)\n\n` +
-            `**Meta unificada por puntos:** mínimo **70** para aprobar · tope **100**.\n` +
-            `Host / co-host / supervisión / tickets suman puntos (ver `/staff-perfil`). LOA = canal de solicitud de ausencia staff.`
+            `**La cuota depende del rol.** 1 punto = 1 hora. 0.5 = 30 minutos.\n` +
+            `Se aprueba con las horas de host del rango, **o** las horas de co-host. De Coordinador para arriba, la vía de co-host también pide 1 hora de supervisión.\n` +
+            `Equipo de Propietarios está exento. Staff Aprendiz cumple terminando el entrenamiento. El progreso está en \`/staff-perfil\`.`
         )
         .setFooter({ text: 'Manual de Staff 00Y4n' })
     ]

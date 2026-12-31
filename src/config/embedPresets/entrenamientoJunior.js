@@ -35,7 +35,7 @@ export default {
           '',
           'Una de las preguntas es el checkpoint del roleplay: para qué sirve, el canal donde se hace y cómo se revisa la patente, el tier y el tuneo.',
           '',
-          'Tenés **14 días** desde que entraste como Staff Aprendiz. En ese plazo tenés que cumplir la cuota de **70 puntos** y terminar esta evaluación. Si se vencen y seguís siendo Aprendiz, el bot te saca del staff.',
+          'Tenés **14 días** desde que entraste como Staff Aprendiz. En ese plazo tenés que terminar esta evaluación: esa es tu cuota. Si se vence y seguís siendo Aprendiz, el bot te saca del staff.',
           '',
           'La aprobación no es automática: el ascenso depende de la evaluación de tus respuestas.'
         ].join('\n')

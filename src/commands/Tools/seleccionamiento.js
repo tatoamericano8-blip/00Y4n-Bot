@@ -143,10 +143,10 @@ export default {
                             .setTitle('Plazo, cuota y canales')
                             .setDescription(
                                 `Tenés **14 días**, hasta el <t:${vence}:D> (<t:${vence}:R>).\n` +
-                                `En ese plazo tienen que estar las dos cosas: la cuota de **70 puntos** y la evaluación de Junior Staff.\n` +
-                                `Si se vencen y seguís siendo Aprendiz, el bot te saca del staff y te explica por qué. No es blacklist.\n\n` +
-                                `**Cuota**\n` +
-                                `Cada bloque de 2 horas: host **23**, co-host **15**, supervisión **13**. Un ticket suma **7.5**. El mínimo es **70** y el tope de la semana es **100**.\n\n` +
+                                `En ese plazo tenés que terminar la evaluación de Junior Staff. Esa es la cuota del Aprendiz, no una meta de horas.\n` +
+                                `Si se vence y seguís siendo Aprendiz, el bot te saca del staff y te explica por qué. No es blacklist.\n\n` +
+                                `**Cuota del resto del staff**\n` +
+                                `Depende del rol. 1 punto = 1 hora y 0.5 = 30 minutos. Se aprueba hosteando las horas del rango, o co-hosteando las horas del rango. Del Coordinador para arriba también pide 1 hora de supervisión en la vía de co-host. Equipo de Propietarios está exento.\n\n` +
                                 `**Evaluación**\n` +
                                 `Está en el canal de entrenamiento. Para empezarla tenés que haber cerrado una sesión de más de **90 minutos** con más de **12 reacciones**. El cuestionario llega por MD y se responde escribiendo ahí. Alto Comando lo revisa. No asciende solo.\n\n` +
                                 `**Canales**\n${canales}\n\n` +

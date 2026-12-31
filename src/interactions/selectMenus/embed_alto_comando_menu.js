@@ -64,10 +64,11 @@ function buildObligaciones() {
         .setTitle(`${E.tilde || E.mitadestrella} Obligaciones y cuota`)
         .setDescription(
           [
-            'Si tenés el rol **00Y4n Staff**, la meta es **la misma** para todos (incluido Alto Comando):',
+            'La cuota **depende del rol**. 1 punto = 1 hora. 0.5 = 30 minutos.',
             '',
-            `${E.dot} **70 puntos** mínimo para aprobar · tope **100** (host / co-host / supervisión / tickets).`,
-            `${E.dot} Los **tickets** suman puntos (no son un mínimo aparte).`,
+            `${E.dot} Se aprueba hosteando las horas de tu rango, **o** co-hosteando las suyas.`,
+            `${E.dot} De Coordinador de Staff para arriba, la vía de co-host pide además **1 hora de supervisión**.`,
+            `${E.dot} Equipo de Propietarios está exento. Staff Aprendiz cumple terminando el entrenamiento.`,
             '',
             '**También se espera**',
             '-# • Presencia en Discord (chat staff, avisos, cobertura cuando haga falta).',

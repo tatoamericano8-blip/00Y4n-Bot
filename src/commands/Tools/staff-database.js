@@ -4,7 +4,7 @@ import StaffLog from '../../../models/StaffLog.js';
 import { getFromDb } from '../../utils/database.js';
 import { obtenerRangoDeUsuario } from '../../utils/rangoStaff.js';
 import { formatearHoras } from '../../utils/formatearTiempo.js';
-import { obtenerMetasPorRango, sesionesSemana, calcularPuntosSemana, desglosePuntos } from '../../utils/metasCuota.js';
+import { obtenerMetasPorRango, calcularPuntosSemana, desglosePuntos, textoRequisito, textoHoras } from '../../utils/metasCuota.js';
 import { E } from '../../config/emojis.js';
 
 const ROLE_HIGH_COMMAND = '1528870731629465752';
@@ -42,14 +42,13 @@ export default {
             });
         }
 
-        const { rango } = await obtenerRangoDeUsuario(
+        const { rango, member } = await obtenerRangoDeUsuario(
             interaction.guild,
             targetUser.id,
             staffData.rango || 'Sin rango'
         );
-
-        const metas = obtenerMetasPorRango(rango);
-        const sesActual = sesionesSemana(staffData.cuotas || {});
+        const roleIds = member?.roles?.cache ? [...member.roles.cache.keys()] : [];
+        const metas = obtenerMetasPorRango(rango, roleIds);
 
         const listaStrikes =
             staffData.strikes
@@ -130,7 +129,6 @@ export default {
 
         const puntos = calcularPuntosSemana(cuotas);
         const desg = desglosePuntos(cuotas);
-        const metaPtsTxt = `${puntos}/${metas.puntosMeta || 40}`;
 
         const embed = new EmbedBuilder()
             .setTitle(`🗄️ Expediente Auditable – ${targetUser.username}`)
@@ -150,10 +148,11 @@ export default {
                 {
                     name: '📊 Cuota semanal',
                     value:
-                        `• Puntos: ${metaPtsTxt}\n` +
-                        `• Host ${desg.host} (${desg.ptsHost}) · Co-host ${desg.cohost} (${desg.ptsCohost})\n` +
-                        `• Sup ${desg.sup} (${desg.ptsSup}) · Tickets ${desg.tkt} (${desg.ptsTkt})\n` +
-                        `• Tiempo: ${formatearHoras(cuotas.horasServicio || 0)} · Meta: **${metas.puntosMeta || 40} pts**`,
+                        `• Puntos: **${puntos}** (1 pt = 1 h)\n` +
+                        `• ${textoRequisito(metas)}\n` +
+                        `• Host ${textoHoras(desg.host)} · Co-host ${textoHoras(desg.cohost)}\n` +
+                        `• Sup ${textoHoras(desg.sup)} · Tickets ${desg.tkt}\n` +
+                        `• Tiempo: ${formatearHoras(cuotas.horasServicio || 0)}`,
                     inline: true
                 },
                 {

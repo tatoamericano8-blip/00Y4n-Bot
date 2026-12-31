@@ -137,9 +137,9 @@ export const PREGUNTAS = [
     pista: 'Solo Alto Comando. A los 3 se evalúa. La baja no es automática.'
   },
   {
-    texto: '¿Cuántos puntos aprueban la semana y qué día se reinicia la cuota?',
-    grupos: [['70'], ['domingo']],
-    pista: '70 puntos. Se reinicia el domingo a las 22:00, hora de Argentina.'
+    texto: '¿Cuánto vale 1 punto de cuota y qué día se reinicia?',
+    grupos: [['1 hora', 'una hora', '60 minutos', '60 min'], ['domingo']],
+    pista: '1 punto = 1 hora. 0.5 = 30 minutos. Se reinicia el domingo a las 22:00, hora de Argentina. La cantidad la marca el rol.'
   },
   {
     texto: '¿Cuántos días tiene el Aprendiz? Si no llega a la cuota o a la evaluación, ¿va a blacklist?',

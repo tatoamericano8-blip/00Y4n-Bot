@@ -10,7 +10,7 @@ import Staff from '../../../models/Staff.js';
 import Sesion from '../../../models/Session.js';
 import { obtenerRangoDeUsuario } from '../../utils/rangoStaff.js';
 import { formatearHoras } from '../../utils/formatearTiempo.js';
-import { obtenerMetasPorRango, sesionesSemana, calcularPuntosSemana, desglosePuntos } from '../../utils/metasCuota.js';
+import { obtenerMetasPorRango, calcularPuntosSemana, desglosePuntos, textoRequisito, textoHoras } from '../../utils/metasCuota.js';
 import { calcularScore, evaluarCumplimiento } from '../../utils/scoreCuota.js';
 import { obtenerScoreHost } from '../../utils/gestorHostScore.js';
 import { obtenerScoreSupervision } from '../../utils/gestorSupervisionScore.js';
@@ -165,18 +165,20 @@ export default {
       nombreTitulo = `${targetUser.username}`;
     }
 
-    const metas = obtenerMetasPorRango(rango);
-    const sesActual = sesionesSemana(staffData.cuotas || {});
+    const roleIds = memberRango?.roles?.cache ? [...memberRango.roles.cache.keys()] : [];
+    const metas = obtenerMetasPorRango(rango, roleIds);
     const strikesActivos = staffData.strikes
       ? staffData.strikes.filter((s) => s.activo).length
       : 0;
     const c = staffData.cuotas || {};
     const h = staffData.estadisticasHistoricas || {};
     const score = calcularScore(c, rango);
-    const evalC = evaluarCumplimiento(staffData, rango);
+    const evalC = evaluarCumplimiento(staffData, rango, roleIds);
 
     let estadoCuota = `${E.tiempo} En curso`;
     if (evalC?.enLoa) estadoCuota = `${E.warn} Exento (LOA)`;
+    else if (evalC?.cuota?.exento) estadoCuota = `${E.warn} Exento`;
+    else if (evalC?.cuota?.entrenamiento) estadoCuota = `${E.tiempo} Entrenamiento`;
     else if (evalC?.cumplio) estadoCuota = `${E.tilde} Meta cumplida`;
 
     const racha = Number(staffData.rachaActual) || 0;
@@ -257,8 +259,8 @@ export default {
 
     const puntos = calcularPuntosSemana(c);
     const desg = desglosePuntos(c);
-    const metaPts = metas.puntosMeta || 70;
-    const metaPtsTxt = `${puntos} / ${metaPts}`;
+    const metaTxt = textoRequisito(metas);
+    const llevaTxt = `Host ${textoHoras(desg.host)} · Co-host ${textoHoras(desg.cohost)} · Sup ${textoHoras(desg.sup)}`;
 
     const ratingLines = [];
     ratingLines.push(
@@ -285,8 +287,9 @@ export default {
           ratingLines.join('\n') +
           `\n\n` +
           `${E.dot} **Estado:** ${textoEstado(staffData)} · **Strikes:** \`${strikesActivos}/3\`\n` +
-          `${E.dot} **Cuota semanal:** ${estadoCuota} · **${metaPtsTxt} pts**\n` +
-          `${E.dot} **Desglose:** Host ${desg.host} (${desg.ptsHost}) · Co-host ${desg.cohost} (${desg.ptsCohost}) · Sup ${desg.sup} (${desg.ptsSup}) · Tickets ${desg.tkt} (${desg.ptsTkt})\n` +
+          `${E.dot} **Cuota semanal:** ${estadoCuota}\n` +
+          `${E.dot} **Pide ${metas.nombre}:** ${metaTxt}\n` +
+          `${E.dot} **Llevás:** ${llevaTxt} · **${puntos} pts** (1 pt = 1 h)\n` +
           `${E.dot} **Score:** **${score}** pts · Racha ${E.aestrellitas} \`${racha}\` (máx. \`${rachaMax}\`)`
       )
       .setColor(COLOR)

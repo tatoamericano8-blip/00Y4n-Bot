@@ -4,7 +4,7 @@ import Sesion from '../../models/Session.js';
 import Staff from '../../models/Staff.js';
 import { E } from '../config/emojis.js';
 import { PRIMARIO, ROJO_CRITICO } from './colores.js';
-import { calcularPuntosSemana, PUNTOS_META } from './metasCuota.js';
+import { calcularPuntosSemana, obtenerMetasPorRango, horasActividad, textoRequisito, progresoCuota } from './metasCuota.js';
 import { huboFastPassDesde } from './gestorFastPass.js';
 import { cerrarSesionSinCuota } from './cierreSesionAutomatico.js';
 import { esLinkServidorRoblox } from './linkRoblox.js';
@@ -38,12 +38,18 @@ function focoDe(tipo) {
   );
 }
 
-async function lineaCuota(guildId, userId) {
+async function lineaCuota(client, guildId, userId) {
   try {
+    const guild = await client.guilds.fetch(String(guildId)).catch(() => null);
+    const member = guild ? await guild.members.fetch(String(userId)).catch(() => null) : null;
+    const roleIds = member?.roles?.cache ? [...member.roles.cache.keys()] : [];
+    const cuota = obtenerMetasPorRango('', roleIds);
+    if (cuota.exento || cuota.entrenamiento) return '';
     const staff = await Staff.findOne({ guildId: String(guildId), userId: String(userId) }).lean();
+    if (progresoCuota(staff?.cuotas || {}, cuota) >= 1) return '';
+    const h = horasActividad(staff?.cuotas || {});
     const pts = calcularPuntosSemana(staff?.cuotas || {});
-    if (pts >= PUNTOS_META) return '';
-    return `\n${E.tiempo || ''} Cuota de esta semana: **${pts}/${PUNTOS_META}**. Todavía no llegás al mínimo.`;
+    return `\n${E.tiempo || ''} Cuota de **${cuota.nombre}:** ${textoRequisito(cuota)}.\nLlevás host ${h.host} h · co-host ${h.cohost} h · supervisión ${h.supervision} h (**${pts}** pts, 1 pt = 1 h).`;
   } catch {
     return '';
   }
@@ -87,7 +93,7 @@ export async function alIniciarSesion(client, sesion, hostMember) {
   const tipoTxt = sesion.tipo === 'meet' ? 'Car Meet' : 'Roleplay';
   const aprendiz = hostMember?.roles?.cache?.has(ROL_APRENDIZ)
     || (await esAprendiz(client, sesion.guildId, sesion.hostId));
-  const cuota = await lineaCuota(sesion.guildId, sesion.hostId);
+  const cuota = await lineaCuota(client, sesion.guildId, sesion.hostId);
 
   const cuerpo = [
     `${E.flecha} **Orden de la sesión**`,
@@ -191,7 +197,7 @@ export async function alCerrarSesion(client, sesion, { forzado = false } = {}) {
   } else {
     cierreTxt = `${E.dot} Cierre normal.`;
   }
-  const cuota = await lineaCuota(sesion.guildId, sesion.hostId);
+  const cuota = await lineaCuota(client, sesion.guildId, sesion.hostId);
   const embed = new EmbedBuilder()
     .setColor(PRIMARIO)
     .setTitle(`${E.tilde || ''} Cierre de ${tipoTxt}`)

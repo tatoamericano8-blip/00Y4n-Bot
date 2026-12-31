@@ -1,68 +1,69 @@
 import {
   obtenerMetasPorRango,
   sesionesSemana,
-  calcularPuntosSemana
+  calcularPuntosSemana,
+  cumplioCuotaHoras,
+  textoRequisito
 } from './metasCuota.js';
 import { E } from '../config/emojis.js';
 
 /**
- * Score semanal = puntos de cuota (host, co-host, supervisión, tickets).
- * Se muestra tal cual; la meta de cumplimiento es puntosMeta (70).
+ * Score semanal = horas acreditadas. 1 punto = 1 hora.
  */
-export function calcularScore(cuotas = {}, rangoNombre = '') {
-  void rangoNombre;
+export function calcularScore(cuotas = {}) {
   return calcularPuntosSemana(cuotas);
 }
 
 /**
- * ¿Cumplió la meta semanal por puntos?
- * @returns {{ cumplio: boolean|null, enLoa: boolean, motivo: string, puntos: number, meta: number }}
- *   cumplio = null → exento (LOA)
+ * ¿Cumplió la cuota de su rol?
+ * cumplio = null → exento (LOA, Propietarios o Staff Aprendiz).
  */
-export function evaluarCumplimiento(staffData, rangoNombre = '') {
-  const enLoa =
-    staffData?.estado === 'LOA' || staffData?.loa?.activo === true;
+export function evaluarCumplimiento(staffData, rangoNombre = '', roleIds = []) {
+  const enLoa = staffData?.estado === 'LOA' || staffData?.loa?.activo === true;
+  const cuota = obtenerMetasPorRango(rangoNombre, roleIds);
+  const puntos = calcularPuntosSemana(staffData?.cuotas || {});
 
   if (enLoa) {
     return {
       cumplio: null,
       enLoa: true,
       motivo: 'En LOA — exento de cuota',
-      puntos: 0,
-      meta: 0
-    };
-  }
-
-  const metas = obtenerMetasPorRango(rangoNombre);
-  const meta = Number(metas.puntosMeta) || 0;
-  const puntos = calcularPuntosSemana(staffData?.cuotas || {});
-
-  if (meta <= 0) {
-    return {
-      cumplio: true,
-      enLoa: false,
-      motivo: 'Sin cuota mínima de rango',
       puntos,
-      meta
+      meta: 0,
+      cuota
     };
   }
 
-  if (puntos >= meta) {
+  if (cuota.exento) {
     return {
-      cumplio: true,
+      cumplio: null,
       enLoa: false,
-      motivo: 'Meta de puntos cumplida',
+      motivo: 'Equipo de Propietarios — exento de cuota',
       puntos,
-      meta
+      meta: 0,
+      cuota
     };
   }
 
+  if (cuota.entrenamiento) {
+    return {
+      cumplio: null,
+      enLoa: false,
+      motivo: 'Staff Aprendiz — la cuota es terminar el entrenamiento',
+      puntos,
+      meta: 0,
+      cuota
+    };
+  }
+
+  const ok = cumplioCuotaHoras(staffData?.cuotas || {}, cuota);
   return {
-    cumplio: false,
+    cumplio: ok,
     enLoa: false,
-    motivo: `Faltan puntos: ${puntos}/${meta}`,
+    motivo: ok ? 'Cuota del rango cumplida' : `Falta la cuota de ${cuota.nombre}: ${textoRequisito(cuota)}`,
     puntos,
-    meta
+    meta: cuota.host,
+    cuota
   };
 }
 
@@ -78,8 +79,10 @@ export const semanaIdActual = idSemanaActual;
 
 export function textoScore(score) {
   const s = Number(score) || 0;
-  if (s >= 100) return `🔥 ${s}`;
-  if (s >= 70) return `${E.tilde || '✅'} ${s}`;
-  if (s >= 40) return `🟡 ${s}`;
+  if (s >= 5) return `🔥 ${s}`;
+  if (s >= 2) return `${E.tilde || '✅'} ${s}`;
+  if (s >= 1) return `🟡 ${s}`;
   return `🔴 ${s}`;
 }
+
+export { sesionesSemana };

@@ -2,9 +2,8 @@ import { EmbedBuilder } from 'discord.js';
 import Staff from '../../models/Staff.js';
 import StaffLog from '../../models/StaffLog.js';
 import StaffTrainingApplication from '../../models/StaffTrainingApplication.js';
-import { calcularPuntosSemana, PUNTOS_META } from './metasCuota.js';
-import { programarRefreshClasificacion } from './clasificacionStaffLive.js';
 import { logger } from './logger.js';
+import { programarRefreshClasificacion } from './clasificacionStaffLive.js';
 
 const ROL_APRENDIZ = '1525910197934100510';
 const CANAL_LOG = '1505015805891579934';
@@ -32,15 +31,6 @@ const ROLES_A_QUITAR = [
   '1532457243315011806',
   '1532457348818272506'
 ];
-
-function cumplioCuota(staff, desde) {
-  if (calcularPuntosSemana(staff.cuotas || {}) >= PUNTOS_META) return true;
-  return (staff.historialCumplimiento || []).some((h) => {
-    if (h.cumplio !== true) return false;
-    const fecha = h.fecha ? new Date(h.fecha).getTime() : 0;
-    return fecha >= desde.getTime();
-  });
-}
 
 export async function revisarPlazoAprendices(client) {
   let sacados = 0;
@@ -73,15 +63,11 @@ async function revisarUno(client, guild, staff) {
     userId: staff.userId,
     status: { $in: ['submitted', 'processing_accept', 'processing_reject', 'accepted'] }
   });
-  const cuota = cumplioCuota(staff, inicio);
-  if (evaluacion && cuota) return false;
+  if (evaluacion) return false;
 
-  const faltas = [];
-  if (!cuota) faltas.push(`no llegaste a la cuota de ${PUNTOS_META} puntos`);
-  if (!evaluacion) faltas.push('no terminaste la evaluación de Junior Staff');
   const motivo =
-    `Pasaron ${DIAS} días desde que entraste como Staff Aprendiz y ${faltas.join(' y ')}. ` +
-    'El plazo es para cumplir las dos cosas. Por eso quedás fuera del staff.';
+    `Pasaron ${DIAS} días desde que entraste como Staff Aprendiz y no terminaste la evaluación de Junior Staff. ` +
+    'Esa es tu cuota. Por eso quedás fuera del staff.';
 
   for (const roleId of ROLES_A_QUITAR) {
     if (!member.roles.cache.has(roleId)) continue;
@@ -116,8 +102,8 @@ async function revisarUno(client, guild, staff) {
         .setTitle('Saliste del staff')
         .setDescription(
           `En **${guild.name}** tu plazo de Staff Aprendiz se venció.\n\n` +
-            `Entraste el <t:${cuando}:D>. Eran ${DIAS} días para cumplir la cuota de **${PUNTOS_META} puntos** y terminar la evaluación de Junior Staff.\n\n` +
-            `**Por qué:** ${faltas.join(' y ')}.\n\n` +
+            `Entraste el <t:${cuando}:D>. Eran ${DIAS} días para terminar la evaluación de Junior Staff. Esa es la cuota del Aprendiz.\n\n` +
+            `**Por qué:** no terminaste la evaluación.\n\n` +
             'Los roles de staff fueron retirados. No quedaste en la blacklist.'
         )
         .setFooter({ text: '00Y4n' })

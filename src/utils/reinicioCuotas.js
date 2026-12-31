@@ -36,9 +36,11 @@ export async function reiniciarCuotasGuild(client, guildId, {
 
   for (const staff of lista) {
     let rango = staff.rango || 'Staff';
+    let roleIds = [];
     if (guild) {
       const r = await obtenerRangoDeUsuario(guild, staff.userId, rango);
       rango = r.rango;
+      roleIds = r.member ? [...r.member.roles.cache.keys()] : [];
     }
 
     const cuotas = staff.cuotas || {};
@@ -46,7 +48,7 @@ export async function reiniciarCuotasGuild(client, guildId, {
     const tkt = Number(cuotas.ticketsCerrados) || 0;
     const horas = Number(cuotas.horasServicio) || 0;
     const score = calcularScore(cuotas, rango);
-    const evalC = evaluarCumplimiento(staff, rango);
+    const evalC = evaluarCumplimiento(staff, rango, roleIds);
 
     if (!Array.isArray(staff.historialCumplimiento)) staff.historialCumplimiento = [];
     staff.historialCumplimiento.push({
@@ -290,29 +292,26 @@ export async function recordatorioCuotaMidWeek(client) {
       });
 
       for (const staff of lista) {
-        const { rango } = await obtenerRangoDeUsuario(guild, staff.userId, staff.rango || 'Staff');
-        const { obtenerMetasPorRango } = await import('./metasCuota.js');
-        const metas = obtenerMetasPorRango(rango);
+        const r = await obtenerRangoDeUsuario(guild, staff.userId, staff.rango || 'Staff');
+        const rango = r.rango;
+        const roleIds = r.member ? [...r.member.roles.cache.keys()] : [];
+        const { obtenerMetasPorRango, progresoCuota, textoRequisito, horasActividad } = await import('./metasCuota.js');
+        const metas = obtenerMetasPorRango(rango, roleIds);
+        if (metas.exento || metas.entrenamiento) continue;
+        if (progresoCuota(staff.cuotas || {}, metas) >= 0.5) continue;
 
-        const metaPts = Number(metas.puntosMeta) || 70;
-        if (metaPts <= 0) continue;
-
-        const { calcularPuntosSemana } = await import('./metasCuota.js');
-        const puntos = calcularPuntosSemana(staff.cuotas || {});
-        const ratio = puntos / metaPts;
-        if (ratio >= 0.5) continue;
-
+        const h = horasActividad(staff.cuotas || {});
         try {
           const user = await client.users.fetch(staff.userId);
           const embed = new EmbedBuilder()
             .setTitle('Recordatorio de Cuota Semanal')
             .setColor('#faa61a')
             .setDescription(
-              `Hola <@${staff.userId}>, vas **por debajo del 50%** de tu meta semanal en **${guild.name}**.\n\n` +
-                `> **Rango:** ${rango}\n` +
-                `> **Puntos:** **${puntos} / ${metaPts}**\n` +
-                `> **Tiempo:** ${formatearHoras(staff.cuotas?.horasServicio || 0)}\n\n` +
-                `Host +25 · Co-host +15 · Supervisión +20 · Ticket +7.5.\n` +
+              `Hola <@${staff.userId}>, vas **por debajo del 50%** de tu cuota semanal en **${guild.name}**.\n\n` +
+                `> **Rango:** ${metas.nombre}\n` +
+                `> **Cuota:** ${textoRequisito(metas)}\n` +
+                `> **Host:** ${h.host} h · **Co-host:** ${h.cohost} h · **Supervisión:** ${h.supervision} h\n\n` +
+                `1 punto = 1 hora. 0.5 = 30 minutos.\n` +
                 `Quedan días hasta el domingo 22:00 (reinicio). Todavía podés recuperar.`
             )
             .setFooter({ text: '00Y4n Comunidad SWFL · Recordatorio automático (miércoles)' })
