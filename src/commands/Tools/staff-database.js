@@ -6,6 +6,7 @@ import { obtenerRangoDeUsuario } from '../../utils/rangoStaff.js';
 import { formatearHoras } from '../../utils/formatearTiempo.js';
 import { obtenerMetasPorRango, calcularPuntosSemana, desglosePuntos, textoRequisito, textoHoras } from '../../utils/metasCuota.js';
 import { evaluarCumplimiento } from '../../utils/scoreCuota.js';
+import { textoFecha } from '../../utils/gestorLoa.js';
 import { E } from '../../config/emojis.js';
 
 const ROLE_HIGH_COMMAND = '1528870731629465752';
@@ -71,14 +72,14 @@ export default {
                 .slice(-5)
                 .reverse()
                 .map(l => {
-                    const ini = l.inicio ? `<t:${Math.floor(new Date(l.inicio).getTime() / 1000)}:d>` : '?';
-                    const fin = l.fin ? `<t:${Math.floor(new Date(l.fin).getTime() / 1000)}:d>` : '?';
+                    const ini = l.inicio ? textoFecha(new Date(l.inicio)) : '?';
+                    const fin = l.fin ? textoFecha(new Date(l.fin)) : '?';
                     return `• ${ini} → ${fin}: ${l.motivo || 'Sin motivo'}`;
                 })
                 .join('\n');
-            if (staffData.loa.activo) loaTexto = `🟡 **LOA ACTIVA**\n` + loaTexto;
+            loaTexto = `🟡 **LOA ACTIVA** hasta ${textoFecha(new Date(staffData.loa.fin))}\n` + loaTexto;
         } else if (staffData.loa?.activo) {
-            loaTexto = '🟡 **LOA ACTIVA** (sin historial detallado)';
+            loaTexto = `🟡 **LOA ACTIVA** hasta ${staffData.loa.fin ? textoFecha(new Date(staffData.loa.fin)) : 'sin fecha de fin'}`;
         }
 
         let salidaTexto = 'Sin registro de salida.';

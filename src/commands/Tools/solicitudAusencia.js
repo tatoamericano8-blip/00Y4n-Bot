@@ -6,7 +6,7 @@ import {
   ButtonStyle,
   MessageFlags
 } from 'discord.js';
-import { resolverFechasLoa, textoFecha, isoFecha } from '../../utils/gestorLoa.js';
+import { resolverFechasLoa, textoFecha, claveFecha } from '../../utils/gestorLoa.js';
 
 const ROLE_STAFF = '1512120103771050005';
 const CHANNEL_LOA = '1505015938544701490';
@@ -102,7 +102,8 @@ export default {
         .setThumbnail(interaction.user.displayAvatarURL({ size: 256 }))
         .setDescription(
           `> **Solicitante:** <@${interaction.user.id}> (\`${interaction.user.id}\`)\n` +
-            `> **Inicio:** \`${textoFecha(rango.inicio)}\` | **Fin:** \`${textoFecha(rango.fin)}\`\n` +
+            `> **Inicio:** \`${textoFecha(rango.inicio)}\`\n` +
+            `> **Fin:** \`${textoFecha(rango.fin)}\` (ese día inclusive, hasta las 23:59 de Argentina)\n` +
             `> **Motivo:** ${motivo}\n\n` +
             `*Un miembro de Alto Comando debe revisar esta solicitud.*`
         )
@@ -111,7 +112,7 @@ export default {
 
       const botones = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setCustomId(`loa_approve:${interaction.user.id}:${isoFecha(rango.inicio)}:${isoFecha(rango.fin)}`)
+          .setCustomId(`loa_approve:${interaction.user.id}:${claveFecha(rango.inicio)}:${claveFecha(rango.fin)}`)
           .setLabel('Aprobar LOA')
           .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
@@ -127,7 +128,9 @@ export default {
       });
 
       return interaction.editReply({
-        content: `Tu solicitud de LOA fue enviada a <#${CHANNEL_LOA}> para revisión.`
+        content:
+          `Tu solicitud de LOA fue enviada a <#${CHANNEL_LOA}>.\n` +
+          `Termina el **${textoFecha(rango.fin)}**. Ese día sigue contando, hasta las 23:59 de Argentina.`
       });
     } catch (error) {
       console.error('[solicitud-ausencia] Error:', error);

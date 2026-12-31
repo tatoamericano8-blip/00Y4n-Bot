@@ -35,9 +35,15 @@ function armar(d, mo, y, finDelDia) {
 }
 
 function extraerPartes(str) {
-  const s = String(str || '').trim().replace(/\s+/g, '');
+  const s = String(str || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\bfin\b/g, '')
+    .replace(/\s+/g, '');
   if (!s) return null;
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  let m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m) return { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]) };
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (m) return { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]) };
   m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
   if (m) return { d: Number(m[1]), mo: Number(m[2]), y: Number(m[3]) };
@@ -70,6 +76,10 @@ export function isoFecha(fecha) {
   }).formatToParts(fecha);
   const n = (tipo) => partes.find((p) => p.type === tipo)?.value;
   return `${n('year')}-${n('month')}-${n('day')}`;
+}
+
+export function claveFecha(fecha) {
+  return isoFecha(fecha).replace(/-/g, '');
 }
 
 /**
@@ -140,11 +150,11 @@ export async function limpiarLoaVencidas(client) {
       staff.estado = 'ACTIVO';
       staff.loa = staff.loa || {};
       staff.loa.activo = false;
-      staff.loa.fin = ahora;
+      const finPedida = staff.loa.fin || ahora;
       if (!Array.isArray(staff.loa.historial)) staff.loa.historial = [];
       staff.loa.historial.push({
         inicio: inicioAnterior || ahora,
-        fin: ahora,
+        fin: finPedida,
         motivo: 'LOA finalizada automáticamente por fecha de fin',
         solicitadoEn: inicioAnterior || ahora
       });

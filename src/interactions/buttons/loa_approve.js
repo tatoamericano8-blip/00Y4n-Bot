@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import mongoose from 'mongoose';
-import { parseFechaFlexible, resolverFechasLoa } from '../../utils/gestorLoa.js';
+import { parseFechaFlexible, resolverFechasLoa, textoFecha } from '../../utils/gestorLoa.js';
 import { E } from '../../config/emojis.js';
 
 const ROLE_LOA = '1532459272690991318';
@@ -71,17 +71,17 @@ export default {
       const inicioArg = args?.[1] || null;
       const finArg = args?.[2] || null;
       const rango = resolverFechasLoa(inicioArg, finArg);
-      const inicioParsed = rango.ok
-        ? rango.inicio
-        : parseFechaFlexible(inicioArg, { finDelDia: false }) || new Date();
+      const inicioParsed = rango.ok ? rango.inicio : parseFechaFlexible(inicioArg, { finDelDia: false });
       const finParsed = rango.ok ? rango.fin : parseFechaFlexible(finArg, { finDelDia: true });
 
-      if (!finParsed) {
+      if (!inicioParsed || !finParsed) {
         return interaction.followUp({
           content: E.cruz + ' No pude leer la fecha de fin. Pedile que vuelva a enviar la solicitud con día/mes, por ejemplo `15/01`.',
           ephemeral: true
         });
       }
+
+      const finTxt = textoFecha(finParsed);
 
       if (Staff) {
         await Staff.findOneAndUpdate(
@@ -92,9 +92,7 @@ export default {
               'loa.activo': true,
               'loa.inicio': inicioParsed,
               'loa.fin': finParsed,
-              'loa.motivo': finArg
-                ? `LOA hasta ${finArg}`
-                : 'LOA Aprobada por Alto Comando'
+              'loa.motivo': `LOA hasta ${finTxt}`
             }
           },
           { upsert: true, new: true }

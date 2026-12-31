@@ -3,6 +3,7 @@ import Sesion from '../../../models/Session.js';
 import { EmbedBuilder } from 'discord.js';
 import { rankingHostsSemana } from '../../utils/gestorHostScore.js';
 import { textoRequisito, horasActividad, textoHoras } from '../../utils/metasCuota.js';
+import { textoFecha } from '../../utils/gestorLoa.js';
 import { evaluarCumplimiento } from '../../utils/scoreCuota.js';
 import { obtenerRangoDeUsuario } from '../../utils/rangoStaff.js';
 
@@ -48,7 +49,7 @@ async function handlePanelButton(interaction) {
         const enLoa = staffList.filter((s) => s.loa?.activo || s.estado === 'LOA');
         if (!enLoa.length) return interaction.editReply({ content: 'No hay staff en LOA activo.' });
         const lineas = enLoa.map((s, i) => {
-            const hasta = s.loa?.hasta ? `<t:${Math.floor(new Date(s.loa.hasta).getTime() / 1000)}:D>` : '\u2014';
+            const hasta = s.loa?.fin ? textoFecha(new Date(s.loa.fin)) : 'sin fecha de fin';
             return `**${i + 1}.** <@${s.userId}> \u00b7 hasta ${hasta} \u00b7 ${s.loa?.motivo || s.motivoLoa || '\u2014'}`;
         });
         return interaction.editReply({ embeds: [new EmbedBuilder().setColor('#fee75c').setTitle('LOA activos').setDescription(lineas.join('\n').slice(0, 4000))] });
