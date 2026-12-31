@@ -17,36 +17,46 @@ function claves() {
 
 async function consultar(apiKey, guildId, discordUserId) {
   const url = `${API_BASE}/guilds/${guildId}/discord-to-roblox/${discordUserId}`;
-  const res = await fetch(url, { headers: { Authorization: apiKey } });
+  let ultimo = { ok: false, reason: 'api_error', detail: 'Internal Server Error' };
 
-  if (res.status === 404) return { ok: false, reason: 'not_linked', status: 404 };
-  if (res.status === 429) return { ok: false, reason: 'rate_limited', status: 429 };
+  for (let intento = 0; intento < 3; intento++) {
+    const res = await fetch(url, { headers: { Authorization: apiKey } });
+    if (res.status === 404) return { ok: false, reason: 'not_linked', status: 404 };
+    if (res.status === 429) return { ok: false, reason: 'rate_limited', status: 429 };
 
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    let detail = '';
-    try {
-      detail = JSON.parse(text)?.error || '';
-    } catch {
-      detail = text.slice(0, 180);
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      let detail = '';
+      try {
+        detail = JSON.parse(text)?.error || '';
+      } catch {
+        detail = text.slice(0, 180);
+      }
+      logger.warn(`[bloxlink] HTTP ${res.status} para ${discordUserId}: ${String(detail).slice(0, 200)}`);
+      if (/guild id does not match/i.test(detail)) {
+        return { ok: false, reason: 'guild_mismatch', status: res.status, detail };
+      }
+      if (/user not found/i.test(detail)) {
+        return { ok: false, reason: 'not_linked', status: res.status, detail };
+      }
+      if (/invalid api key/i.test(detail)) {
+        return { ok: false, reason: 'invalid_key', status: res.status, detail };
+      }
+      ultimo = { ok: false, reason: 'api_error', status: res.status, detail };
+      if (res.status >= 500 && intento < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        continue;
+      }
+      return ultimo;
     }
-    logger.warn(`[bloxlink] HTTP ${res.status} para ${discordUserId}: ${String(detail).slice(0, 200)}`);
-    if (/guild id does not match/i.test(detail)) {
-      return { ok: false, reason: 'guild_mismatch', status: res.status, detail };
-    }
-    if (/user not found/i.test(detail)) {
-      return { ok: false, reason: 'not_linked', status: res.status, detail };
-    }
-    if (/invalid api key/i.test(detail)) {
-      return { ok: false, reason: 'invalid_key', status: res.status, detail };
-    }
-    return { ok: false, reason: 'api_error', status: res.status, detail };
+
+    const data = await res.json();
+    const robloxId = data.robloxID || data.robloxId || data.roblox_id || data.resolved?.roblox?.id || null;
+    if (!robloxId) return { ok: false, reason: 'not_linked', status: 200 };
+    return { ok: true, robloxId: String(robloxId), raw: data };
   }
 
-  const data = await res.json();
-  const robloxId = data.robloxID || data.robloxId || data.roblox_id || data.resolved?.roblox?.id || null;
-  if (!robloxId) return { ok: false, reason: 'not_linked', status: 200 };
-  return { ok: true, robloxId: String(robloxId), raw: data };
+  return ultimo;
 }
 
 /**
