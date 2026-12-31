@@ -83,46 +83,70 @@ export default {
         const miembro = interaction.options.getUser('usuario') || interaction.user;
 
         const vinculo = await discordToRoblox(interaction.guild.id, miembro.id);
-        if (!vinculo.ok) {
-            const esLink = vinculo.reason === 'not_linked';
-            const titulo = esLink ? 'Todavía no estás verificado en este servidor' : 'No pude consultar Bloxlink';
-            const texto = esLink
-                ? `> <@${miembro.id}> no está vinculado con Bloxlink **en Southwest Florida 00Y4n**.\n\nTener la cuenta en blox.link no alcanza. Entrá a [blox.link](https://blox.link), elegí este servidor y vinculá Roblox. Después usá el botón **Verificar con Bloxlink**.`
-                : vinculo.reason === 'guild_mismatch' || vinculo.reason === 'invalid_key'
-                    ? '> La key de Bloxlink del bot no es de este servidor. Tiene que ser la Server API Key de Southwest Florida 00Y4n.'
-                    : `> Bloxlink no respondió. Reintentá en unos segundos.\n${vinculo.detail ? `> ${String(vinculo.detail).slice(0, 180)}` : ''}`;
+        if (vinculo.reason === 'not_linked') {
             const embedError = new EmbedBuilder()
-                .setTitle((E.cruz || '❌') + ' ' + titulo)
-                .setDescription(texto)
+                .setTitle((E.cruz || '❌') + ' Todavía no estás verificado en este servidor')
+                .setDescription(`> <@${miembro.id}> no está vinculado con Bloxlink **en Southwest Florida 00Y4n**.\n\nTener la cuenta en blox.link no alcanza. Entrá a [blox.link](https://blox.link), elegí este servidor y vinculá Roblox. Después usá el botón **Verificar con Bloxlink**.`)
                 .setColor('#ff3333')
                 .setTimestamp();
             return await interaction.editReply({ embeds: [embedError] });
         }
 
-        let robloxId = vinculo.robloxId;
-        let robloxUsername = 'No Verificado';
+        let robloxId = vinculo.ok ? vinculo.robloxId : null;
+        let robloxUsername = 'No disponible';
 
-        try {
-            const respuestaRobloxUser = await fetch(`https://users.roblox.com/v1/users/${robloxId}`);
-            if (respuestaRobloxUser.ok) {
-                const datosRobloxUser = await respuestaRobloxUser.json();
-                robloxUsername = datosRobloxUser.name;
-            }
-        } catch (err) {
-            robloxUsername = `ID: ${robloxId}`;
+        if (!robloxId) {
+            try {
+                const miembroNick =
+                    interaction.guild.members.cache.get(miembro.id) ||
+                    (await interaction.guild.members.fetch(miembro.id).catch(() => null));
+                const nick = miembroNick?.nickname;
+                if (nick && /^[A-Za-z0-9_]{3,20}$/.test(nick)) {
+                    const busqueda = await fetch('https://users.roblox.com/v1/usernames/users', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ usernames: [nick], excludeBannedUsers: false })
+                    });
+                    if (busqueda.ok) {
+                        const datos = await busqueda.json();
+                        const encontrado = datos?.data?.[0];
+                        if (encontrado?.id) {
+                            robloxId = String(encontrado.id);
+                            robloxUsername = encontrado.name || nick;
+                        }
+                    }
+                }
+            } catch (_) {}
         }
 
-        const avatarUrl = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${robloxId}&size=150x150&format=Png&isCircular=false`;
-        let fotoAvatar = 'https://images.rbxcdn.com/60882e79603edcd5911b7f92025edcc6.png';
-        try {
-            const respuestaThumb = await fetch(avatarUrl);
-            if (respuestaThumb.ok) {
-                const datosThumb = await respuestaThumb.json();
-                if (datosThumb.data && datosThumb.data.length > 0) {
-                    fotoAvatar = datosThumb.data[0].imageUrl;
+        if (robloxId && robloxUsername === 'No disponible') {
+            try {
+                const respuestaRobloxUser = await fetch(`https://users.roblox.com/v1/users/${robloxId}`);
+                if (respuestaRobloxUser.ok) {
+                    const datosRobloxUser = await respuestaRobloxUser.json();
+                    robloxUsername = datosRobloxUser.name;
                 }
+            } catch (_) {
+                robloxUsername = `ID: ${robloxId}`;
             }
-        } catch (err) {}
+        }
+
+        let fotoAvatar = 'https://images.rbxcdn.com/60882e79603edcd5911b7f92025edcc6.png';
+        if (robloxId) {
+            try {
+                const respuestaThumb = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${robloxId}&size=150x150&format=Png&isCircular=false`);
+                if (respuestaThumb.ok) {
+                    const datosThumb = await respuestaThumb.json();
+                    if (datosThumb.data && datosThumb.data.length > 0 && datosThumb.data[0].imageUrl) {
+                        fotoAvatar = datosThumb.data[0].imageUrl;
+                    }
+                }
+            } catch (_) {}
+        }
+
+        const lineaRoblox = robloxId
+            ? `${E.dot} **Perfil de Roblox:** [${robloxUsername}](https://www.roblox.com/users/${robloxId}/profile)\n`
+            : `${E.dot} **Perfil de Roblox:** No disponible. Bloxlink no respondió.\n`;
 
         const autosRegistrados = await obtenerVehiculosUsuario(miembro.id);
         const saldoActual = await obtenerSaldo(miembro.id);
@@ -169,7 +193,7 @@ export default {
             .setDescription(
                 `> Ficha de registro oficial del ciudadano dentro de nuestra base de datos de regulaciones de tránsito y economía.\n\n` +
                 `${E.dot} **Usuario:** <@${miembro.id}>\n` +
-                `${E.dot} **Perfil de Roblox:** [${robloxUsername}](https://www.roblox.com/users/${robloxId}/profile)\n` +
+                lineaRoblox +
                 `${E.dot} **Estado de Licencia:** ${textoLicenciaVisual}\n` +
                 `${E.dot} **Balance Bancario:** **$${saldoActual.toLocaleString()}**\n` +
                 `${E.dot} **Vehículos Registrados:** \`${autosRegistrados.length}\`\n` +
