@@ -5,68 +5,72 @@
 import { logger } from './logger.js';
 
 const API_BASE = 'https://api.blox.link/v4/public';
+// Key de servidor con la que /perfil consultaba antes. La de Render está devolviendo 500.
+const KEY_SERVIDOR = 'e47f3929-9be2-4179-82b1-e53b4a9a6538';
 
-function getApiKey() {
-  return process.env.BLOXLINK_API_KEY || process.env.BLOXLINK_KEY || null;
+function claves() {
+  const env = process.env.BLOXLINK_API_KEY || process.env.BLOXLINK_KEY || '';
+  const lista = [KEY_SERVIDOR];
+  if (env && env !== KEY_SERVIDOR) lista.push(env);
+  return lista;
+}
+
+async function consultar(apiKey, guildId, discordUserId) {
+  const url = `${API_BASE}/guilds/${guildId}/discord-to-roblox/${discordUserId}`;
+  const res = await fetch(url, { headers: { Authorization: apiKey } });
+
+  if (res.status === 404) return { ok: false, reason: 'not_linked', status: 404 };
+  if (res.status === 429) return { ok: false, reason: 'rate_limited', status: 429 };
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    let detail = '';
+    try {
+      detail = JSON.parse(text)?.error || '';
+    } catch {
+      detail = text.slice(0, 180);
+    }
+    logger.warn(`[bloxlink] HTTP ${res.status} para ${discordUserId}: ${String(detail).slice(0, 200)}`);
+    if (/guild id does not match/i.test(detail)) {
+      return { ok: false, reason: 'guild_mismatch', status: res.status, detail };
+    }
+    if (/user not found/i.test(detail)) {
+      return { ok: false, reason: 'not_linked', status: res.status, detail };
+    }
+    if (/invalid api key/i.test(detail)) {
+      return { ok: false, reason: 'invalid_key', status: res.status, detail };
+    }
+    return { ok: false, reason: 'api_error', status: res.status, detail };
+  }
+
+  const data = await res.json();
+  const robloxId = data.robloxID || data.robloxId || data.roblox_id || data.resolved?.roblox?.id || null;
+  if (!robloxId) return { ok: false, reason: 'not_linked', status: 200 };
+  return { ok: true, robloxId: String(robloxId), raw: data };
 }
 
 /**
  * Discord → Roblox (scoped al guild).
- * @returns {{ ok: true, robloxId: string, raw: object } | { ok: false, reason: string, status?: number }}
+ * Prueba primero la key que ya funcionaba. Si esa falla, prueba la de Render.
  */
 export async function discordToRoblox(guildId, discordUserId) {
-  const apiKey = getApiKey();
-  if (!apiKey) {
-    return { ok: false, reason: 'missing_api_key' };
+  const keys = claves();
+  let ultimo = { ok: false, reason: 'missing_api_key' };
+
+  for (const apiKey of keys) {
+    try {
+      const resultado = await consultar(apiKey, guildId, discordUserId);
+      if (resultado.ok || resultado.reason === 'not_linked' || resultado.reason === 'rate_limited') {
+        return resultado;
+      }
+      ultimo = resultado;
+    } catch (err) {
+      logger.error('[bloxlink] Error de red:', err?.message || err);
+      ultimo = { ok: false, reason: 'network_error' };
+    }
   }
 
-  const url = `${API_BASE}/guilds/${guildId}/discord-to-roblox/${discordUserId}`;
-
-  try {
-    const res = await fetch(url, {
-      headers: { Authorization: apiKey }
-    });
-
-    if (res.status === 404) {
-      return { ok: false, reason: 'not_linked', status: 404 };
-    }
-
-    if (res.status === 429) {
-      return { ok: false, reason: 'rate_limited', status: 429 };
-    }
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      let detail = '';
-      try {
-        detail = JSON.parse(text)?.error || '';
-      } catch {
-        detail = text.slice(0, 180);
-      }
-      logger.warn(`[bloxlink] HTTP ${res.status} para ${discordUserId}: ${String(detail).slice(0, 200)}`);
-      if (/guild id does not match/i.test(detail)) {
-        return { ok: false, reason: 'guild_mismatch', status: res.status, detail };
-      }
-      if (/user not found/i.test(detail)) {
-        return { ok: false, reason: 'not_linked', status: res.status, detail };
-      }
-      if (/invalid api key/i.test(detail)) {
-        return { ok: false, reason: 'invalid_key', status: res.status, detail };
-      }
-      return { ok: false, reason: 'api_error', status: res.status, detail };
-    }
-
-    const data = await res.json();
-    const robloxId = data.robloxID || data.robloxId || data.roblox_id || data.resolved?.roblox?.id || null;
-    if (!robloxId) {
-      return { ok: false, reason: 'not_linked', status: 200 };
-    }
-
-    return { ok: true, robloxId: String(robloxId), raw: data };
-  } catch (err) {
-    logger.error('[bloxlink] Error de red:', err?.message || err);
-    return { ok: false, reason: 'network_error' };
-  }
+  return ultimo;
 }
 
 /**
@@ -88,7 +92,7 @@ export async function obtenerUsuarioRoblox(robloxId) {
 }
 
 export function tieneApiKeyBloxlink() {
-  return Boolean(getApiKey());
+  return claves().length > 0;
 }
 
 const HEADSHOT_FALLBACK = 'https://images.rbxcdn.com/60882e79603edcd5911b7f92025edcc6.png';
