@@ -9,9 +9,9 @@ import { textoAlquilerDe } from '../../utils/gestorAlquileres.js';
 import { TIENDA_COLOR } from '../../config/tiendaServer.js';
 import { E, EMOJI_DEF } from '../../config/emojis.js';
 import { db } from '../../utils/database.js';
-import { sincronizarRolLicencia } from '../../utils/gestorLicencias.js';
+import { discordToRoblox } from '../../utils/gestorBloxlink.js';
 
-const BLOXLINK_API_KEY = 'e47f3929-9be2-4179-82b1-e53b4a9a6538';
+import { sincronizarRolLicencia } from '../../utils/gestorLicencias.js';
 
 async function obtenerVehiculosUsuario(usuarioId) {
     try {
@@ -82,30 +82,25 @@ export default {
 
         const miembro = interaction.options.getUser('usuario') || interaction.user;
 
-        let robloxId = null;
-        let robloxUsername = 'No Verificado';
-
-        try {
-            const urlBloxlink = `https://api.blox.link/v4/public/guilds/${interaction.guild.id}/discord-to-roblox/${miembro.id}`;
-            const respuestaBloxlink = await fetch(urlBloxlink, {
-                headers: { Authorization: BLOXLINK_API_KEY }
-            });
-            if (respuestaBloxlink.ok) {
-                const datosBloxlink = await respuestaBloxlink.json();
-                if (datosBloxlink.robloxID) robloxId = datosBloxlink.robloxID;
-            }
-        } catch (error) {
-            console.error('Error al conectar con Bloxlink:', error);
-        }
-
-        if (!robloxId) {
+        const vinculo = await discordToRoblox(interaction.guild.id, miembro.id);
+        if (!vinculo.ok) {
+            const esLink = vinculo.reason === 'not_linked';
+            const titulo = esLink ? 'Todavía no estás verificado en este servidor' : 'No pude consultar Bloxlink';
+            const texto = esLink
+                ? `> <@${miembro.id}> no está vinculado con Bloxlink **en Southwest Florida 00Y4n**.\n\nTener la cuenta en blox.link no alcanza. Entrá a [blox.link](https://blox.link), elegí este servidor y vinculá Roblox. Después usá el botón **Verificar con Bloxlink**.`
+                : vinculo.reason === 'guild_mismatch' || vinculo.reason === 'invalid_key'
+                    ? '> La key de Bloxlink del bot no es de este servidor. Tiene que ser la Server API Key de Southwest Florida 00Y4n.'
+                    : `> Bloxlink no respondió. Reintentá en unos segundos.\n${vinculo.detail ? `> ${String(vinculo.detail).slice(0, 180)}` : ''}`;
             const embedError = new EmbedBuilder()
-                .setTitle(E.cruz + ' CONTROL DE VERIFICACIÓN')
-                .setDescription(`> El usuario <@${miembro.id}> no se encuentra verificado en la base de datos global de **Bloxlink**.\n\nPor favor, asegúrate de estar verificado antes de vincular tu documentación de SWFL.`)
+                .setTitle((E.cruz || '❌') + ' ' + titulo)
+                .setDescription(texto)
                 .setColor('#ff3333')
                 .setTimestamp();
             return await interaction.editReply({ embeds: [embedError] });
         }
+
+        let robloxId = vinculo.robloxId;
+        let robloxUsername = 'No Verificado';
 
         try {
             const respuestaRobloxUser = await fetch(`https://users.roblox.com/v1/users/${robloxId}`);

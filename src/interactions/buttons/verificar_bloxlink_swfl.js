@@ -66,8 +66,14 @@ export default {
           content: 'No puedo dar el rol Ciudadano. El rol del bot tiene que estar arriba de Ciudadano y de No Verificado.'
         });
       }
+      if (resultado.reason === 'guild_mismatch' || resultado.reason === 'invalid_key') {
+        return interaction.editReply({
+          content: 'La key de Bloxlink del bot no es de **este** servidor. En Render, `BLOXLINK_API_KEY` tiene que ser la Server API Key generada dentro de Southwest Florida 00Y4n, no una key global ni de otro servidor.'
+        });
+      }
+      const detalle = resultado.detail ? `\nBloxlink: ${String(resultado.detail).slice(0, 180)}` : '';
       return interaction.editReply({
-        content: 'No pude consultar Bloxlink ahora. Reintentá en unos segundos. Si sigue, abrí un ticket.'
+        content: `No pude consultar Bloxlink ahora. Reintentá en unos segundos. Si sigue, abrí un ticket.${detalle}`
       });
     }
 

@@ -37,12 +37,27 @@ export async function discordToRoblox(guildId, discordUserId) {
 
     if (!res.ok) {
       const text = await res.text().catch(() => '');
-      logger.warn(`[bloxlink] HTTP ${res.status} para ${discordUserId}: ${text.slice(0, 200)}`);
-      return { ok: false, reason: 'api_error', status: res.status };
+      let detail = '';
+      try {
+        detail = JSON.parse(text)?.error || '';
+      } catch {
+        detail = text.slice(0, 180);
+      }
+      logger.warn(`[bloxlink] HTTP ${res.status} para ${discordUserId}: ${String(detail).slice(0, 200)}`);
+      if (/guild id does not match/i.test(detail)) {
+        return { ok: false, reason: 'guild_mismatch', status: res.status, detail };
+      }
+      if (/user not found/i.test(detail)) {
+        return { ok: false, reason: 'not_linked', status: res.status, detail };
+      }
+      if (/invalid api key/i.test(detail)) {
+        return { ok: false, reason: 'invalid_key', status: res.status, detail };
+      }
+      return { ok: false, reason: 'api_error', status: res.status, detail };
     }
 
     const data = await res.json();
-    const robloxId = data.robloxID || data.robloxId || data.roblox_id || null;
+    const robloxId = data.robloxID || data.robloxId || data.roblox_id || data.resolved?.roblox?.id || null;
     if (!robloxId) {
       return { ok: false, reason: 'not_linked', status: 200 };
     }
