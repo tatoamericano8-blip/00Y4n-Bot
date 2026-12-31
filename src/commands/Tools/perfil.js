@@ -13,6 +13,52 @@ import { discordToRoblox } from '../../utils/gestorBloxlink.js';
 
 import { sincronizarRolLicencia } from '../../utils/gestorLicencias.js';
 
+function candidatosRoblox(usuario, miembroGuild) {
+    const crudos = [
+        miembroGuild?.nickname,
+        miembroGuild?.displayName,
+        usuario?.globalName,
+        usuario?.username,
+        usuario?.displayName
+    ];
+    const lista = [];
+    for (const valor of crudos) {
+        const limpio = String(valor || '').trim();
+        if (!limpio) continue;
+        lista.push(limpio);
+        const sinSub = limpio.replace(/sub$/i, '');
+        if (sinSub.length >= 3 && sinSub !== limpio) lista.push(sinSub);
+    }
+    const vistos = new Set();
+    return lista.filter((nombre) => {
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(nombre)) return false;
+        const clave = nombre.toLowerCase();
+        if (vistos.has(clave)) return false;
+        vistos.add(clave);
+        return true;
+    });
+}
+
+async function robloxPorNombre(usuario, miembroGuild) {
+    const nombres = candidatosRoblox(usuario, miembroGuild);
+    if (!nombres.length) return null;
+    const busqueda = await fetch('https://users.roblox.com/v1/usernames/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usernames: nombres.slice(0, 10), excludeBannedUsers: false })
+    });
+    if (!busqueda.ok) return null;
+    const datos = await busqueda.json();
+    const porNombre = new Map(
+        (datos?.data || []).map((item) => [String(item.requestedUsername || '').toLowerCase(), item])
+    );
+    for (const nombre of nombres) {
+        const encontrado = porNombre.get(nombre.toLowerCase());
+        if (encontrado?.id) return encontrado;
+    }
+    return null;
+}
+
 async function obtenerVehiculosUsuario(usuarioId) {
     try {
         const vehiculos = await Vehiculo.find({ usuario_id: usuarioId });
@@ -100,21 +146,10 @@ export default {
                 const miembroNick =
                     interaction.guild.members.cache.get(miembro.id) ||
                     (await interaction.guild.members.fetch(miembro.id).catch(() => null));
-                const nick = miembroNick?.nickname;
-                if (nick && /^[A-Za-z0-9_]{3,20}$/.test(nick)) {
-                    const busqueda = await fetch('https://users.roblox.com/v1/usernames/users', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ usernames: [nick], excludeBannedUsers: false })
-                    });
-                    if (busqueda.ok) {
-                        const datos = await busqueda.json();
-                        const encontrado = datos?.data?.[0];
-                        if (encontrado?.id) {
-                            robloxId = String(encontrado.id);
-                            robloxUsername = encontrado.name || nick;
-                        }
-                    }
+                const encontrado = await robloxPorNombre(miembro, miembroNick);
+                if (encontrado?.id) {
+                    robloxId = String(encontrado.id);
+                    robloxUsername = encontrado.name || robloxUsername;
                 }
             } catch (_) {}
         }
