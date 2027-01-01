@@ -4,12 +4,12 @@ import {
 import { esEquipoPropietarios } from '../../utils/cooldownSesiones.js';
 import { denegado } from './revamp-helpers.js';
 import { guardar, ver, quitar, aplicar } from './revamp-ops.js';
-import { emojiCategorias } from './revamp-emoji-categorias.js';
+import { emojiCategorias } from '../../utils/revampEmojiCategorias.js';
 
 export default {
   data: new SlashCommandBuilder()
     .setName('revamp')
-    .setDescription('Guarda hex, emojis, imágenes, avatar y banner. No cambia nada hasta aplicar.')
+    .setDescription('Revamp: guardar/aplicar piezas y emoji de categorías. Solo Equipo de Propietarios.')
     .setDMPermission(false)
     .addSubcommandGroup((grupo) =>
       grupo
