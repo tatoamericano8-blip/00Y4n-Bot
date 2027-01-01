@@ -61,14 +61,14 @@ export default {
             .setName('emojis')
             .setDescription('Guarda qué emojis se van a recolorear. No los crea.')
             .addStringOption((o) =>
-              o.setName('prefijo').setDescription('Prefijo actual. Por defecto orange_').setRequired(false).setMaxLength(20)
-            )
-            .addStringOption((o) =>
               o
                 .setName('nuevo_prefijo')
                 .setDescription('Prefijo de los emojis nuevos')
                 .setRequired(true)
                 .setMaxLength(20)
+            )
+            .addStringOption((o) =>
+              o.setName('prefijo').setDescription('Prefijo actual. Por defecto orange_').setRequired(false).setMaxLength(20)
             )
         )
     )
