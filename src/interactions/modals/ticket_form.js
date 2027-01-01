@@ -89,6 +89,7 @@ export default {
           ]
         }
       ];
+
       if (guild.roles.cache.has(ROLE_STAFF)) {
         overwrites.push({
           id: ROLE_STAFF,
@@ -102,6 +103,7 @@ export default {
           ]
         });
       }
+
       if (guild.members.me) {
         overwrites.push({
           id: guild.members.me.id,
@@ -124,7 +126,7 @@ export default {
           type: ChannelType.GuildText,
           parent: category?.id,
           permissionOverwrites: overwrites,
-          reason: `Ticket 00Y4n: ${form.label} — ${member.user.tag}`
+          reason: `Ticket ${form.label} por ${member.user?.tag || member.id}`
         });
       } catch (err1) {
         logger.warn(`[ticket_form] create con parent falló: ${err1.message}`);
@@ -132,7 +134,7 @@ export default {
           name: channelName,
           type: ChannelType.GuildText,
           permissionOverwrites: overwrites,
-          reason: `Ticket 00Y4n (sin categoría): ${form.label}`
+          reason: `Ticket (sin categoría)`
         });
       }
 
@@ -162,16 +164,16 @@ export default {
         logger.warn(`[ticket_form] saveTicketData: ${e.message}`);
       });
 
+      // Un solo embed con las respuestas del formulario. Sin embeds de "formato".
       const embed = new EmbedBuilder()
         .setColor(COLOR)
-        .setTitle(`Ticket #${ticketNumber} — ${form.label}`)
+        .setTitle(`00Y4n · ${form.label}`)
         .setDescription(
-          `${member}, gracias por abrir un ticket.\nUn miembro del staff lo atenderá lo antes posible. Sé respetuoso mientras te ayudan.`
+          `Gracias por abrir un ticket. Un miembro del **Staff** lo reclamará dentro de las próximas horas.\n` +
+            `Sé respetuoso mientras el equipo te ayuda.\n\n` +
+            `**Ticket:** \`#${ticketNumber}\` · **Estado:** 🟢 Abierto · **Reclamado:** Sin reclamar`
         )
         .addFields(
-          { name: 'Estado', value: '🟢 Abierto', inline: true },
-          { name: 'Reclamado por', value: 'Sin reclamar', inline: true },
-          { name: 'Creado', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
           ...respuestas.map((r) => ({
             name: r.name,
             value: r.value.length > 1024 ? r.value.slice(0, 1021) + '…' : r.value,
@@ -183,15 +185,20 @@ export default {
 
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setCustomId('ticket_close')
-          .setLabel('Cerrar ticket')
-          .setStyle(ButtonStyle.Secondary)
-          .setEmoji('🔒'),
-        new ButtonBuilder()
           .setCustomId('ticket_claim')
           .setLabel('Reclamar')
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji('🙋')
+          .setEmoji('🙋'),
+        new ButtonBuilder()
+          .setCustomId('ticket_unclaim')
+          .setLabel('Liberar')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('🔓'),
+        new ButtonBuilder()
+          .setCustomId('ticket_close')
+          .setLabel('Cerrar ticket')
+          .setStyle(ButtonStyle.Danger)
+          .setEmoji('🔒')
       );
 
       const staffMention = guild.roles.cache.has(ROLE_STAFF) ? ` <@&${ROLE_STAFF}>` : '';
