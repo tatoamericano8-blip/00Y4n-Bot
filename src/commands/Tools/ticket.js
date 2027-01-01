@@ -145,7 +145,7 @@ export default {
           }
 
           const lines = entries.map((entry, index) =>
-            `**${index + 1}.** <@${entry.userId}> (ID: ${entry.userId})\n> **Motivo:** ${String(entry.motivo || 'Sin motivo').slice(0, 180)}\n> **Aplicado por:** <@${entry.aplicadoPor}>\n> **Tipo:** ${entry.permanente ? 'Permanente' : 'Temporal'}`
+            `**${index + 1}.** <@${entry.userId}> (ID: ${entry.userId})\n> **Motivo:** ${String(entry.motivo || 'Sin motivo').slice(0, 120)}\n> **Aplicado por:** <@${entry.aplicadoPor}>\n> **Tipo:** ${entry.permanente ? 'Permanente' : 'Temporal'}`
           );
 
           const pages = [];
