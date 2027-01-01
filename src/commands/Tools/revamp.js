@@ -4,6 +4,7 @@ import {
 import { esEquipoPropietarios } from '../../utils/cooldownSesiones.js';
 import { denegado } from './revamp-helpers.js';
 import { guardar, ver, quitar, aplicar } from './revamp-ops.js';
+import { emojiCategorias } from './revamp-emoji-categorias.js';
 
 export default {
   data: new SlashCommandBuilder()
@@ -112,6 +113,18 @@ export default {
         .addStringOption((o) =>
           o.setName('confirmar').setDescription('Escribí APLICAR').setRequired(true).setMaxLength(12)
         )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('emoji-categorias')
+        .setDescription('Reemplaza el emoji del nombre de todas las categorías. No toca canales.')
+        .addStringOption((o) =>
+          o
+            .setName('emoji')
+            .setDescription('Emoji nuevo para las categorías')
+            .setRequired(true)
+            .setMaxLength(32)
+        )
     ),
 
   async execute(interaction) {
@@ -123,5 +136,6 @@ export default {
     if (sub === 'ver') return ver(interaction);
     if (sub === 'quitar') return quitar(interaction);
     if (sub === 'aplicar') return aplicar(interaction);
+    if (sub === 'emoji-categorias') return emojiCategorias(interaction);
   }
 };
