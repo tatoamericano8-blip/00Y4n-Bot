@@ -1,56 +1,127 @@
 import {
-  AttachmentBuilder,
-  ChannelType,
-  EmbedBuilder,
-  MessageFlags,
-  PermissionFlagsBits,
   SlashCommandBuilder
 } from 'discord.js';
 import { esEquipoPropietarios } from '../../utils/cooldownSesiones.js';
-import { parseHex } from './emojis-recolor.js';
-import { ejecutarRevampEmoji } from './revamp-emoji.js';
-import { E } from '../../config/emojis.js';
-import { PRIMARIO } from '../../utils/colores.js';
-import {
-  aplicarIdentidad,
-  bajarAdjunto,
-  comoBuffer,
-  docDe,
-  extension,
-  guardarCampo,
-  guardarImagen,
-  prepararArchivo,
-  tieneArchivo
-} from '../../utils/revampPack.js';
+import { denegado } from './revamp-helpers.js';
+import { guardar, ver, quitar, aplicar } from './revamp-ops.js';
 
+export default {
+  data: new SlashCommandBuilder()
+    .setName('revamp')
+    .setDescription('Guarda hex, emojis, imágenes, avatar y banner. No cambia nada hasta aplicar.')
+    .setDMPermission(false)
+    .addSubcommandGroup((grupo) =>
+      grupo
+        .setName('guardar')
+        .setDescription('Guarda una pieza de la revamp. No la aplica.')
+        .addSubcommand((sub) =>
+          sub
+            .setName('color')
+            .setDescription('Guarda el hex de la revamp.')
+            .addStringOption((o) =>
+              o.setName('hex').setDescription('Color, por ejemplo #D94343').setRequired(true).setMaxLength(7)
+            )
+        )
+        .addSubcommand((sub) =>
+          sub
+            .setName('bot-avatar')
+            .setDescription('Guarda el avatar nuevo del bot.')
+            .addAttachmentOption((o) => o.setName('archivo').setDescription('Imagen del avatar').setRequired(true))
+        )
+        .addSubcommand((sub) =>
+          sub
+            .setName('bot-banner')
+            .setDescription('Guarda el banner nuevo del bot.')
+            .addAttachmentOption((o) => o.setName('archivo').setDescription('Imagen del banner').setRequired(true))
+        )
+        .addSubcommand((sub) =>
+          sub
+            .setName('icono')
+            .setDescription('Guarda el icono nuevo del servidor.')
+            .addAttachmentOption((o) => o.setName('archivo').setDescription('Imagen del icono').setRequired(true))
+        )
+        .addSubcommand((sub) =>
+          sub
+            .setName('banner')
+            .setDescription('Guarda el banner nuevo del servidor.')
+            .addAttachmentOption((o) => o.setName('archivo').setDescription('Imagen del banner').setRequired(true))
+        )
+        .addSubcommand((sub) =>
+          sub
+            .setName('imagen')
+            .setDescription('Guarda una imagen de referencia. No se publica.')
+            .addAttachmentOption((o) => o.setName('archivo').setDescription('Imagen').setRequired(true))
+            .addStringOption((o) =>
+              o.setName('nombre').setDescription('Nombre corto, para reconocerla').setRequired(true).setMaxLength(32)
+            )
+        )
+        .addSubcommand((sub) =>
+          sub
+            .setName('emojis')
+            .setDescription('Guarda qué emojis se van a recolorear. No los crea.')
+            .addStringOption((o) =>
+              o.setName('prefijo').setDescription('Prefijo actual. Por defecto orange_').setRequired(false).setMaxLength(20)
+            )
+            .addStringOption((o) =>
+              o
+                .setName('nuevo_prefijo')
+                .setDescription('Prefijo de los emojis nuevos')
+                .setRequired(true)
+                .setMaxLength(20)
+            )
+        )
+    )
+    .addSubcommand((sub) => sub.setName('ver').setDescription('Muestra lo guardado. No aplica nada.'))
+    .addSubcommand((sub) =>
+      sub
+        .setName('quitar')
+        .setDescription('Saca una pieza guardada. No toca el bot ni el servidor.')
+        .addStringOption((o) =>
+          o
+            .setName('pieza')
+            .setDescription('Qué sacar')
+            .setRequired(true)
+            .addChoices(
+              { name: 'Color', value: 'color' },
+              { name: 'Avatar del bot', value: 'avatar' },
+              { name: 'Banner del bot', value: 'banner-bot' },
+              { name: 'Icono del servidor', value: 'icono' },
+              { name: 'Banner del servidor', value: 'banner' },
+              { name: 'Imágenes', value: 'imagenes' },
+              { name: 'Plan de emojis', value: 'emojis' },
+              { name: 'Todo lo guardado', value: 'todo' }
+            )
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('aplicar')
+        .setDescription('Aplica lo guardado. Hay que escribir APLICAR.')
+        .addStringOption((o) =>
+          o
+            .setName('parte')
+            .setDescription('Qué aplicar')
+            .setRequired(true)
+            .addChoices(
+              { name: 'Bot', value: 'bot' },
+              { name: 'Servidor', value: 'servidor' },
+              { name: 'Emojis', value: 'emojis' },
+              { name: 'Todo', value: 'todo' }
+            )
+        )
+        .addStringOption((o) =>
+          o.setName('confirmar').setDescription('Escribí APLICAR').setRequired(true).setMaxLength(12)
+        )
+    ),
 
-const EMOJI_CAT_RE =
-  /<a?:\w+:\d+>|(?:\p{Extended_Pictographic}|\p{Emoji_Presentation})(?:\uFE0F|\uFE0E)?(?:\u200D(?:\p{Extended_Pictographic}|\p{Emoji_Presentation})(?:\uFE0F|\uFE0E)?)*/gu;
+  async execute(interaction) {
+    if (!esEquipoPropietarios(interaction.member)) return denegado(interaction);
 
-function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
-/** Quita el emoji de la categoría y pone el nuevo en el mismo lugar; si no había, al inicio. */
-function reemplazarEmojiCategoria(nombre, emojiNuevo) {
-  const original = String(nombre || '');
-  const emoji = String(emojiNuevo || '').trim();
-  if (!emoji) return original;
-
-  EMOJI_CAT_RE.lastIndex = 0;
-  const match = EMOJI_CAT_RE.exec(original);
-  if (!match) {
-    return `${emoji} ${original}`.replace(/\s{2,}/g, ' ').trim();
+    const grupo = interaction.options.getSubcommandGroup(false);
+    const sub = interaction.options.getSubcommand();
+    if (grupo === 'guardar') return guardar(interaction, sub);
+    if (sub === 'ver') return ver(interaction);
+    if (sub === 'quitar') return quitar(interaction);
+    if (sub === 'aplicar') return aplicar(interaction);
   }
-
-  const antes = original.slice(0, match.index);
-  const despues = original.slice(match.index + match[0].length).replace(EMOJI_CAT_RE, '');
-  return `${antes}${emoji}${despues}`.replace(/\s{2,}/g, ' ').trim();
-}
-
-function denegado(interaction) {
-  return interaction.reply({
-    content: `${E.cruz || '❌'} Solo el **Equipo de Propietarios** puede usar \`/revamp\`.`,
-    flags: MessageFlags.Ephemeral
-  });
-}
+};
