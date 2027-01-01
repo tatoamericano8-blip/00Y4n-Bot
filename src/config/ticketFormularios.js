@@ -21,9 +21,10 @@ export const FORMULARIOS_TICKET = {
         id: 'extra',
         label: 'Información extra',
         style: 'paragraph',
-        required: false,
+        required: true,
         placeholder: 'Canal, sesión, contexto u otra info útil',
-        maxLength: 1024
+        maxLength: 1024,
+        minLength: 5
       }
     ]
   },
