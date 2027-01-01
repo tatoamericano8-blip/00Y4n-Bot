@@ -9,6 +9,7 @@ export const ROL_ALTO_COMANDO = '1528870731629465752';
 export const CANAL_EVALUACION_JUNIOR = '1532865290529145043';
 export const CUESTIONARIO_TEXTO = 2;
 
+const COLOR = 0x8ae6fa;
 const HANDBOOK = 'https://00y4ninformacion.grok.me/handbook';
 
 /** Cuestionario anterior. Sigue sirviendo si alguien lo dejó a medias con el botón. */
