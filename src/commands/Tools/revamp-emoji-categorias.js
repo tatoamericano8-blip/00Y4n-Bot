@@ -75,25 +75,25 @@ export default {
         continue;
       }
       if (nuevo.length > 100) {
-        errores.push(`\`${cat.name}\` → nombre > 100 caracteres`);
+        errores.push('`' + cat.name + '` → nombre > 100 caracteres');
         continue;
       }
       try {
-        await cat.setName(nuevo, `revamp-emoji-categorias por ${interaction.user.tag}`);
-        cambios.push(`\`${cat.name}\` → \`${nuevo}\`);
+        await cat.setName(nuevo, 'revamp-emoji-categorias por ' + interaction.user.tag);
+        cambios.push('`' + cat.name + '` → `' + nuevo + '`');
         await sleep(350);
       } catch (e) {
-        errores.push(`\`${cat.name}\`: ${String(e?.message || e).slice(0, 120)}`);
+        errores.push('`' + cat.name + '`: ' + String(e?.message || e).slice(0, 120));
       }
     }
 
     const lineas = [
-      `${E.tilde || '✅'} **Emoji de categorías:** ${emoji}`,
-      `Actualizadas: **${cambios.length}** · Sin cambio: **${sinCambio}** · Total: **${categorias.length}**`
+      (E.tilde || '✅') + ' **Emoji de categorías:** ' + emoji,
+      'Actualizadas: **' + cambios.length + '** · Sin cambio: **' + sinCambio + '** · Total: **' + categorias.length + '**'
     ];
     if (cambios.length) {
       lineas.push('', ...cambios.slice(0, 20));
-      if (cambios.length > 20) lineas.push(`… y ${cambios.length - 20} más`);
+      if (cambios.length > 20) lineas.push('… y ' + (cambios.length - 20) + ' más');
     }
     if (errores.length) {
       lineas.push('', '**Errores:**', ...errores.slice(0, 8));
