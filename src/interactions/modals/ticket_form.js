@@ -74,7 +74,25 @@ export default {
         logger.warn(`[ticket_form] contador: ${e?.message}`);
       }
 
-      const channelName = `ticket-${ticketNumber}`.toLowerCase().slice(0, 100);
+      // Nombre: tipo-de-ticket + usuario que lo abrió
+      const slug = (s) =>
+        String(s || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 40) || 'user';
+
+      const tipoSlug = slug(String(tipoKey || form.label || 'ticket').replace(/_/g, '-'));
+      const userSlug = slug(member.user?.username || member.displayName || member.id);
+      let channelName = `${tipoSlug}-${userSlug}`.slice(0, 100);
+      const yaExiste = guild.channels.cache.some(
+        (c) => c.type === ChannelType.GuildText && c.name === channelName
+      );
+      if (yaExiste) {
+        channelName = `${tipoSlug}-${userSlug}-${ticketNumber}`.slice(0, 100);
+      }
 
       const overwrites = [
         { id: guild.id, deny: [PermissionFlagsBits.ViewChannel] },
@@ -164,7 +182,7 @@ export default {
         logger.warn(`[ticket_form] saveTicketData: ${e.message}`);
       });
 
-      // Un solo embed con las respuestas del formulario. Sin embeds de "formato".
+      // Un solo embed con las respuestas del formulario. Sin embeds de formato.
       const embed = new EmbedBuilder()
         .setColor(COLOR)
         .setTitle(`00Y4n · ${form.label}`)
