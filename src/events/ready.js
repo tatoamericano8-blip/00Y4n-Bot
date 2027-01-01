@@ -18,6 +18,7 @@ import { ejecutarSorteo } from '../utils/gestorLoteria.js';
 import { procesarMultasVencidas } from '../utils/gestorMultas.js';
 import { enviarRecordatorioNoSession } from '../utils/recordatoriosSesiones.js';
 import { revisarPlazoAprendices } from '../utils/plazoAprendiz.js';
+import { barrerNoVerificados } from '../utils/limpiarNoVerificado.js';
 
 const ROLE_SUSPEND_SESIONES = '1533180544630788166';
 
@@ -170,6 +171,7 @@ export default {
         cron.schedule('5 * * * *', runMultas);
         runMultas();
         startupLog('✅ Sistema de órdenes por multas vencidas iniciado (cada 1h + al arrancar).');
+      }
 
       if (!client._loteriaCron) {
         client._loteriaCron = true;
@@ -191,8 +193,6 @@ export default {
           if (n > 0) startupLog(`✅ No verificado retirado a ${n} ciudadano(s) que ya estaban verificados.`);
         })
         .catch((err) => logger.error('Barrido No verificado:', err));
-
-      }
     } catch (error) {
       logger.error('Error in ready event:', error);
     }
