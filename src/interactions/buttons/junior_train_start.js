@@ -2,6 +2,7 @@ import { MessageFlags } from 'discord.js';
 import Staff from '../../../models/Staff.js';
 import Sesion from '../../../models/Session.js';
 import StaffTrainingApplication from '../../../models/StaffTrainingApplication.js';
+import { logger } from '../../utils/logger.js';
 import {
   ROL_STAFF_APRENDIZ,
   CANAL_EVALUACION_JUNIOR,
@@ -91,9 +92,10 @@ export default {
       });
       await interaction.user.send({ embeds: [embedPregunta(0)] });
     } catch (error) {
+      logger.error(`No se pudo iniciar el entrenamiento Junior Staff para ${interaction.user.id}:`, error);
       if (application?._id) await StaffTrainingApplication.deleteOne({ _id: application._id }).catch(() => {});
       return interaction.editReply({
-        content: 'No pude enviarte el cuestionario por MD. Revisá que tengas habilitados los mensajes privados del servidor e intentá nuevamente.'
+        content: 'No se pudo iniciar el cuestionario. Revisá que puedas recibir mensajes del bot e intentá nuevamente. Si el problema continúa, avisá a Alto Comando.'
       });
     }
 
