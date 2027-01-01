@@ -14,6 +14,7 @@ import { createEmbed, errorEmbed } from '../utils/embeds.js';
 import { logTicketEvent } from '../utils/ticketLogging.js';
 import { BotConfig } from '../config/bot.js';
 import { ensureTypedServiceError } from '../utils/serviceErrorBoundary.js';
+import { estaEnListaNegraTickets } from '../utils/gestorTicketBlacklist.js';
 
 function getPriorityMap() {
   const priorities = BotConfig.tickets?.priorities || {
@@ -64,6 +65,14 @@ export async function createTicket(guild, member, categoryId, reason = 'Sin moti
   try {
     let config = {};
     try { config = await getGuildConfig(guild.client, guild.id); } catch { config = {}; }
+    const restriccionTicket = await estaEnListaNegraTickets(guild.id, member.id);
+    if (restriccionTicket) {
+      return {
+        success: false,
+        error: `No podés abrir tickets porque tu cuenta está incluida en la lista negra de soporte. **Motivo:** ${restriccionTicket.motivo || 'No especificado'}. Si considerás que es un error, contactá al equipo correspondiente.`
+      };
+    }
+
     const maxTicketsPerUser = config.maxTicketsPerUser ?? 3;
     const currentTicketCount = await getUserTicketCount(guild.id, member.id);
     if (currentTicketCount >= maxTicketsPerUser) {
