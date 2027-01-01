@@ -145,7 +145,7 @@ export default {
           }
 
           const lines = entries.map((entry, index) =>
-            `**${index + 1}.** <@${entry.userId}> (`\`${entry.userId}\``)\n> **Motivo:** ${String(entry.motivo || 'Sin motivo').slice(0, 300)}\n> **Aplicado por:** <@${entry.aplicadoPor}>\n> **Tipo:** ${entry.permanente ? 'Permanente' : 'Temporal'}`
+            `**${index + 1}.** <@${entry.userId}> (ID: ${entry.userId})\n> **Motivo:** ${String(entry.motivo || 'Sin motivo').slice(0, 180)}\n> **Aplicado por:** <@${entry.aplicadoPor}>\n> **Tipo:** ${entry.permanente ? 'Permanente' : 'Temporal'}`
           );
 
           const pages = [];
@@ -160,7 +160,7 @@ export default {
               .setTimestamp()
           );
 
-          return interaction.reply({ embeds: [embeds[0]], flags: MessageFlags.Ephemeral });
+          return interaction.reply({ embeds: embeds.slice(0, 10), flags: MessageFlags.Ephemeral });
         }
 
         if (sub === 'quitar') {
