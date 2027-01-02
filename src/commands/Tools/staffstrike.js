@@ -37,7 +37,7 @@ export default {
             sub.setName('aplicar')
                 .setDescription('Aplica una sanción a un miembro del equipo.')
                 .addUserOption(opt => opt.setName('usuario').setDescription('Staff a sancionar.').setRequired(true))
-                .addStringOption(opt => opt.setName('motivo').setDescription('Motivo de la sanción.').setRequired(true))
+                .addAttachmentOption(opt => opt.setName('evidencia').setDescription('Archivo o captura que respalda la sanción.').setRequired(true))
         )
         .addSubcommand(sub =>
             sub.setName('remover')
@@ -58,6 +58,7 @@ export default {
         const sub = interaction.options.getSubcommand();
         const targetUser = interaction.options.getUser('usuario');
         const motivo = interaction.options.getString('motivo');
+        const evidencia = sub === 'aplicar' ? interaction.options.getAttachment('evidencia') : null;
 
         let staffData = await Staff.findOne({ guildId: interaction.guildId, userId: targetUser.id });
         if (!staffData) {
@@ -75,7 +76,8 @@ export default {
             const idStrike = `STK-${randomBytes(3).toString('hex').toUpperCase()}`;
             staffData.strikes.push({
                 idStrike,
-                motivo,
+                motivo: 'Sanción respaldada mediante evidencia adjunta.',
+                evidencia: evidencia.url,
                 aplicadoPor: interaction.user.id,
                 activo: true,
                 fecha: new Date()
@@ -93,7 +95,7 @@ export default {
                 .setDescription(
                     `> **Staff Sancionado:** <@${targetUser.id}>\n` +
                     `> **ID de Strike:** \`${idStrike}\`\n` +
-                    `> **Motivo:** ${motivo}\n` +
+                    `> **Evidencia:** [Ver archivo adjunto](${evidencia.url})\n` +
                     `> **Sancionado por:** <@${interaction.user.id}>\n` +
                     `> **Strikes Activos Actuales:** \`${strikesActivos}/3\`\n` +
                     (strikesActivos >= 3 ? '\n⚠️ **ATENCIÓN:** El usuario ha alcanzado el límite máximo de 3/3 strikes activos (Proceso de Baja/Unstaff requerido).' : '')
