@@ -5,6 +5,7 @@ import { esEquipoPropietarios } from '../../utils/cooldownSesiones.js';
 import { denegado } from './revamp-helpers.js';
 import { guardar, ver, quitar, aplicar } from './revamp-ops.js';
 import { emojiCategorias } from '../../utils/revampEmojiCategorias.js';
+import { cambiarColoresRoles } from './revamp-color-roles.js';
 
 export default {
   data: new SlashCommandBuilder()
@@ -125,13 +126,29 @@ export default {
             .setRequired(true)
             .setMaxLength(32)
         )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('color-roles')
+        .setDescription('Cambia el color de la lista de roles de la revamp. Solo Alto Comando.')
+        .addStringOption((o) =>
+          o
+            .setName('hex')
+            .setDescription('Nuevo color hexadecimal, por ejemplo #C0392B')
+            .setRequired(true)
+            .setMaxLength(7)
+        )
     ),
 
   async execute(interaction) {
-    if (!esEquipoPropietarios(interaction.member)) return denegado(interaction);
-
     const grupo = interaction.options.getSubcommandGroup(false);
     const sub = interaction.options.getSubcommand();
+
+    // Este subcomando tiene una autorización propia: Alto Comando.
+    // El resto de /revamp conserva el permiso original de Equipo de Propietarios.
+    if (!grupo && sub === 'color-roles') return cambiarColoresRoles(interaction);
+
+    if (!esEquipoPropietarios(interaction.member)) return denegado(interaction);
     if (grupo === 'guardar') return guardar(interaction, sub);
     if (sub === 'ver') return ver(interaction);
     if (sub === 'quitar') return quitar(interaction);
