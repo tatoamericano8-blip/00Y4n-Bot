@@ -45,6 +45,7 @@ export async function aplicarStrike(guildId, userId, datos) {
         id: datos.id || generarIDStrike(),
         regulacion: datos.regulacion,
         motivo: datos.motivo,
+        evidencia: datos.evidencia || null,
         aplicadoPor: datos.aplicadoPor,
         activo: true,
         fecha: new Date().toISOString()
