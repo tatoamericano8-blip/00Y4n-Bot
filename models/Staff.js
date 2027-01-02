@@ -15,6 +15,7 @@ const staffSchema = new mongoose.Schema(
       {
         idStrike: { type: String, required: true },
         motivo: { type: String, required: true },
+        evidencia: { type: String, default: null },
         fecha: { type: Date, default: Date.now },
         aplicadoPor: { type: String, required: true },
         activo: { type: Boolean, default: true },
