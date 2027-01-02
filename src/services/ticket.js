@@ -105,7 +105,7 @@ export async function createTicket(guild, member, categoryId, reason = 'Sin moti
     } catch {
       channel = await guild.channels.create({ name: channelName, type: ChannelType.GuildText, permissionOverwrites: overwrites, reason: `Ticket (sin categoría)` });
     }
-    const ticketData = { id: channel.id, userId: member.id, guildId: guild.id, createdAt: new Date().toISOString(), status: 'open', claimedBy: null, priority: priority || 'none', reason };
+    const ticketData = { id: channel.id, userId: member.id, guildId: guild.id, createdAt: new Date().toISOString(), lastActivityAt: new Date().toISOString(), inactivityReminderFor: null, status: 'open', claimedBy: null, priority: priority || 'none', reason };
     await saveTicketData(guild.id, channel.id, ticketData).catch(() => {});
     const priorityInfo = PRIORITY_MAP[priority] || PRIORITY_MAP.none;
     const embed = createEmbed({
@@ -258,6 +258,8 @@ export async function reopenTicket(channel, reopener) {
     let movedToOpenCategory = false;
     let openCategoryMoveFailed = false;
     ticketData.status = 'open';
+    ticketData.lastActivityAt = new Date().toISOString();
+    ticketData.inactivityReminderFor = null;
     ticketData.closedBy = null;
     ticketData.closedAt = null;
     ticketData.closeReason = null;
