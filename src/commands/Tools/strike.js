@@ -36,9 +36,9 @@ export default {
                 .setDescription('Regulación violada.')
                 .setRequired(true)
                 .addChoices(...REGULACIONES))
-        .addStringOption(opt =>
-            opt.setName('motivo')
-                .setDescription('Detalle / contexto de la infracción.')
+        .addAttachmentOption(opt =>
+            opt.setName('evidencia')
+                .setDescription('Archivo o captura que respalda la infracción.')
                 .setRequired(true)),
 
     async execute(interaction) {
@@ -56,7 +56,7 @@ export default {
 
         const target = interaction.options.getUser('usuario');
         const regulacion = interaction.options.getString('regulacion');
-        const motivo = interaction.options.getString('motivo');
+        const evidencia = interaction.options.getAttachment('evidencia');
 
         if (target.bot) {
             return interaction.reply({
@@ -76,7 +76,7 @@ export default {
 
         const strike = await aplicarStrike(interaction.guildId, target.id, {
             regulacion: NOMBRES_REG[regulacion] || regulacion,
-            motivo,
+            evidencia: evidencia.url,
             aplicadoPor: interaction.user.id
         });
 
@@ -90,7 +90,7 @@ export default {
                 `• **Usuario:** <@${target.id}>\n` +
                 `• **ID de Strike:** \`${strike.id}\`\n` +
                 `• **Regulación:** ${NOMBRES_REG[regulacion] || regulacion}\n` +
-                `• **Motivo:** ${motivo}\n` +
+                `• **Evidencia:** [Ver archivo adjunto](${evidencia.url})\n` +
                 `• **Aplicado por:** <@${interaction.user.id}>\n` +
                 `• **Strikes activos:** \`${totalActivos}\`` +
                 (totalActivos >= 3
@@ -118,7 +118,7 @@ export default {
                             `> **Usuario:** <@${target.id}> (\`${target.id}\`)\n` +
                             `> **ID:** \`${strike.id}\`\n` +
                             `> **Regulación:** ${NOMBRES_REG[regulacion] || regulacion}\n` +
-                            `> **Motivo:** ${motivo}\n` +
+                            `> **Evidencia:** [Ver archivo adjunto](${evidencia.url})\n` +
                             `> **Moderador:** <@${interaction.user.id}>\n` +
                             `> **Activos:** \`${totalActivos}\``
                         )
