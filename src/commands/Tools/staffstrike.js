@@ -37,6 +37,7 @@ export default {
             sub.setName('aplicar')
                 .setDescription('Aplica una sanción a un miembro del equipo.')
                 .addUserOption(opt => opt.setName('usuario').setDescription('Staff a sancionar.').setRequired(true))
+                .addStringOption(opt => opt.setName('motivo').setDescription('Motivo de la sanción aplicada.').setRequired(true))
                 .addAttachmentOption(opt => opt.setName('evidencia').setDescription('Archivo o captura que respalda la sanción.').setRequired(true))
         )
         .addSubcommand(sub =>
@@ -76,7 +77,7 @@ export default {
             const idStrike = `STK-${randomBytes(3).toString('hex').toUpperCase()}`;
             staffData.strikes.push({
                 idStrike,
-                motivo: 'Sanción respaldada mediante evidencia adjunta.',
+                motivo,
                 evidencia: evidencia.url,
                 aplicadoPor: interaction.user.id,
                 activo: true,
@@ -95,6 +96,7 @@ export default {
                 .setDescription(
                     `> **Staff Sancionado:** <@${targetUser.id}>\n` +
                     `> **ID de Strike:** \`${idStrike}\`\n` +
+                    `> **Motivo:** ${motivo}\n` +
                     `> **Evidencia:** [Ver archivo adjunto](${evidencia.url})\n` +
                     `> **Sancionado por:** <@${interaction.user.id}>\n` +
                     `> **Strikes Activos Actuales:** \`${strikesActivos}/3\`\n` +
