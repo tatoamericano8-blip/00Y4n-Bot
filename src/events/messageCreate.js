@@ -9,6 +9,7 @@ import { intentarInicioPorTexto } from '../utils/inicioPorTexto.js';
 import { intentarCierrePorTexto } from '../utils/cierrePorTexto.js';
 import { intentarModeracionPorTexto } from '../utils/moderacionPrefijo.js';
 import { procesarRespuestaEntrenamiento } from '../utils/entrenamientoJunior.js';
+import { registrarActividadTicket } from '../utils/ticketInactividad.js';
 
 const BOOST_MSG_TYPES = new Set([
   MessageType.UserPremiumGuildSubscription,
@@ -42,6 +43,13 @@ export default {
           logger.error('Error en la respuesta del entrenamiento Junior:', e);
         }
         return;
+      }
+
+      // Cualquier mensaje humano en un ticket abierto reinicia el plazo de inactividad.
+      try {
+        await registrarActividadTicket(message);
+      } catch (e) {
+        logger.error('Error registrando actividad de ticket:', e);
       }
 
       try {
