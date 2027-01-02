@@ -7,6 +7,7 @@ import guiaRoleplay from './guiaRoleplay.js';
 import guiaCarmeet from './guiaCarmeet.js';
 import chatRoleplay from './chatRoleplay.js';
 import staffInfo from './staffInfo.js';
+import departamentosStaff from './departamentosStaff.js';
 import cuotaRequisitos from './cuotaRequisitos.js';
 import checkpoint from './checkpoint.js';
 import altoComandoInfo from './altoComandoInfo.js';
@@ -38,6 +39,7 @@ export const EMBED_PRESETS = [
   chatRoleplay,
 
   staffInfo,
+  departamentosStaff,
   cuotaRequisitos,
   checkpoint,
   altoComandoInfo,
@@ -63,7 +65,7 @@ export function getPreset(id) {
 
 export function listPresetChoices() {
   // Discord acepta 25 opciones. El mapa queda fuera del menú para que entre la cuota.
-  const fueraDelMenu = new Set(['mapa_roleplay_especial']);
+  const fueraDelMenu = new Set(['mapa_roleplay_especial', 'instructivo']);
   const todos = EMBED_PRESETS
     .filter((p) => !fueraDelMenu.has(p.id))
     .map((p) => ({
