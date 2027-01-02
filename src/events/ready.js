@@ -19,6 +19,7 @@ import { procesarMultasVencidas } from '../utils/gestorMultas.js';
 import { enviarRecordatorioNoSession } from '../utils/recordatoriosSesiones.js';
 import { revisarPlazoAprendices } from '../utils/plazoAprendiz.js';
 import { barrerNoVerificados } from '../utils/limpiarNoVerificado.js';
+import { revisarTicketsInactivos } from '../utils/ticketInactividad.js';
 
 const ROLE_SUSPEND_SESIONES = '1533180544630788166';
 
@@ -85,6 +86,19 @@ export default {
           { timezone: 'America/Argentina/Buenos_Aires' }
         );
         startupLog('✅ Recordatorio No Session iniciado (cada 4 horas, solo si no hay sesión activa).');
+      }
+
+      if (!client._ticketInactividadCron) {
+        client._ticketInactividadCron = true;
+        const revisar = () =>
+          revisarTicketsInactivos(client).catch(err =>
+            logger.error('Error en el sistema de inactividad de tickets:', err)
+          );
+        cron.schedule('*/5 * * * *', revisar, {
+          timezone: 'America/Argentina/Buenos_Aires'
+        });
+        revisar();
+        startupLog('✅ Cierre automático de tickets por inactividad iniciado (aviso a las 12 h y cierre a las 24 h).');
       }
 
       if (!client._sesionesFantasmaCron) {
