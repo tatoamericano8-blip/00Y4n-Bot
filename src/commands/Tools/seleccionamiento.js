@@ -3,6 +3,7 @@ import Staff from '../../../models/Staff.js';
 import { estaEnBlacklistStaff } from '../../utils/gestorBlacklistStaff.js';
 import { PRIMARIO } from '../../utils/colores.js';
 import { E } from '../../config/emojis.js';
+import { programarRefreshClasificacion } from '../../utils/clasificacionStaffLive.js';
 
 const ROLE_GERENTE_STAFF = '1452684893850177587';
 const ROLE_STAFF = '1512120103771050005';
@@ -93,6 +94,11 @@ export default {
                     aprendizDesde: new Date()
                 });
             }
+
+            // Actualiza la clasificación semanal para incluir al nuevo Staff.
+            // El ranking filtra por el registro activo y el rol general de Staff,
+            // ambos ya creados/asignados en este punto.
+            programarRefreshClasificacion(interaction.client, interaction.guildId);
 
             const embedLog = new EmbedBuilder()
                 .setTitle(E.lista + ' Nuevo Reclutamiento – Staff')
