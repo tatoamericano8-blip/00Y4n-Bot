@@ -137,7 +137,7 @@ export default {
                         .setDescription(
                             `Se te aplicó un **strike** en **${interaction.guild.name}**.\n\n` +
                             `• **Regulación:** ${NOMBRES_REG[regulacion] || regulacion}\n` +
-                            `• **Motivo:** ${motivo}\n` +
+                            `• **Evidencia:** [Ver archivo adjunto](${evidencia.url})\n` +
                             `• **ID:** \`${strike.id}\`\n` +
                             `• **Strikes activos:** \`${totalActivos}\``
                         )
