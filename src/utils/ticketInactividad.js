@@ -36,6 +36,8 @@ export async function registrarActividadTicket(message) {
  * El plazo se calcula desde el último mensaje humano, no desde mensajes automáticos del bot.
  */
 export async function revisarTicketsInactivos(client) {
+  if (!db.initialized) await db.initialize();
+
   let recordatorios = 0;
   let cerrados = 0;
 
